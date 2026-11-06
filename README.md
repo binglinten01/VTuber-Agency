@@ -1,1 +1,233 @@
-# Vtuber-Agency
+# VTuber Agency Management System
+
+A Java OOP university project for managing a virtual talent agency, including talents, managers, fans, streaming schedules, and events.
+
+## 1. Tech Stack
+
+- **Language:** Java 21
+- **UI:** JavaFX
+- **Database:** PostgreSQL
+- **Database Access:** JDBC (no ORM)
+- **Build Tool:** Maven
+- **Architecture:** MVC-style, 3-tier architecture
+
+## 2. Project Structure
+
+```text
+vtuber-agency/
+├── pom.xml                       # Maven configuration
+├── README.md
+├── .gitignore
+│
+└── src/
+    ├── main/
+    │   ├── java/com/vtuberagency/
+    │   │   ├── Main.java         # Application entry point
+    │   │   │
+    │   │   ├── ui/               # UI layer
+    │   │   ├── controller/       # Business logic layer
+    │   │   ├── model/            # Shared domain classes
+    │   │   └── database/         # Database layer
+    │   │
+    │   └── resources/            # FXML, CSS, images, etc.
+    │
+    └── test/java/                # Tests
+```
+
+## 3. Responsibilities
+
+### UI — `ui/`
+
+Responsible for everything the user sees and interacts with.
+
+Examples:
+- Login screen
+- Talent management dashboard
+- Stream scheduling interface
+- Event management interface
+
+**Put here:**
+- JavaFX views and UI event handlers
+- Navigation between screens
+- Displaying data received from controllers
+
+FXML, CSS, and images should go into `src/main/resources/`.
+
+### Controller — `controller/`
+
+Responsible for handling requests from the UI and applying business rules.
+
+Examples:
+- Creating or updating talents
+- Scheduling streams
+- Checking availability
+- Managing events
+- Validating user actions
+
+**Put here:**
+- Controller classes
+- Business rules and validation
+- Calls to the database layer
+
+Example:
+
+```java
+public class TalentController {
+    private TalentDatabase database;
+
+    public TalentController(TalentDatabase database) {
+        this.database = database;
+    }
+
+    public boolean addTalent(Talent talent) {
+        if (talent.getName().isBlank()) {
+            return false;
+        }
+
+        return database.insertTalent(talent);
+    }
+}
+```
+
+`TalentDatabase` is an example of a database class that must be implemented separately.
+
+### Model — `model/`
+
+Contains Java classes representing the entities in our system.
+
+Possible examples:
+- `User.java`
+- `Manager.java`
+- `Talent.java`
+- `Fan.java`
+- `Stream.java`
+- `Event.java`
+
+Models define the data and relevant behavior of objects.
+
+Example:
+
+```java
+public class Talent {
+    private int id;
+    private String name;
+
+    public Talent(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+}
+```
+
+Models are shared between layers. **Discuss changes to shared model classes with teammates** to avoid breaking their code.
+
+### Database — `database/`
+
+Responsible for communication with PostgreSQL using JDBC.
+
+**Put here:**
+- Database connection handling
+- SQL queries (`SELECT`, `INSERT`, `UPDATE`, `DELETE`)
+- Converting database results into model objects
+
+Examples:
+- `DatabaseConnection.java`
+- `TalentDatabase.java`
+- `StreamDatabase.java`
+- `EventDatabase.java`
+
+SQL schema and sample data scripts can be placed in `src/main/resources/sql/` if needed.
+
+## 4. How the Layers Communicate
+
+```text
+User
+  |
+  v
+UI (JavaFX)
+  |
+  | Calls controller methods
+  v
+Controller
+  |
+  | Calls database methods
+  v
+Database (JDBC)
+  |
+  v
+PostgreSQL
+```
+
+For example, when a manager creates an event:
+
+1. The UI collects the event information.
+2. The controller validates the information.
+3. The controller calls the database layer.
+4. The database layer executes SQL.
+5. The result is returned to the controller and then the UI.
+
+All layers run within one desktop application. **No HTTP API or REST server is required.**
+
+## 5. Running the Project
+
+### Requirements
+
+- JDK 21
+- Maven
+- PostgreSQL (required when using database features)
+
+Check your installations:
+
+```bash
+java -version
+mvn -version
+```
+
+Clone the repository:
+
+```bash
+git clone <repository-url>
+cd vtuber-agency
+```
+
+Run the application:
+
+```bash
+mvn javafx:run
+```
+
+Maven downloads the required Java dependencies automatically.
+
+Database connection settings will be configured separately. Do not commit database passwords or other credentials.
+
+## 6. Git Workflow
+
+Please do not push unfinished changes directly to `main`.
+
+Create a feature branch:
+
+```bash
+git switch -c feature/talent-management
+```
+
+After making changes:
+
+```bash
+git add .
+git commit -m "Implement talent management"
+git push -u origin feature/talent-management
+```
+
+Create a pull request on GitHub to merge your changes into `main`.
+
+**Before integrating features:**
+- Make sure the project compiles.
+- Check that you haven't broken another layer.
+- Coordinate changes to shared classes and method signatures.
+- Do not commit generated files from `target/`.
+
+The goal is to build a working desktop application that demonstrates Java OOP principles and clean separation of responsibilities, without unnecessary complexity.
