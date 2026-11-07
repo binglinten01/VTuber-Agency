@@ -1,21 +1,23 @@
 package com.vtuberagency;
 
+import java.io.IOException;
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+
 
 public class Main extends Application {
 
     @Override
-    public void start(Stage stage) {
-        Label label = new Label("VTuber Agency");
+    public void start(Stage stage) throws IOException {
+        Parent root = FXMLLoader.load(
+            Main.class.getResource("/fxml/login.fxml")
+        );
 
-        Scene scene = new Scene(new StackPane(label), 600, 400);
-
-        stage.setTitle("VTuber Agency");
-        stage.setScene(scene);
+        stage.setTitle("vtuber agency");
+        stage.setScene(new Scene(root, 1280, 800));
         stage.show();
     }
 
