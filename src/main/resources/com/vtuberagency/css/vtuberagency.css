@@ -3,20 +3,37 @@
     -fx-font-size: 14px;
     -fx-background-color: #f6f6fb;
 }
-.label { -fx-text-fill: #29283d; }
-.login-panel { -fx-background-color: #edf7ff; }
-.illustration-panel { -fx-background-color: #FFFFFF; }
-.login-form { -fx-padding: 24; }
-.page-title { -fx-font-size: 28px; -fx-font-weight: bold; }
-.muted-text { -fx-text-fill: #77768b; }
-.error-text { -fx-text-fill: #ba3653; }
+.label { 
+    -fx-text-fill: #29283d; 
+}
+.login-panel { 
+    -fx-background-color: #edf7ff; 
+}
+.illustration-panel { 
+    -fx-background-color: #FFFFFF; 
+}
+.login-form { 
+    -fx-padding: 24; 
+}
+.page-title { 
+    -fx-font-size: 28px; 
+    -fx-font-weight: bold; 
+}
+.muted-text { 
+    -fx-text-fill: #77768b; 
+}
+.error-text { 
+    -fx-text-fill: #ba3653; 
+}
 .text-field, .text-area, .combo-box, .date-picker {
     -fx-background-color: white;
     -fx-background-radius: 8;
     -fx-border-color: #e2e1ee;
     -fx-border-radius: 8;
 }
-.text-field { -fx-padding: 11 12 11 12; }
+.text-field { 
+    -fx-padding: 11 12 11 12; 
+}
 .text-field:focused {
     -fx-border-color: #7554d9;
     -fx-border-width: 2;
@@ -28,10 +45,18 @@
     -fx-padding: 12 32 12 32;
     -fx-cursor: hand;
 }
-.primary-button:hover { -fx-background-color: #6543c8; }
-.primary-button:focused { -fx-border-color: #39206f; -fx-border-radius: 8; }
-.primary-button:disabled { -fx-opacity: 0.55; }
-.login-panel { -fx-background-color: #ECF6FF; }
+.primary-button:hover { 
+    -fx-background-color: #6543c8; 
+}
+.primary-button:focused { 
+    -fx-border-color: #39206f; 
+    -fx-border-radius: 8; 
+}
+.primary-button:disabled { 
+    -fx-opacity: 0.55; 
+}
+.login-panel { 
+    -fx-background-color: #ECF6FF; }
 .card {
     -fx-background-color: white;
     -fx-background-radius: 12;
@@ -44,8 +69,305 @@
     -fx-text-fill: #626077;
     -fx-padding: 12 16 12 16;
     -fx-alignment: center-left;
-}A
+}
 .nav-button-active {
     -fx-background-color: #efebfc;
     -fx-text-fill: #7554d9;
+}
+.sidebar-header {
+    -fx-border-color: #e2e1ee;
+    -fx-border-width: 0 0 1 0;
+}
+
+.sidebar {
+    -fx-background-color: white;
+}
+
+.sidebar-caption {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #77768b;
+}
+
+.sidebar-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #29283d;
+}
+
+.nav-icon {
+    -fx-fill: #77768b;
+}
+
+
+.nav-badge {
+    -fx-background-color: #7554d9;
+    -fx-background-radius: 6;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 3 8 3 8;
+}
+
+.nav-button {
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: #f1edfc;
+    -fx-text-fill: #7554d9;
+}
+
+.nav-button:pressed {
+    -fx-background-color: #e2d9f8;
+}
+
+.pending-chip { 
+    -fx-text-fill: #926410; 
+    -fx-background-color: #fbf3e3; 
+}
+.green-chip { 
+    -fx-text-fill: #287452; 
+    -fx-background-color: #eaf6ee; 
+}
+.red-chip {
+    -fx-text-fill: #b6374b;
+    -fx-background-color: #F6C0CC;
+}
+.youtube-chip { 
+    -fx-text-fill: #b62b37; 
+    -fx-background-color: #fff1f2; 
+}
+.twitch-chip { 
+    -fx-text-fill: #b33770; 
+    -fx-background-color: #fff0f6; 
+}
+
+/* Manager sidebar */
+.manager-profile {
+    -fx-padding: 14 12 14 42;
+}
+
+.manager-scroll, .manager-scroll > .viewport, .manager-page {
+    -fx-background-color: #f3f4f9;
+}
+
+.manager-scroll {
+    -fx-padding: 0;
+}
+
+.manager-page {
+    -fx-padding: 22;
+}
+
+.manager-page .card {
+    -fx-padding: 20;
+}
+
+.manager-page .stat-number {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.manager-page .section-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.manager-page .column-title {
+    -fx-padding: 6 0 6 4;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #626077;
+}
+
+.manager-page .proposal-heading-bg {
+    -fx-background-color: #f6f6fa;
+}
+
+.manager-page .button {
+    -fx-padding: 5 9 5 9;
+    -fx-cursor: hand;
+}
+
+/* Manager dashboard within */
+.vtuber-manager { -fx-font-size: 13px; }
+
+.vtuber-manager .app-bar { 
+    -fx-padding: 0 16 0 16; 
+    -fx-background-color: #f4f4f7; 
+    -fx-border-color: #dadae5; 
+    -fx-border-width: 0 0 1 0; 
+}
+.vtuber-manager .app-logo { 
+    -fx-background-color: #7354d5; 
+    -fx-background-radius: 6; 
+    -fx-text-fill: white; 
+    -fx-padding: 2 5 2 5; 
+}
+.vtuber-manager .bold-label { 
+    -fx-font-weight: bold; 
+}
+.vtuber-manager .sidebar { 
+    -fx-border-color: #e2e1ee; 
+    -fx-border-width: 0 1 0 0; 
+}
+.vtuber-manager .manager-profile { 
+    -fx-padding: 14; 
+    -fx-border-color: #e2e1ee; 
+    -fx-border-width: 1 0 0 0; 
+}
+.vtuber-manager .nav-button { 
+    -fx-background-radius: 8; 
+    -fx-padding: 12 10 12 10; 
+}
+.vtuber-manager .nav-button-active { 
+    -fx-background-color: #efeafb; 
+    -fx-font-weight: bold; 
+    -fx-text-fill: #7050cd; 
+}
+.vtuber-manager .nav-button-active .nav-icon { 
+    -fx-fill: #7454d8; 
+}
+.vtuber-manager .manager-page, 
+.vtuber-manager .manager-scroll > .viewport { 
+    -fx-background-color: #f0f1f7; 
+}
+.vtuber-manager .manager-page .card { 
+    -fx-padding: 15; 
+}
+.vtuber-manager .page-title { 
+    -fx-font-size: 24px; 
+}
+.vtuber-manager .stat-number { 
+    -fx-font-size: 28px; 
+}
+.vtuber-manager .section-title { 
+    -fx-font-size: 15px; 
+}
+.vtuber-manager .muted-text { 
+    -fx-font-size: 12px; 
+}
+.vtuber-manager .line-icon { 
+    -fx-fill: transparent; 
+    -fx-stroke: #78788d; 
+    -fx-stroke-width: 1.6; 
+    -fx-stroke-line-cap: round; 
+    -fx-stroke-line-join: round; 
+}
+.vtuber-manager .proposal-heading-bg { 
+    -fx-background-radius: 7; 
+}
+.vtuber-manager .column-title { 
+    -fx-padding: 8 0 8 0; 
+    -fx-font-size: 10px; 
+}
+.vtuber-manager .divider { 
+    -fx-background-color: #e3e3ef; 
+}
+.vtuber-manager .manager-page .button { 
+    -fx-background-color: white; 
+    -fx-text-fill: #6949c9; 
+    -fx-font-size: 12px; 
+    -fx-font-weight: bold; 
+    -fx-border-width: 1; 
+    -fx-border-color: #e2e1ee; 
+    -fx-border-radius: 7; 
+    -fx-background-radius: 7; 
+    -fx-padding: 6 10 6 10; 
+}
+.vtuber-manager .manager-page .schedule-action { 
+    -fx-background-color: #7052d3; 
+    -fx-text-fill: white; 
+    -fx-border-color: transparent; 
+    -fx-padding: 9 13 9 13; 
+}
+.vtuber-manager .schedule-action .line-icon { 
+    -fx-stroke: white; 
+}
+.vtuber-manager .manager-page .soft-action { 
+    -fx-background-color: #efeafb; 
+    -fx-border-color: transparent; 
+}
+.vtuber-manager .manager-page .link-action { 
+    -fx-background-color: transparent; 
+    -fx-border-color: transparent; 
+}
+.vtuber-manager .manager-page .approve, .vtuber-manager .manager-page .reject { 
+    -fx-font-size: 11px; 
+    -fx-padding: 5 8 5 8; 
+}
+.vtuber-manager .manager-page .approve { 
+    -fx-background-color: #edf7f0; 
+    -fx-border-color: #348561; 
+    -fx-text-fill: #247450; 
+}
+.vtuber-manager .manager-page .reject { 
+    -fx-background-color: #fceef0; 
+    -fx-border-color: #d45567; 
+    -fx-text-fill: #b6374b; 
+}
+.vtuber-manager .manager-page .button:hover { 
+    -fx-opacity: 0.8; 
+}
+.vtuber-manager .manager-page .button:focused { 
+    -fx-border-color: #7052d3; 
+}
+.vtuber-manager .manager-page .page-arrow { 
+    -fx-font-size: 17px; -fx-padding: 0 8 0 8; 
+}
+.vtuber-manager .pending-chip, 
+.vtuber-manager .green-chip,
+.vtuber-manager .red-chip,
+.vtuber-manager .youtube-chip,
+.vtuber-manager .twitch-chip { 
+    -fx-font-weight: bold; 
+    -fx-font-size: 10px; 
+    -fx-padding: 3 7 3 7; 
+    -fx-background-radius: 6; 
+}
+.vtuber-manager .day-tile { 
+    -fx-background-color: #f6f6fa; 
+    -fx-background-radius: 8; 
+    -fx-min-width: 44; 
+    -fx-pref-height: 50; 
+    -fx-max-height: 50; 
+}
+.vtuber-manager .day-month, 
+.vtuber-manager .footnote { 
+    -fx-text-fill: #77768b; 
+    -fx-font-size: 11px; 
+}
+.vtuber-manager .day-number { 
+    -fx-font-size: 20px; 
+    -fx-font-weight: bold; 
+}
+.vtuber-manager .stream-line { 
+    -fx-border-width: 0 0 1 0; 
+    -fx-border-color: #e3e3ef; 
+}
+.vtuber-manager .roster-line { 
+    -fx-padding: 9; 
+    -fx-background-color: #fafafd; 
+    -fx-border-color: #e3e3ef; 
+    -fx-border-radius: 9; 
+    -fx-background-radius: 9; 
+}
+.vtuber-manager .avatar { 
+    -fx-min-width: 36; 
+    -fx-min-height: 36; 
+    -fx-alignment: center; 
+    -fx-font-weight: bold; 
+    -fx-background-radius: 18;
+}
+.vtuber-manager .violet { 
+    -fx-background-color: #eee9fb; 
+    -fx-text-fill: #7351d4; 
+}
+.vtuber-manager .pink { 
+    -fx-background-color: #fff0f5; 
+    -fx-text-fill: #c53b79; 
+}
+.vtuber-manager .blue { 
+    -fx-background-color: #eef1ff; 
+    -fx-text-fill: #545fcb; 
 }
