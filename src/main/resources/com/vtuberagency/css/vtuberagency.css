@@ -371,3 +371,33 @@
     -fx-background-color: #eef1ff; 
     -fx-text-fill: #545fcb; 
 }
+/* Proposal rows inside the manager's review screen */
+.vtuber-manager .manager-page .proposal-row {
+    -fx-alignment: center-left;
+    -fx-content-display: graphic-only;
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent transparent #e2e1ee transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-border-radius: 0;
+    -fx-padding: 12 10 12 10;
+    -fx-cursor: hand;
+}
+
+.vtuber-manager .manager-page .proposal-row:hover {
+    -fx-background-color: #f6f3fc;
+    -fx-opacity: 1;
+}
+
+/* Add this class to the row whose details are open. */
+.vtuber-manager .manager-page .proposal-row-selected,
+.vtuber-manager .manager-page .proposal-row-selected:hover {
+    -fx-background-color: #efeafb;
+}
+
+/* Show keyboard focus when the manager tabs through the rows. */
+.vtuber-manager .manager-page .proposal-row:focused {
+    -fx-border-color: #7554d9;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+}

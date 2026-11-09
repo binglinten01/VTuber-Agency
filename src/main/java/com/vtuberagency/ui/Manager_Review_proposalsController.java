@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
  */
-package com.vtuberagency.controller;
+package com.vtuberagency.ui;
 
 import java.net.URL;
 import java.util.ResourceBundle;
@@ -13,7 +13,7 @@ import javafx.fxml.Initializable;
  *
  * @author chila
  */
-public class LoginController implements Initializable {
+public class Manager_Review_proposalsController implements Initializable {
 
     /**
      * Initializes the controller class.
