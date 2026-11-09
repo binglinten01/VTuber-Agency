@@ -16,7 +16,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<GridPane prefHeight="803.0" prefWidth="1283.0"
+<GridPane prefHeight="800.0" prefWidth="1280.0"
           styleClass="vtuber-manager"
           stylesheets="@../com/vtuberagency/css/vtuberagency.css"
           xmlns="http://javafx.com/javafx/21"
@@ -252,6 +252,20 @@
                   <Separator />
 
                   <!-- Pending: the manager can enter a note and make a decision. -->
+                  <!--
+                      Controller handoff for backend:
+                      Connect approveButton and rejectButton to the selected proposal.
+
+                      When rejecting, require text in reviewNoteArea and show
+                      reviewErrorLabel if the note is empty.
+
+                      After a decision is saved, update detailStatusLabel and the
+                      selected row in proposalRows. Hide pendingReviewBox, show
+                      savedDecisionBox, and put the saved note in savedReviewNoteLabel.
+
+                      Add fx:controller to the root GridPane using the actual
+                      controller class name when connecting this screen.
+                  -->
                   <VBox fx:id="pendingReviewBox" spacing="8">
 
                     <Label styleClass="bold-label" text="Review note" />

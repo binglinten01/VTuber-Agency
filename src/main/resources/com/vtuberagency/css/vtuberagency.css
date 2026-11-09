@@ -141,6 +141,10 @@
     -fx-text-fill: #b33770; 
     -fx-background-color: #fff0f6; 
 }
+.section-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
 
 /* Manager sidebar */
 .manager-profile {
@@ -168,10 +172,6 @@
     -fx-font-weight: bold;
 }
 
-.manager-page .section-title {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-}
 
 .manager-page .column-title {
     -fx-padding: 6 0 6 4;
@@ -240,9 +240,6 @@
 }
 .vtuber-manager .stat-number { 
     -fx-font-size: 28px; 
-}
-.vtuber-manager .section-title { 
-    -fx-font-size: 15px; 
 }
 .vtuber-manager .muted-text { 
     -fx-font-size: 12px; 
