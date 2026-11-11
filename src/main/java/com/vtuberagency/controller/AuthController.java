@@ -7,21 +7,19 @@ import com.password4j.Password;
 import com.password4j.Hash;
 
 public class AuthController {
-  public ArrayList<String> validateInput(String email, String password) {
+  public ArrayList<String> validateInput(String username, String password) {
     ArrayList<String> errors = new ArrayList<>();
 
-    if (email == null || email.isBlank())
-      errors.add("Email required");
-    else if (!Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matcher(email).matches())
-      errors.add("Invalid email");
+    if (username == null || username.isBlank())
+      errors.add("Username required");
     if (password == null || password.isBlank())
       errors.add("Password required");
 
     return errors;
   }
 
-  public String login(String email, String password) {
-    ArrayList<String> errors = validateInput(email, password);
+  public String login(String username, String password) {
+    ArrayList<String> errors = validateInput(username, password);
 
     if (errors.size() != 0)
       return String.join("\n", errors);
@@ -38,14 +36,14 @@ public class AuthController {
     }
   }
 
-  public String register(String email, String password) {
-    ArrayList<String> errors = validateInput(email, password);
+  public String register(String username, String password) {
+    ArrayList<String> errors = validateInput(username, password);
 
     if (errors.size() != 0)
       return String.join("\n", errors);
 
     try {
-      // Check for the same email in the db
+      // Check for the same username in the db
 
       String hashed = Password.hash(password).withBcrypt().getResult();
 
