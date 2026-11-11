@@ -103,44 +103,8 @@
                 <ColumnConstraints percentWidth="33.34" />
                 <ColumnConstraints percentWidth="33.33" />
               </columnConstraints>
-              <!-- Column 1: Pending Proposals -->
-              <VBox spacing="6" styleClass="card" GridPane.columnIndex="0">
-                <HBox alignment="CENTER_LEFT" spacing="8">
-                  <Label styleClass="muted-text" text="Pending proposals" />
-                  <Region HBox.hgrow="ALWAYS" />
-                  <SVGPath content="M3 1h7l3 3v10H3z M9 1v4h4 M5 8h6 M5 11h5" styleClass="line-icon" />
-                </HBox>
-                <HBox alignment="BASELINE_LEFT" spacing="8">
-                  <Label fx:id="pendingCountLabel" styleClass="stat-number" text="2" />
-                  <Label styleClass="muted-text" text="need your review" />
-                </HBox>
-              </VBox>
-              <!-- Column 2: Upcoming Streams -->
-              <VBox spacing="6" styleClass="card" GridPane.columnIndex="1">
-                <HBox alignment="CENTER_LEFT" spacing="8">
-                  <Label styleClass="muted-text" text="Upcoming streams" />
-                  <Region HBox.hgrow="ALWAYS" />
-                  <SVGPath content="M2 3h12v11H2z M2 6h12 M5 1v4 M11 1v4" styleClass="line-icon" />
-                </HBox>
-                <HBox alignment="BASELINE_LEFT" spacing="8">
-                  <Label fx:id="streamCountLabel" styleClass="stat-number" text="3" />
-                  <Label styleClass="muted-text" text="next 7 days" />
-                </HBox>
-              </VBox>
-              <!-- Column 3: Active VTubers -->
-              <VBox spacing="6" styleClass="card" GridPane.columnIndex="2">
-                <HBox alignment="CENTER_LEFT" spacing="8">
-                  <Label styleClass="muted-text" text="Active VTubers" />
-                  <Region HBox.hgrow="ALWAYS" />
-                  <SVGPath content="M8 5a2.4 2.4 0 1 1 -4.8 0a2.4 2.4 0 1 1 4.8 0 M1 14v-1a4.5 4.5 0 0 1 9 0v1 M11 3a2.4 2.4 0 0 1 0 4.8 M12 10a4 4 0 0 1 3 4" styleClass="line-icon" />
-                </HBox>
-                <HBox alignment="BASELINE_LEFT" spacing="8">
-                  <Label fx:id="activeCountLabel" styleClass="stat-number" text="3" />
-                  <Label styleClass="muted-text" text="in your collective" />
-                </HBox>
-              </VBox>
               <!-- Pending proposals -->
-              <VBox spacing="12" styleClass="card" GridPane.columnSpan="2" GridPane.rowIndex="1">
+              <VBox spacing="12" styleClass="card" GridPane.columnSpan="2">
                 <HBox alignment="CENTER_LEFT">
                   <Label styleClass="section-title" text="Proposals Awaiting Approval" />
                   <Region HBox.hgrow="ALWAYS" />
@@ -169,8 +133,8 @@
                   <Label styleClass="muted-text" text="Nov 5, 2026" GridPane.columnIndex="2" GridPane.rowIndex="1" />
                   <Label styleClass="pending-chip" text="• Pending" GridPane.columnIndex="3" GridPane.rowIndex="1" />
                   <HBox alignment="CENTER_LEFT" spacing="5" GridPane.columnIndex="4" GridPane.rowIndex="1">
-                    <Button fx:id="approveProposal1" styleClass="approve" text="Approve" />
-                    <Button fx:id="rejectProposal1" styleClass="reject" text="Reject" />
+                    <Button fx:id="approveProposal1" styleClass="green-chip" text="Approve" />
+                    <Button fx:id="rejectProposal1" styleClass="red-chip" text="Reject" />
                   </HBox>
                   <Region maxHeight="1" mouseTransparent="true" styleClass="divider" GridPane.columnSpan="5" GridPane.rowIndex="1" GridPane.valignment="BOTTOM" />
                   <VBox alignment="CENTER_LEFT" minHeight="66" spacing="2" GridPane.columnIndex="0" GridPane.rowIndex="2">
@@ -181,8 +145,8 @@
                   <Label styleClass="muted-text" text="Nov 4, 2026" GridPane.columnIndex="2" GridPane.rowIndex="2" />
                   <Label styleClass="pending-chip" text="• Pending" GridPane.columnIndex="3" GridPane.rowIndex="2" />
                   <HBox alignment="CENTER_LEFT" spacing="5" GridPane.columnIndex="4" GridPane.rowIndex="2">
-                    <Button fx:id="approveProposal2" styleClass="approve" text="Approve" />
-                    <Button fx:id="rejectProposal2" styleClass="reject" text="Reject" />
+                    <Button fx:id="approveProposal2" styleClass="green-chip" text="Approve" />
+                    <Button fx:id="rejectProposal2" styleClass="red-chip" text="Reject" />
                   </HBox>
                            <rowConstraints>
                               <RowConstraints />
@@ -197,11 +161,11 @@
                 </HBox>
               </VBox>
               <!-- Right-hand card spans the proposal and roster rows -->
-              <VBox maxHeight="-Infinity" spacing="12" styleClass="card" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.valignment="TOP">
+              <VBox maxHeight="-Infinity" spacing="12" styleClass="card" GridPane.columnIndex="2" GridPane.valignment="TOP">
                 <HBox alignment="CENTER_LEFT">
                   <Label styleClass="section-title" text="Upcoming Streams" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="viewStreamsButton" styleClass="link-action" text="View all" /> <!--redirect to the stream schedule -->
+                  <Button fx:id="viewStreamsButton" text="View all" /> <!--redirect to the stream schedule -->
                 </HBox>
                 <VBox fx:id="streamRows" spacing="0">
                   <HBox alignment="CENTER_LEFT" minHeight="72" spacing="9" styleClass="stream-line">
@@ -240,7 +204,7 @@
                 </VBox>
               </VBox>
               <!-- VTuber roster -->
-              <VBox spacing="12" styleClass="card" GridPane.columnSpan="2" GridPane.rowIndex="2">
+              <VBox spacing="12" styleClass="card" GridPane.columnSpan="2" GridPane.rowIndex="1">
                 <HBox alignment="CENTER_LEFT">
                   <Label styleClass="section-title" text="VTuber Roster" />
                   <Region HBox.hgrow="ALWAYS" />
@@ -280,7 +244,6 @@
                 </VBox>
               </VBox>
               <rowConstraints>
-                <RowConstraints />
                 <RowConstraints />
                 <RowConstraints />
               </rowConstraints>
