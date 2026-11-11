@@ -25,3 +25,8 @@ replay_pid*
 
 target/
 .tools/
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
