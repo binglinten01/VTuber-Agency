@@ -30,14 +30,16 @@
                         <Label text="logo placeholder" />
                      </children>
                   </StackPane>
-                        <Label text="Email" />
-                        <TextField fx:id="emailField" promptText="Enter your email" />
+                        <Label text="Username" />
+                        <TextField fx:id="usernameField" promptText="Enter your Username" />
                         <Label text="Password" />
                         <PasswordField fx:id="passwordField" promptText="Enter your password" />
                         <Label fx:id="errorLabel" styleClass="error-text" text="" wrapText="true" />
                   <HBox alignment="CENTER" maxWidth="-Infinity" prefHeight="38.0" prefWidth="312.0">
                      <children>
-                              <Button fx:id="loginButton" contentDisplay="CENTER" prefHeight="42.0" prefWidth="141.0" styleClass="primary-button" text="Login" />
+                              <Button fx:id="loginButton" 
+                                      contentDisplay="CENTER" 
+                                      prefHeight="42.0" 
                      </children>
                   </HBox>
                         <Hyperlink alignment="CENTER" prefHeight="25.0" prefWidth="329.0" text="Forgot your password?" />
