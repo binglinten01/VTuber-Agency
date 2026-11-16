@@ -4,20 +4,6 @@ import java.sql.*;
 
 public class FanFunction {
 
-    // Get a fan's own profile
-    public static ResultSet getFanProfile(int fanId) {
-        String sql = "SELECT u.username, f.display_name, f.bio, f.notifications_enabled, f.public_profile " +
-                     "FROM fans f JOIN users u ON f.fan_id = u.user_id WHERE f.fan_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setInt(1, fanId);
-            return ps.executeQuery();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
     // Follow a VTuber
     public static boolean followVTuber(int fanId, int vtuberId) {
         String sql = "INSERT INTO follows (fan_id, vtuber_id) VALUES (?, ?)";
