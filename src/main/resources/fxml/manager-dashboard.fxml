@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<GridPane prefHeight="803.0" prefWidth="1283.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+  <columnConstraints>
+    <ColumnConstraints maxWidth="220" minWidth="220" prefWidth="220" />
+    <ColumnConstraints hgrow="ALWAYS" />
+  </columnConstraints>
+  <rowConstraints>
+    <RowConstraints minHeight="0" vgrow="ALWAYS" />
+  </rowConstraints>
+  <children>
+    <!-- Whole left sidebar -->
+    <VBox maxWidth="Infinity" styleClass="sidebar" GridPane.columnIndex="0">
+      <children>
+        <!-- Sidebar heading -->
+        <VBox spacing="4.0" styleClass="sidebar-header">
+          <padding>
+            <Insets bottom="16.0" left="16.0" right="16.0" top="20.0" />
+          </padding>
+          <children>
+            <Label styleClass="sidebar-caption" text="CREATOR OPERATIONS" />
+            <Label styleClass="sidebar-name" text="Vtuber agency" />
+          </children>
+        </VBox>
+        <!-- Navigation menu -->
+        <VBox maxWidth="Infinity" spacing="4.0">
+          <padding>
+            <Insets bottom="12.0" left="10.0" right="10.0" top="12.0" />
+          </padding>
+          <children>
+            <Button fx:id="dashboardButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="Dashboard">
+              <graphic>
+                <SVGPath content="M1 1h6v6H1z M11 1h6v6h-6z M1 11h6v6H1z M11 11h6v6h-6z" styleClass="nav-icon" />
+              </graphic>
+            </Button>
+            <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="4.0">
+              <children>
+                <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Content proposals" HBox.hgrow="ALWAYS">
+                  <graphic>
+                    <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
+                  </graphic>
+                </Button>
+                <Label fx:id="pendingProposalsBadge" styleClass="nav-badge" text="2" />
+              </children>
+            </HBox>
+            <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Stream schedule">
+              <graphic>
+                <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
+              </graphic>
+            </Button>
+            <Button fx:id="manageVtubersButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Manage VTubers">
+              <graphic>
+                <SVGPath content="M6 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M1 17v-2a5 5 0 0 1 10 0v2z M13 9a2 2 0 1 0 0-4 M13 11a4 4 0 0 1 4 4v2" styleClass="nav-icon" />
+              </graphic>
+            </Button>
+          </children>
+        </VBox>
+        <Region VBox.vgrow="ALWAYS" />
+        <HBox alignment="CENTER_LEFT" spacing="10" styleClass="manager-profile">
+          <Label styleClass="avatar, violet" text="AC" />
+          <VBox spacing="1">
+            <Label fx:id="managerNameLabel" styleClass="sidebar-name" text="Avery Chen" />
+            <Label styleClass="muted-text" text="Manager" />
+          </VBox>
+        </HBox>
+      </children>
+    </VBox>
+    <StackPane fx:id="dashboardContent" GridPane.columnIndex="1">
+      <ScrollPane fitToHeight="true" fitToWidth="true" prefHeight="863.0" prefWidth="1125.0" styleClass="manager-scroll" vvalue="1.0">
+        <content>
+          <VBox prefWidth="1050.0" spacing="16" styleClass="manager-page">
+            <!-- Greeting and quick actions -->
+            <HBox alignment="CENTER_LEFT" spacing="8">
+              <VBox spacing="3" HBox.hgrow="ALWAYS">
+                <Label styleClass="sidebar-caption" text="MANAGER WORKSPACE" />
+                <Label fx:id="greetingLabel" styleClass="page-title" text="Good afternoon, Avery" />
+                <Label fx:id="dashboardDateLabel" styleClass="muted-text" text="Thursday, November 5, 2026 · All times in UTC" />
+              </VBox>
+              <Button fx:id="openScheduleButton" styleClass="schedule-action" text="Manage Schedule"> <!-- this part will redirect to the "stream schedule" scene -->
+                <graphic>
+                  <SVGPath content="M2 3h12v11H2z M2 6h12 M5 1v4 M11 1v4" styleClass="line-icon" />
+                </graphic>
+              </Button>
+            </HBox>
+            <!-- Three equal-width columns for dashboard statistics -->
+            <GridPane hgap="12" vgap="16">
+              <!-- Column width configuration -->
+              <columnConstraints>
+                <ColumnConstraints percentWidth="33.33" />
+                <ColumnConstraints percentWidth="33.34" />
+                <ColumnConstraints percentWidth="33.33" />
+              </columnConstraints>
+              <!-- Pending proposals -->
+              <VBox spacing="12" styleClass="card" GridPane.columnSpan="2">
+                <HBox alignment="CENTER_LEFT">
+                  <Label styleClass="section-title" text="Proposals Awaiting Approval" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Button fx:id="reviewAllButton" text="Review all" /> <!-- redirect to the "content proposal" -->
+                </HBox>
+                <Label styleClass="muted-text" text="Oldest pending: 1 day · Review and action required" />
+                <GridPane fx:id="proposalGrid" hgap="6" vgap="0">
+                  <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="90" />
+                    <ColumnConstraints minWidth="70" />
+                    <ColumnConstraints minWidth="77" />
+                    <ColumnConstraints minWidth="68" />
+                    <ColumnConstraints minWidth="126" />
+                  </columnConstraints>
+                  <Region styleClass="proposal-heading-bg" GridPane.columnSpan="5" />
+                  <Label styleClass="column-title" text="PROPOSAL" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                  <Label styleClass="column-title" text="VTUBER" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                  <Label styleClass="column-title" text="SUBMITTED" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                  <Label styleClass="column-title" text="STATUS" GridPane.columnIndex="3" GridPane.rowIndex="0" />
+                  <Label styleClass="column-title" text="ACTION" GridPane.columnIndex="4" GridPane.rowIndex="0" />
+                  <VBox alignment="CENTER_LEFT" minHeight="66" spacing="2" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                    <Label styleClass="bold-label" text="Moonlight acoustic session" wrapText="true" />
+                    <Label styleClass="muted-text" text="Music" />
+                  </VBox>
+                  <Label text="Luna Vale" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                  <Label styleClass="muted-text" text="Nov 5, 2026" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                  <Label styleClass="pending-chip" text="• Pending" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                  <HBox alignment="CENTER_LEFT" spacing="5" GridPane.columnIndex="4" GridPane.rowIndex="1">
+                    <Button fx:id="approveProposal1" styleClass="green-chip" text="Approve" />
+                    <Button fx:id="rejectProposal1" styleClass="red-chip" text="Reject" />
+                  </HBox>
+                  <Region maxHeight="1" mouseTransparent="true" styleClass="divider" GridPane.columnSpan="5" GridPane.rowIndex="1" GridPane.valignment="BOTTOM" />
+                  <VBox alignment="CENTER_LEFT" minHeight="66" spacing="2" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                    <Label styleClass="bold-label" text="Community challenge night" wrapText="true" />
+                    <Label styleClass="muted-text" text="Gaming" />
+                  </VBox>
+                  <Label text="Kai Ren" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <Label styleClass="muted-text" text="Nov 4, 2026" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                  <Label styleClass="pending-chip" text="• Pending" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+                  <HBox alignment="CENTER_LEFT" spacing="5" GridPane.columnIndex="4" GridPane.rowIndex="2">
+                    <Button fx:id="approveProposal2" styleClass="green-chip" text="Approve" />
+                    <Button fx:id="rejectProposal2" styleClass="red-chip" text="Reject" />
+                  </HBox>
+                           <rowConstraints>
+                              <RowConstraints />
+                              <RowConstraints />
+                              <RowConstraints />
+                           </rowConstraints>
+                </GridPane>
+                <HBox alignment="CENTER" spacing="6">
+                  <Button fx:id="previousProposalsButton" accessibleText="Previous proposals" disable="true" styleClass="page-arrow" text="‹" />
+                  <Label fx:id="proposalPageLabel" styleClass="muted-text" text="1 of 1" />
+                  <Button fx:id="nextProposalsButton" accessibleText="Next proposals" disable="true" styleClass="page-arrow" text="›" />
+                </HBox>
+              </VBox>
+              <!-- Right-hand card spans the proposal and roster rows -->
+              <VBox maxHeight="-Infinity" spacing="12" styleClass="card" GridPane.columnIndex="2" GridPane.valignment="TOP">
+                <HBox alignment="CENTER_LEFT">
+                  <Label styleClass="section-title" text="Upcoming Streams" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Button fx:id="viewStreamsButton" text="View all" /> <!--redirect to the stream schedule -->
+                </HBox>
+                <VBox fx:id="streamRows" spacing="0">
+                  <HBox alignment="CENTER_LEFT" minHeight="72" spacing="9" styleClass="stream-line">
+                    <VBox alignment="CENTER" spacing="0" styleClass="day-tile">
+                      <Label styleClass="day-month" text="NOV" />
+                      <Label styleClass="day-number" text="06" />
+                    </VBox>
+                    <VBox alignment="CENTER_LEFT" spacing="2" HBox.hgrow="ALWAYS">
+                      <Label styleClass="bold-label" text="Pixel quest: chapter two" wrapText="true" />
+                      <Label styleClass="muted-text" text="Kai Ren · 20:00–22:00 UTC" wrapText="true" />
+                    </VBox>
+                    <Label styleClass="green-chip" text="• Sched" />
+                  </HBox>
+                  <HBox alignment="CENTER_LEFT" minHeight="72" spacing="9" styleClass="stream-line">
+                    <VBox alignment="CENTER" spacing="0" styleClass="day-tile">
+                      <Label styleClass="day-month" text="NOV" />
+                      <Label styleClass="day-number" text="07" />
+                    </VBox>
+                    <VBox alignment="CENTER_LEFT" spacing="2" HBox.hgrow="ALWAYS">
+                      <Label styleClass="bold-label" text="Cozy co-op night" wrapText="true" />
+                      <Label styleClass="muted-text" text="Luna Vale · 19:00–21:00 UTC" wrapText="true" />
+                    </VBox>
+                    <Label styleClass="green-chip" text="• Sched" />
+                  </HBox>
+                  <HBox alignment="CENTER_LEFT" minHeight="72" spacing="9" styleClass="stream-last">
+                    <VBox alignment="CENTER" spacing="0" styleClass="day-tile">
+                      <Label styleClass="day-month" text="NOV" />
+                      <Label styleClass="day-number" text="08" />
+                    </VBox>
+                    <VBox alignment="CENTER_LEFT" spacing="2" HBox.hgrow="ALWAYS">
+                      <Label styleClass="bold-label" text="Sunday sketchbook" wrapText="true" />
+                      <Label styleClass="muted-text" text="Miko Bloom · 16:00–18:00 UTC" wrapText="true" />
+                    </VBox>
+                    <Label styleClass="green-chip" text="• Sched" />
+                  </HBox>
+                </VBox>
+              </VBox>
+              <!-- VTuber roster -->
+              <VBox spacing="12" styleClass="card" GridPane.columnSpan="2" GridPane.rowIndex="1">
+                <HBox alignment="CENTER_LEFT">
+                  <Label styleClass="section-title" text="VTuber Roster" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Button fx:id="openRosterButton" styleClass="soft-action" text="Manage VTubers" /> <!-- redirect to the "manage vtuber" -->
+                </HBox>
+                <VBox fx:id="rosterRows" spacing="10">
+                  <HBox alignment="CENTER_LEFT" spacing="10" styleClass="roster-line">
+                    <Label styleClass="avatar, violet" text="LV" />
+                    <VBox spacing="4">
+                      <Label styleClass="bold-label" text="Luna Vale" />
+                      <Label styleClass="muted-text" text="\@lunavale · YouTube" />
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label styleClass="youtube-chip" text="YouTube" />
+                    <Label styleClass="green-chip" text="• live" />
+                  </HBox>
+                  <HBox alignment="CENTER_LEFT" spacing="10" styleClass="roster-line">
+                    <Label styleClass="avatar, pink" text="KR" />
+                    <VBox spacing="4">
+                      <Label styleClass="bold-label" text="Kai Ren" />
+                      <Label styleClass="muted-text" text="\@kairenlive · Twitch" />
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label styleClass="twitch-chip" text="Twitch" />
+                    <Label styleClass="green-chip" text="• live" />
+                  </HBox>
+                  <HBox alignment="CENTER_LEFT" spacing="10" styleClass="roster-line">
+                    <Label styleClass="avatar, blue" text="MB" />
+                    <VBox spacing="4">
+                      <Label styleClass="bold-label" text="Miko Bloom" />
+                      <Label styleClass="muted-text" text="\@mikobloom · YouTube" />
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label styleClass="youtube-chip" text="YouTube" />
+                    <Label styleClass="red-chip" text="• offline" />
+                  </HBox>
+                </VBox>
+              </VBox>
+              <rowConstraints>
+                <RowConstraints />
+                <RowConstraints />
+              </rowConstraints>
+            </GridPane>
+            <Region VBox.vgrow="ALWAYS" />
+            <HBox alignment="CENTER_LEFT" spacing="8">
+              <Region HBox.hgrow="ALWAYS" />
+            </HBox>
+          </VBox>
+        </content>
+      </ScrollPane>
+    </StackPane>
+  </children>
+</GridPane>

@@ -1,51 +1,448 @@
+/* JavaFX theme for the FXML screens.
+   When adding a scene:
+   1. Attach this stylesheet to the FXML root.
+   2. Reuse existing style classes before adding a new one.
+   3. Name new classes by purpose (warning-banner), not color (yellow-label).
+   4. Use the palette below in component rules; add new colors here, not inline in FXML.
+   5. Preview normal, hover, focus, and disabled states that the scene uses.
+   To recolor the app, update the base colors and matching rgba variants below. */
 .root {
+    -app-navy: #1B2838;
+    -app-text: #C7D5E0;
+    -app-blue: #66C0F4;
+    -app-green: #66CC33;
+    -app-orange: #EE6211;
+    -app-gold: #E9C569;
+    -app-slate: #67707B;
+    -app-muted: #8F98A0;
+
+    -app-sidebar: rgba(199, 213, 224, 0.042);
+    -app-panel: rgba(199, 213, 224, 0.055);
+    -app-field: rgba(199, 213, 224, 0.076);
+    -app-hover: rgba(199, 213, 224, 0.18);
+    -app-border: rgba(199, 213, 224, 0.20);
+    -app-border-strong: rgba(199, 213, 224, 0.22);
+    -app-blue-soft: rgba(102, 192, 244, 0.15);
+    -app-green-soft: rgba(102, 204, 51, 0.15);
+    -app-orange-soft: rgba(238, 98, 17, 0.15);
+    -app-gold-soft: rgba(233, 197, 105, 0.15);
+    -app-slate-soft: rgba(103, 112, 123, 0.30);
+
     -fx-font-family: "Segoe UI";
     -fx-font-size: 14px;
-    -fx-background-color: #f6f6fb;
+    -fx-background-color: -app-navy;
 }
-.label { -fx-text-fill: #29283d; }
-.login-panel { -fx-background-color: #edf7ff; }
-.illustration-panel { -fx-background-color: #FFFFFF; }
-.login-form { -fx-padding: 24; }
-.page-title { -fx-font-size: 28px; -fx-font-weight: bold; }
-.muted-text { -fx-text-fill: #77768b; }
-.error-text { -fx-text-fill: #ba3653; }
-.text-field, .text-area, .combo-box, .date-picker {
-    -fx-background-color: white;
-    -fx-background-radius: 8;
-    -fx-border-color: #e2e1ee;
-    -fx-border-radius: 8;
+
+/* Shared text and surfaces */
+.label { 
+    -fx-text-fill: -app-text; 
 }
-.text-field { -fx-padding: 11 12 11 12; }
-.text-field:focused {
-    -fx-border-color: #7554d9;
-    -fx-border-width: 2;
+.page-title { 
+    -fx-font-size: 28px; 
+    -fx-font-weight: bold; 
+}
+.section-title { 
+    -fx-font-size: 16px; 
+    -fx-font-weight: bold; 
+}
+.bold-label { 
+    -fx-font-weight: bold; 
+}
+.muted-text, 
+.footnote, 
+.day-month { 
+    -fx-text-fill: -app-muted; 
+}
+.error-text { 
+    -fx-text-fill: -app-orange; 
+}
+.card {
+    -fx-background-color: -app-panel;
+    -fx-background-radius: 3;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 3;
+    -fx-padding: 24;
+}
+.divider { 
+    -fx-background-color: -app-border; 
+}
+.separator .line { 
+    -fx-border-color: -app-border; 
+}
+
+/* Login */
+.login-panel { 
+    -fx-background-color: 
+        -app-navy; 
+}
+.illustration-panel { 
+    -fx-background-color: -app-text; 
+}
+.illustration-panel .label { -fx-text-fill: 
+            -app-navy; 
+}
+.login-form { 
+    -fx-padding: 24; 
 }
 .primary-button {
-    -fx-background-color: #3860FF;
-    -fx-text-fill: white;
+    -fx-background-color: -app-blue;
     -fx-background-radius: 999;
+    -fx-text-fill: -app-navy;
+    -fx-font-weight: bold;
     -fx-padding: 12 32 12 32;
     -fx-cursor: hand;
 }
-.primary-button:hover { -fx-background-color: #6543c8; }
-.primary-button:focused { -fx-border-color: #39206f; -fx-border-radius: 8; }
-.primary-button:disabled { -fx-opacity: 0.55; }
-.login-panel { -fx-background-color: #ECF6FF; }
-.card {
-    -fx-background-color: white;
-    -fx-background-radius: 12;
-    -fx-border-color: #e2e1ee;
-    -fx-border-radius: 12;
-    -fx-padding: 24;
+.primary-button:hover { 
+    -fx-opacity: 0.82; 
+}
+.primary-button:focused { 
+    -fx-border-color: -app-text; 
+    -fx-border-radius: 999; 
+}
+.primary-button:disabled { 
+    -fx-opacity: 0.55; 
+}
+
+/* Form controls */
+.text-field, 
+.text-area, 
+.combo-box-base, 
+.date-picker {
+    -fx-background-color: -app-field;
+    -fx-background-radius: 3;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 3;
+    -fx-text-fill: -app-text;
+    -fx-prompt-text-fill: -app-muted;
+}
+.text-field { 
+    -fx-padding: 11 12 11 12; 
+}
+.text-field:focused, 
+.text-area:focused, 
+.combo-box-base:focused, 
+.date-picker:focused {
+    -fx-border-color: -app-blue;
+}
+.text-area .content { 
+    -fx-background-color: -app-field; 
+}
+.combo-box-base .list-cell { 
+    -fx-background-color: transparent; /*transparent is when 0 opacity o algo */
+    -fx-text-fill: -app-text; 
+}
+.combo-box-base .arrow, 
+.date-picker .arrow { 
+    -fx-background-color: -app-text; 
+}
+.combo-box-popup .list-view, 
+.date-picker-popup {
+    -fx-background-color: -app-navy;
+    -fx-border-color: -app-border;
+}
+.combo-box-popup .list-cell { -fx-background-color: -app-navy; -fx-text-fill: -app-text; }
+.combo-box-popup .list-cell:hover, .combo-box-popup .list-cell:selected {
+    -fx-background-color: -app-blue-soft;
+}
+
+/* Manager shell and navigation */
+.vtuber-manager { 
+    -fx-font-size: 13px; 
+}
+.sidebar {
+    -fx-border-color: -app-border;
+    -fx-border-width: 0 1 0 0;
+    -fx-border-width: 0 1 0 0;
+}
+.sidebar-header { 
+    -fx-border-color: -app-border;
+    -fx-border-width: 0 0 1 0;
+}
+.sidebar-caption { 
+    -fx-font-size: 11px; 
+    -fx-font-weight: bold; 
+    -fx-text-fill: -app-text; 
+}
+.sidebar-name { 
+    -fx-font-size: 15px; 
+    -fx-font-weight: bold; 
+}
+.manager-profile {
+    -fx-padding: 14;
+    -fx-border-color: -app-border;
+    -fx-border-width: 1 0 0 0;
+    -fx-border-width: 1 0 0 0;
 }
 .nav-button {
     -fx-background-color: transparent;
-    -fx-text-fill: #626077;
-    -fx-padding: 12 16 12 16;
+    -fx-background-radius: 3;
+    -fx-text-fill: -app-muted;
+    -fx-padding: 12 10 12 10;
     -fx-alignment: center-left;
-}A
-.nav-button-active {
-    -fx-background-color: #efebfc;
-    -fx-text-fill: #7554d9;
+    -fx-cursor: hand;
+}
+.nav-button:hover { 
+    -fx-background-color: -app-hover; 
+    -fx-text-fill: -app-text; 
+}
+.nav-button:pressed { 
+    -fx-background-color: -app-border-strong; 
+}
+.nav-button-active, 
+.nav-button-active:hover {
+    -fx-background-color: -app-blue-soft;
+    -fx-text-fill: -app-blue;
+    -fx-font-weight: bold;
+}
+.nav-icon { 
+    -fx-fill: -app-muted; 
+}
+.line-icon {
+    -fx-fill: transparent;
+    -fx-stroke: -app-muted;
+    -fx-stroke-width: 1.6;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+.nav-button-active .nav-icon { 
+    -fx-fill: -app-blue; 
+}
+.nav-button-active .line-icon { 
+    -fx-stroke: -app-blue; 
+}
+.nav-badge {
+    -fx-background-color: -app-gold-soft;
+    -fx-background-radius: 3;
+    -fx-text-fill: -app-gold;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 8 3 8;
+}
+
+/* Manager page and cards */
+.manager-scroll, .manager-scroll > .viewport, .manager-page {
+    -fx-background-color: -app-navy;
+}
+.manager-scroll { 
+    -fx-padding: 0; 
+}
+.manager-page { 
+    -fx-padding: 22; 
+}
+.manager-page .card { 
+    -fx-padding: 20; 
+}
+.manager-page .page-title { 
+    -fx-font-size: 24px; 
+}
+.manager-page .muted-text { 
+    -fx-font-size: 12px; 
+}
+.manager-page .stat-number { 
+    -fx-font-size: 28px; 
+    -fx-font-weight: bold; 
+}
+.manager-page .column-title {
+    -fx-padding: 8 0 8 0;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+.proposal-heading-bg { 
+    -fx-background-color: -app-navy; 
+    -fx-background-radius: 3; 
+}
+.app-bar {
+    -fx-padding: 0 16 0 16;
+    -fx-background-color: -app-sidebar;
+    -fx-border-color: -app-border ;
+    -fx-border-width: 0 0 1 0;
+}
+.app-logo {
+    -fx-background-color: -app-blue;
+    -fx-background-radius: 6;
+    -fx-text-fill: -app-navy;
+    -fx-padding: 2 5 2 5;
+}
+
+/* Buttons: base first, specific actions after it */
+.manager-page .button {
+    -fx-background-color: -app-field;
+    -fx-background-radius: 3;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 3;
+    -fx-text-fill: -app-text;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 10 6 10;
+    -fx-cursor: hand;
+}
+.manager-page .button:hover { 
+    -fx-opacity: 0.82; 
+}
+.manager-page .button:focused { 
+    -fx-border-color: -app-blue; 
+}
+.manager-page .soft-action { 
+    -fx-background-color: -app-blue-soft; 
+    -fx-border-color: transparent; 
+    -fx-text-fill: -app-blue; 
+}
+.manager-page .link-action { 
+    -fx-background-color: transparent; 
+    -fx-border-color: transparent; 
+    -fx-text-fill: -app-blue; 
+}
+.manager-page .approve, 
+.manager-page .reject { 
+    -fx-font-size: 11px; 
+    -fx-padding: 5 8 5 8; 
+}
+.manager-page .approve { 
+    -fx-background-color: -app-green-soft; 
+    -fx-border-color: -app-green; 
+    -fx-text-fill: -app-green; 
+}
+.manager-page .reject { 
+    -fx-background-color: -app-orange-soft; 
+    -fx-border-color: -app-orange; 
+    -fx-text-fill: -app-orange; 
+}
+.manager-page .page-arrow { 
+    -fx-font-size: 17px; 
+    -fx-padding: 0 8 0 8; 
+}
+
+/* Status and channel chips */
+.pending-chip, 
+.green-chip, 
+.red-chip, 
+.youtube-chip, 
+.twitch-chip {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 7 3 7;
+    -fx-background-radius: 3;
+}
+.pending-chip { 
+    -fx-background-color: -app-gold-soft; 
+    -fx-text-fill: -app-gold; 
+}
+.green-chip { 
+    -fx-background-color: -app-green-soft; 
+    -fx-text-fill: -app-green; 
+}
+.red-chip { 
+    -fx-background-color: -app-orange-soft; 
+    -fx-text-fill: -app-orange; 
+}
+.youtube-chip, .twitch-chip { 
+    -fx-background-color: -app-blue-soft; 
+    -fx-text-fill: -app-blue; 
+}
+/* Current FXML uses green-chip for scheduled streams and red-chip for offline. */
+.stream-line .green-chip, 
+.stream-last .green-chip { 
+    -fx-background-color: -app-blue-soft; 
+    -fx-text-fill: -app-blue; 
+}
+.roster-line .red-chip { 
+    -fx-background-color: -app-slate-soft; 
+    -fx-text-fill: -app-muted; 
+}
+/* Dashboard action buttons also carry chip classes. */
+.manager-page .button.green-chip { 
+    -fx-background-color: -app-green-soft; 
+    -fx-border-color: -app-green; 
+    -fx-text-fill: -app-green; 
+}
+.manager-page .button.red-chip { 
+    -fx-background-color: -app-orange-soft; 
+    -fx-border-color: -app-orange; 
+    -fx-text-fill: -app-orange; 
+}
+
+/* Dashboard lists */
+.day-tile {
+    -fx-background-color: -app-navy;
+    -fx-background-radius: 3;
+    -fx-min-width: 44;
+    -fx-pref-height: 50;
+    -fx-max-height: 50;
+}
+.day-month, .footnote { 
+    -fx-font-size: 11px; 
+}
+.day-number { 
+    -fx-font-size: 20px; 
+    -fx-font-weight: bold; 
+}
+.stream-line { 
+    -fx-border-color: -app-border; 
+    -fx-border-width: 0 0 1 0; 
+}
+.stream-last { 
+    -fx-border-color: transparent; 
+}
+.roster-line {
+    -fx-padding: 9;
+    -fx-background-color: -app-navy;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+}
+.avatar {
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-alignment: center;
+    -fx-font-weight: bold;
+    -fx-background-radius: 18;
+}
+.avatar.violet, 
+.avatar.pink, 
+.avatar.blue { 
+    -fx-background-color: -app-blue-soft; 
+    -fx-text-fill: -app-blue; 
+}
+
+/* Proposal list selection */
+.manager-page .proposal-row {
+    -fx-alignment: center-left;
+    -fx-content-display: graphic-only;
+    -fx-background-color: -app-field;
+    -fx-background-radius: 0;
+    -fx-border-color: -app-border;
+    -fx-border-width: 0 0 1 0;
+    -fx-border-radius: 0;
+    -fx-padding: 12 10 12 10;
+    -fx-cursor: hand;
+}
+.manager-page .proposal-row:hover { 
+    -fx-background-color: -app-hover; 
+    -fx-opacity: 1; 
+}
+.manager-page .proposal-row-selected, 
+.manager-page .proposal-row-selected:hover {
+    -fx-background-color: -app-blue-soft;
+}
+.manager-page .proposal-row:focused { 
+    -fx-border-color: -app-blue; 
+    -fx-border-width: 1; 
+}
+.text-area {
+    -fx-background-color: -app-field;
+    -fx-border-color: -app-border;
+    -fx-text-fill: -app-text;
+    -fx-prompt-text-fill: -app-muted;
+    -fx-highlight-fill: -app-blue;
+    -fx-highlight-text-fill: -app-navy;
+}
+.text-area:focused {
+    -fx-border-color: -app-blue;
+}
+
+.text-area .scroll-pane,
+.text-area .scroll-pane .viewport,
+.text-area .content {
+    -fx-background-color: transparent;
 }

@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<GridPane prefHeight="800.0" prefWidth="1280.0"
+          styleClass="vtuber-manager"
+          stylesheets="@../com/vtuberagency/css/vtuberagency.css"
+          xmlns="http://javafx.com/javafx/21"
+          xmlns:fx="http://javafx.com/fxml/1">
+
+  <columnConstraints>
+    <ColumnConstraints minWidth="220" prefWidth="220" maxWidth="220" />
+    <ColumnConstraints minWidth="0" hgrow="ALWAYS" />
+  </columnConstraints>
+
+  <rowConstraints>
+    <RowConstraints minHeight="0" vgrow="ALWAYS" />
+  </rowConstraints>
+
+  <children>
+
+    <!-- Left sidebar -->
+
+    <VBox maxWidth="Infinity" styleClass="sidebar" GridPane.columnIndex="0">
+
+      <VBox spacing="4.0" styleClass="sidebar-header">
+        <padding>
+          <Insets top="20" right="16" bottom="16" left="16" />
+        </padding>
+        <Label styleClass="sidebar-caption" text="CREATOR OPERATIONS" />
+        <Label styleClass="sidebar-name" text="Vtuber agency" />
+      </VBox>
+
+      <VBox maxWidth="Infinity" spacing="4.0">
+        <padding>
+          <Insets top="12" right="10" bottom="12" left="10" />
+        </padding>
+
+        <Button fx:id="dashboardButton" graphicTextGap="12"
+                maxWidth="Infinity" styleClass="nav-button" text="Dashboard">
+          <graphic>
+            <SVGPath content="M1 1h6v6H1z M11 1h6v6h-6z M1 11h6v6H1z M11 11h6v6h-6z"
+                     styleClass="nav-icon" />
+          </graphic>
+        </Button>
+
+        <!-- Content proposals is the active page here. -->
+        <HBox alignment="CENTER_LEFT" spacing="4">
+          <Button fx:id="proposalsButton" graphicTextGap="12"
+                  maxWidth="Infinity" styleClass="nav-button, nav-button-active"
+                  text="Content proposals" HBox.hgrow="ALWAYS">
+            <graphic>
+              <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4"
+                       styleClass="line-icon" />
+            </graphic>
+          </Button>
+          <Label fx:id="pendingProposalsBadge" styleClass="nav-badge" text="2" />
+        </HBox>
+
+        <Button fx:id="scheduleButton" graphicTextGap="12"
+                maxWidth="Infinity" styleClass="nav-button" text="Stream schedule">
+          <graphic>
+            <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4"
+                     styleClass="line-icon" />
+          </graphic>
+        </Button>
+
+        <Button fx:id="manageVtubersButton" graphicTextGap="12"
+                maxWidth="Infinity" styleClass="nav-button" text="Manage VTubers">
+          <graphic>
+            <SVGPath content="M6 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M1 17v-2a5 5 0 0 1 10 0v2z M13 9a2 2 0 1 0 0-4 M13 11a4 4 0 0 1 4 4v2"
+                     styleClass="nav-icon" />
+          </graphic>
+        </Button>
+      </VBox>
+
+      <Region VBox.vgrow="ALWAYS" />
+
+      <HBox alignment="CENTER_LEFT" spacing="10" styleClass="manager-profile">
+        <Label styleClass="avatar, violet" text="AC" />
+        <VBox spacing="1">
+          <Label fx:id="managerNameLabel" styleClass="sidebar-name" text="Avery Chen" />
+          <Label styleClass="muted-text" text="Manager" />
+        </VBox>
+      </HBox>
+
+    </VBox>
+
+    <!-- Right workspace -->
+
+    <StackPane GridPane.columnIndex="1">
+      <ScrollPane fx:id="reviewContent" fitToWidth="true" styleClass="manager-scroll">
+        <content>
+
+          <VBox spacing="16" styleClass="manager-page">
+
+            <VBox spacing="4">
+              <Label styleClass="sidebar-caption" text="MANAGER WORKSPACE / CONTENT PROPOSALS" />
+              <Label styleClass="page-title" text="Review content proposals" />
+            </VBox>
+
+            <GridPane hgap="16">
+
+              <columnConstraints>
+                <ColumnConstraints percentWidth="55" />
+                <ColumnConstraints percentWidth="45" />
+              </columnConstraints>
+
+              <!-- Left card: pending proposals first -->
+
+              <VBox spacing="10" maxHeight="-Infinity" styleClass="card"
+                    GridPane.columnIndex="0" GridPane.valignment="TOP">
+
+                <Label styleClass="section-title" text="Content proposals" />
+                <Label fx:id="listSummaryLabel" styleClass="muted-text"
+                       text="5 submissions · 2 pending" />
+
+                <!-- Show this label when there are no proposals. -->
+                <Label fx:id="emptyListLabel" styleClass="muted-text"
+                       text="No proposals yet." visible="false" managed="false" />
+
+                <VBox fx:id="proposalRows" spacing="2">
+
+                  <!-- Example row 1: selected when the page opens -->
+                  <Button fx:id="moonlightRowButton" maxWidth="Infinity"
+                          accessibleText="Moonlight acoustic session, Luna Vale, Pending"
+                          styleClass="proposal-row, proposal-row-selected">
+                    <graphic>
+                      <HBox alignment="CENTER_LEFT" spacing="14">
+                        <Label minWidth="76" alignment="CENTER"
+                               styleClass="pending-chip" text="• Pending" />
+                        <VBox alignment="CENTER_LEFT" spacing="3">
+                          <Label styleClass="bold-label" text="Moonlight acoustic session" />
+                          <Label styleClass="muted-text" text="Luna Vale" />
+                        </VBox>
+                      </HBox>
+                    </graphic>
+                  </Button>
+
+                  <!-- Example row 2 -->
+                  <Button fx:id="challengeRowButton" maxWidth="Infinity"
+                          accessibleText="Community challenge night, Kai Ren, Pending"
+                          styleClass="proposal-row">
+                    <graphic>
+                      <HBox alignment="CENTER_LEFT" spacing="14">
+                        <Label minWidth="76" alignment="CENTER"
+                               styleClass="pending-chip" text="• Pending" />
+                        <VBox alignment="CENTER_LEFT" spacing="3">
+                          <Label styleClass="bold-label" text="Community challenge night" />
+                          <Label styleClass="muted-text" text="Kai Ren" />
+                        </VBox>
+                      </HBox>
+                    </graphic>
+                  </Button>
+
+                  <!-- Example row 3 -->
+                  <Button fx:id="cafeRowButton" maxWidth="Infinity"
+                          accessibleText="Autumn café collab, Miko Bloom, Approved"
+                          styleClass="proposal-row">
+                    <graphic>
+                      <HBox alignment="CENTER_LEFT" spacing="14">
+                        <Label minWidth="76" alignment="CENTER"
+                               styleClass="green-chip" text="• Approved" />
+                        <VBox alignment="CENTER_LEFT" spacing="3">
+                          <Label styleClass="bold-label" text="Autumn café collab" />
+                          <Label styleClass="muted-text" text="Miko Bloom" />
+                        </VBox>
+                      </HBox>
+                    </graphic>
+                  </Button>
+
+                  <!-- Example row 4 -->
+                  <Button fx:id="sketchRowButton" maxWidth="Infinity"
+                          accessibleText="Sketching among the stars, Luna Vale, Approved"
+                          styleClass="proposal-row">
+                    <graphic>
+                      <HBox alignment="CENTER_LEFT" spacing="14">
+                        <Label minWidth="76" alignment="CENTER"
+                               styleClass="green-chip" text="• Approved" />
+                        <VBox alignment="CENTER_LEFT" spacing="3">
+                          <Label styleClass="bold-label" text="Sketching among the stars" />
+                          <Label styleClass="muted-text" text="Luna Vale" />
+                        </VBox>
+                      </HBox>
+                    </graphic>
+                  </Button>
+
+                  <!-- Example row 5 -->
+                  <Button fx:id="horrorRowButton" maxWidth="Infinity"
+                          accessibleText="Midnight horror marathon, Luna Vale, Rejected"
+                          styleClass="proposal-row">
+                    <graphic>
+                      <HBox alignment="CENTER_LEFT" spacing="14">
+                        <Label minWidth="76" alignment="CENTER"
+                               styleClass="red-chip" text="• Rejected" />
+                        <VBox alignment="CENTER_LEFT" spacing="3">
+                          <Label styleClass="bold-label" text="Midnight horror marathon" />
+                          <Label styleClass="muted-text" text="Luna Vale" />
+                        </VBox>
+                      </HBox>
+                    </graphic>
+                  </Button>
+
+                </VBox>
+              </VBox>
+
+              <!-- Right card: details for whichever proposal is selected -->
+
+              <VBox spacing="14" maxHeight="-Infinity" styleClass="card"
+                    GridPane.columnIndex="1" GridPane.valignment="TOP">
+
+                <Label styleClass="section-title" text="Proposal details" />
+
+                <!-- Used when the list is empty or no proposal is selected. -->
+                <Label fx:id="selectionPrompt" styleClass="muted-text"
+                       text="Select a proposal to see its details."
+                       visible="false" managed="false" wrapText="true" />
+
+                <!-- The preview starts with Moonlight acoustic session selected. -->
+                <VBox fx:id="proposalDetailsBox" spacing="12">
+
+                  <Label fx:id="detailStatusLabel" styleClass="pending-chip" text="• Pending" />
+
+                  <VBox spacing="3">
+                    <Label fx:id="detailTitleLabel" styleClass="page-title"
+                           text="Moonlight acoustic session" wrapText="true" />
+                    <Label fx:id="creatorNameLabel" styleClass="muted-text" text="Luna Vale" />
+                  </VBox>
+
+                  <Separator />
+
+                  <VBox spacing="5">
+                    <Label styleClass="bold-label" text="Description" />
+                    <Label fx:id="descriptionLabel" wrapText="true"
+                           text="A 60-minute acoustic set with three covers chosen by fans, followed by a short Q&amp;A." />
+                  </VBox>
+
+                  <Separator />
+
+                  <!-- Pending: the manager can enter a note and make a decision. -->
+                  <!--
+                      Controller handoff for backend:
+                      Connect approveButton and rejectButton to the selected proposal.
+
+                      When rejecting, require text in reviewNoteArea and show
+                      reviewErrorLabel if the note is empty.
+
+                      After a decision is saved, update detailStatusLabel and the
+                      selected row in proposalRows. Hide pendingReviewBox, show
+                      savedDecisionBox, and put the saved note in savedReviewNoteLabel.
+
+                      Add fx:controller to the root GridPane using the actual
+                      controller class name when connecting this screen.
+                  -->
+                  <VBox fx:id="pendingReviewBox" spacing="8">
+
+                    <Label styleClass="bold-label" text="Review note" />
+                    <TextArea fx:id="reviewNoteArea" prefRowCount="3"
+                              promptText="Add a note for the VTuber…" wrapText="true" />
+
+                    <Label styleClass="muted-text" wrapText="true"
+                           text="Required when rejecting. Optional when approving." />
+
+                    <Label fx:id="reviewErrorLabel" styleClass="error-text"
+                           text="Enter a reason before rejecting this proposal."
+                           visible="false" managed="false" wrapText="true" />
+
+                    <FlowPane hgap="8" vgap="8">
+                      <Button fx:id="approveButton" styleClass="schedule-action"
+                              text="Approve proposal" />
+                      <Button fx:id="rejectButton" styleClass="reject"
+                              text="Reject proposal" />
+                    </FlowPane>
+
+                  </VBox>
+
+                  <!-- Approved or rejected: show the saved note here. -->
+                  <VBox fx:id="savedDecisionBox" spacing="5"
+                        visible="false" managed="false">
+                    <Label styleClass="bold-label" text="Saved review note" />
+                    <Label fx:id="savedReviewNoteLabel" styleClass="muted-text"
+                           text="No note added." wrapText="true" />
+                  </VBox>
+
+                </VBox>
+              </VBox>
+
+            </GridPane>
+          </VBox>
+
+        </content>
+      </ScrollPane>
+    </StackPane>
+
+  </children>
+</GridPane>
