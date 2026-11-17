@@ -5,6 +5,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import com.password4j.Password;
 import com.password4j.Hash;
+import com.vtuberagency.database.UserFunction;
+import com.vtuberagency.model.AuthenticatedUser;
+import com.vtuberagency.session.SessionContext;
+import java.sql.ResultSet;
 
 public class AuthController {
   public ArrayList<String> validateInput(String username, String password) {
@@ -25,9 +29,20 @@ public class AuthController {
       return String.join("\n", errors);
 
     try {
-      // Check for the user in the db
+      ResultSet rows = UserFunction.loginUser(username);
+      if (!rows.next())
+        return "Invalid credentials";
 
-      // Check for the password hash
+      int userId = rows.getInt("user_id");
+      String user = rows.getString("username");
+      String hash = rows.getString("password_hash");
+      String role = rows.getString("role");
+
+      if (!Password.check(password, hash).withBcrypt())
+        return "Invalid credentials";
+
+      AuthenticatedUser authUser = new AuthenticatedUser(userId, user, role);
+      SessionContext.setUser(authUser);
 
       return "Logined successfully";
     } catch (Exception e) {
@@ -43,8 +58,14 @@ public class AuthController {
       return String.join("\n", errors);
 
     try {
-      // Check for the same username in the db
+      ResultSet rows = UserFunction.loginUser(username);
+      if (!rows.next())
+        return "Invalid credentials";
 
+      int userId = rows.getInt("user_id");
+      String user = rows.getString("username");
+      String hash = rows.getString("password_hash");
+      String role = rows.getString("role");
       String hashed = Password.hash(password).withBcrypt().getResult();
 
       // Store it in db
