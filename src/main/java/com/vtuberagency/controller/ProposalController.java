@@ -21,10 +21,7 @@ class ProposalController {
     return proposals;
   }
   
-  public static ContentProposal getProposalById(int id) {
-    
-  }
-
+  // public static ContentProposal getProposalById(int id) {}
   // public static boolean acceptProposal(int id) {}
   // public static boolean acceptProposal(int id, String note) {}
   // public static boolean rejectProposal(int id) {}
