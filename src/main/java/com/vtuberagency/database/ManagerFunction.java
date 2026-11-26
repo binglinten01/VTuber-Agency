@@ -7,7 +7,7 @@ public class ManagerFunction {
     // Get all VTubers managed by a manager
     public static ResultSet getVTubersByManager(int managerId) {
         String sql = "SELECT u.username, v.stage_name, v.talent_status, v.debut_date " +
-                     "FROM vtubers v JOIN users u ON v.vtuber_id = u.user_id " +
+                     "FROM vtubers v JOIN users u ON v.user_id = u.user_id " +
                      "WHERE v.managed_by = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
@@ -21,7 +21,7 @@ public class ManagerFunction {
 
     // Assign a VTuber to a manager
     public static boolean assignVTuber(int vtuberId, int managerId) {
-        String sql = "UPDATE vtubers SET managed_by = ? WHERE vtuber_id = ?";
+        String sql = "UPDATE vtubers SET managed_by = ? WHERE user_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, managerId);

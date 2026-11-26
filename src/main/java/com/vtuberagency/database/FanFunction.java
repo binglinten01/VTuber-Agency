@@ -4,6 +4,19 @@ import java.sql.*;
 
 public class FanFunction {
 
+    public static ResultSet getFanProfile(int fanId) {
+        String sql = "SELECT u.username, f.display_name, f.bio, f.notifications_enabled, f.public_profile " +
+                     "FROM fans f JOIN users u ON f.user_id = u.user_id WHERE f.user_id = ?";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setInt(1, fanId);
+            return ps.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     // Follow a VTuber
     public static boolean followVTuber(int fanId, int vtuberId) {
         String sql = "INSERT INTO follows (fan_id, vtuber_id) VALUES (?, ?)";
@@ -37,8 +50,8 @@ public class FanFunction {
     // Get all VTubers a fan follows
     public static ResultSet getFollowedVTubers(int fanId) {
         String sql = "SELECT v.stage_name, u.username, v.talent_status " +
-                     "FROM follows f JOIN vtubers v ON f.vtuber_id = v.vtuber_id " +
-                     "JOIN users u ON v.vtuber_id = u.user_id WHERE f.fan_id = ?";
+                     "FROM follows f JOIN vtubers v ON f.vtuber_id = v.user_id " +
+                     "JOIN users u ON v.user_id = u.user_id WHERE f.fan_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, fanId);
@@ -52,8 +65,8 @@ public class FanFunction {
     // View upcoming stream schedules of followed VTubers
     public static ResultSet getFollowedSchedules(int fanId) {
         String sql = "SELECT v.stage_name, s.title, s.scheduled_at, s.platform, s.status " +
-                     "FROM stream_schedules s JOIN vtubers v ON s.vtuber_id = v.vtuber_id " +
-                     "JOIN follows f ON v.vtuber_id = f.vtuber_id " +
+                     "FROM stream_schedules s JOIN vtubers v ON s.vtuber_id = v.user_id " +
+                     "JOIN follows f ON v.user_id = f.vtuber_id " +
                      "WHERE f.fan_id = ? AND s.status = 'UPCOMING' ORDER BY s.scheduled_at";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
@@ -99,8 +112,8 @@ public class FanFunction {
     // View active polls from followed VTubers
     public static ResultSet getActivePolls(int fanId) {
         String sql = "SELECT p.poll_id, v.stage_name, p.question, p.expires_at " +
-                     "FROM polls p JOIN vtubers v ON p.vtuber_id = v.vtuber_id " +
-                     "JOIN follows f ON v.vtuber_id = f.vtuber_id " +
+                     "FROM polls p JOIN vtubers v ON p.vtuber_id = v.user_id " +
+                     "JOIN follows f ON v.user_id = f.vtuber_id " +
                      "WHERE f.fan_id = ? AND p.is_active = TRUE ORDER BY p.created_at DESC";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);

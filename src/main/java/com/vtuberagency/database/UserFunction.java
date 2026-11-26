@@ -4,15 +4,14 @@ import java.sql.*;
 
 public class UserFunction {
 
-    // Register a new user
-    public static boolean registerUser(String username, String email, String passwordHash, String role) {
-        String sql = "INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, ?)";
+    // Register a new user (without email)
+    public static boolean registerUser(String username, String passwordHash, String role) {
+        String sql = "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setString(1, username);
-            ps.setString(2, email);
-            ps.setString(3, passwordHash);
-            ps.setString(4, role);
+            ps.setString(2, passwordHash);
+            ps.setString(3, role);
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {

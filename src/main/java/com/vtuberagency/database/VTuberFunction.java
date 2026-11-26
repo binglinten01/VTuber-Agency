@@ -7,8 +7,8 @@ public class VTuberFunction {
     // Get a VTuber's own profile
     public static ResultSet getVTuberProfile(int vtuberId) {
         String sql = "SELECT u.username, v.stage_name, v.bio, v.talent_status, v.debut_date " +
-                     "FROM vtubers v JOIN users u ON v.vtuber_id = u.user_id " +
-                     "WHERE v.vtuber_id = ?";
+                     "FROM vtubers v JOIN users u ON v.user_id = u.user_id " +
+                     "WHERE v.user_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, vtuberId);
@@ -21,7 +21,7 @@ public class VTuberFunction {
 
     // Update stage name
     public static boolean updateStageName(int vtuberId, String stageName) {
-        String sql = "UPDATE vtubers SET stage_name = ? WHERE vtuber_id = ?";
+        String sql = "UPDATE vtubers SET stage_name = ? WHERE user_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setString(1, stageName);
@@ -36,7 +36,7 @@ public class VTuberFunction {
 
     // Update bio
     public static boolean updateBio(int vtuberId, String bio) {
-        String sql = "UPDATE vtubers SET bio = ? WHERE vtuber_id = ?";
+        String sql = "UPDATE vtubers SET bio = ? WHERE user_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setString(1, bio);
@@ -51,7 +51,7 @@ public class VTuberFunction {
 
     // Change talent status
     public static boolean changeTalentStatus(int vtuberId, String status) {
-        String sql = "UPDATE vtubers SET talent_status = ? WHERE vtuber_id = ?";
+        String sql = "UPDATE vtubers SET talent_status = ? WHERE user_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setString(1, status);
