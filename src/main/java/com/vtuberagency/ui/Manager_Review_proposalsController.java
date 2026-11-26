@@ -1,26 +1,51 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
 package com.vtuberagency.ui;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 
-/**
- * FXML Controller class
- *
- * @author chila
- */
+
+
 public class Manager_Review_proposalsController implements Initializable {
 
-    /**
-     * Initializes the controller class.
-     */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // TODO
-    }    
-    
+        // Runs when this screen loads.
+    }
+
+    @FXML
+    private void handleOpenDashboard(ActionEvent event) throws IOException {
+        Parent root = FXMLLoader.load(
+            getClass().getResource("/fxml/manager-dashboard.fxml")
+        );
+        Node clickedButton = (Node) event.getSource();
+        Scene currentScene = clickedButton.getScene();
+        currentScene.setRoot(root);
+
+    }
+    @FXML
+    private void handleOpenSchedule(ActionEvent event) throws IOException {
+        Parent root = FXMLLoader.load(
+            getClass().getResource("/fxml/Manager_Stream_schedule.fxml")
+        );
+        Node clickedButton = (Node) event.getSource();
+        Scene currentScene = clickedButton.getScene();
+        currentScene.setRoot(root);
+    }
+    @FXML
+    private void handleOpenManageVtubers(ActionEvent event) throws IOException {
+        Parent root = FXMLLoader.load(
+            getClass().getResource("/fxml/Manager_Manage_vtuber.fxml")
+        );
+        Node clickedButton = (Node) event.getSource();
+        Scene currentScene = clickedButton.getScene();
+        currentScene.setRoot(root);
+    }
 }

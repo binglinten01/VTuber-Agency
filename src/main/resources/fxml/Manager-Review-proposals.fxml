@@ -17,7 +17,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<GridPane prefHeight="800.0" prefWidth="1280.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<GridPane prefHeight="800.0" prefWidth="1280.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.Manager_Review_proposalsController">
 
   <columnConstraints>
     <ColumnConstraints maxWidth="220" minWidth="220" prefWidth="220" />
@@ -43,7 +43,7 @@
             <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
         </padding>
 
-        <Button fx:id="dashboardButton" graphicTextGap="12" maxWidth="Infinity" styleClass="nav-button" text="Dashboard">
+        <Button fx:id="dashboardButton" graphicTextGap="12" maxWidth="Infinity" onAction="#handleOpenDashboard" styleClass="nav-button" text="Dashboard">
           <graphic>
             <SVGPath content="M1 1h6v6H1z M11 1h6v6h-6z M1 11h6v6H1z M11 11h6v6h-6z" styleClass="nav-icon" />
           </graphic>
@@ -52,7 +52,7 @@
         <!-- Content proposals: full-width button with badge over it -->
         <StackPane maxWidth="Infinity">
             <children>
-                <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenProposals" text="Content proposals">
+                <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" text="Content proposals">
                     <graphic>
                         <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
                     </graphic>
@@ -69,13 +69,13 @@
             </children>
         </StackPane>
 
-        <Button fx:id="scheduleButton" graphicTextGap="12" maxWidth="Infinity" styleClass="nav-button" text="Stream schedule">
+        <Button fx:id="scheduleButton" graphicTextGap="12" maxWidth="Infinity" onAction="#handleOpenSchedule" styleClass="nav-button" text="Stream schedule">
           <graphic>
             <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
           </graphic>
         </Button>
 
-        <Button fx:id="manageVtubersButton" graphicTextGap="12" maxWidth="Infinity" styleClass="nav-button" text="Manage VTubers">
+        <Button fx:id="manageVtubersButton" graphicTextGap="12" maxWidth="Infinity" onAction="#handleOpenManageVtubers" styleClass="nav-button" text="Manage VTubers">
           <graphic>
             <SVGPath content="M6 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M1 17v-2a5 5 0 0 1 10 0v2z M13 9a2 2 0 1 0 0-4 M13 11a4 4 0 0 1 4 4v2" styleClass="nav-icon" />
           </graphic>
@@ -130,7 +130,7 @@
                   <Button fx:id="moonlightRowButton" accessibleText="Moonlight acoustic session, Luna Vale, Pending" maxWidth="Infinity" styleClass="proposal-row, proposal-row-selected">
                     <graphic>
                       <HBox alignment="CENTER_LEFT" spacing="14">
-                        <Label alignment="CENTER" minWidth="55.0" prefHeight="20.0" prefWidth="55.0" styleClass="pending-chip" text="Pending" />
+                        <Label alignment="CENTER" styleClass="pending-chip" text="Pending" />
                         <VBox alignment="CENTER_LEFT" spacing="3">
                           <Label styleClass="bold-label" text="Moonlight acoustic session" />
                           <Label styleClass="muted-text" text="Luna Vale" />
@@ -143,7 +143,7 @@
                   <Button fx:id="challengeRowButton" accessibleText="Community challenge night, Kai Ren, Pending" maxWidth="Infinity" styleClass="proposal-row">
                     <graphic>
                       <HBox alignment="CENTER_LEFT" spacing="14">
-                        <Label alignment="CENTER" minWidth="55.0" prefHeight="20.0" prefWidth="55.0" styleClass="pending-chip" text="Pending" />
+                        <Label alignment="CENTER" styleClass="pending-chip" text="Pending" />
                         <VBox alignment="CENTER_LEFT" spacing="3">
                           <Label styleClass="bold-label" text="Community challenge night" />
                           <Label styleClass="muted-text" text="Kai Ren" />
@@ -156,7 +156,7 @@
                   <Button fx:id="cafeRowButton" accessibleText="Autumn café collab, Miko Bloom, Approved" maxWidth="Infinity" styleClass="proposal-row">
                     <graphic>
                       <HBox alignment="CENTER_LEFT" spacing="14">
-                        <Label alignment="CENTER" minWidth="65.0" prefHeight="20.0" prefWidth="65.0" styleClass="green-chip" text="Approved" />
+                        <Label alignment="CENTER" styleClass="green-chip" text="Approved" />
                         <VBox alignment="CENTER_LEFT" spacing="3">
                           <Label styleClass="bold-label" text="Autumn café collab" />
                           <Label styleClass="muted-text" text="Miko Bloom" />
@@ -169,7 +169,7 @@
                   <Button fx:id="sketchRowButton" accessibleText="Sketching among the stars, Luna Vale, Approved" maxWidth="Infinity" styleClass="proposal-row">
                     <graphic>
                       <HBox alignment="CENTER_LEFT" spacing="14">
-                        <Label alignment="CENTER" minWidth="65.0" prefHeight="20.0" prefWidth="65.0" styleClass="green-chip" text="Approved" />
+                        <Label alignment="CENTER" styleClass="green-chip" text="Approved" />
                         <VBox alignment="CENTER_LEFT" spacing="3">
                           <Label styleClass="bold-label" text="Sketching among the stars" />
                           <Label styleClass="muted-text" text="Luna Vale" />
@@ -182,7 +182,7 @@
                   <Button fx:id="horrorRowButton" accessibleText="Midnight horror marathon, Luna Vale, Rejected" maxWidth="Infinity" styleClass="proposal-row">
                     <graphic>
                       <HBox alignment="CENTER_LEFT" spacing="14">
-                        <Label alignment="CENTER" minWidth="60.0" prefHeight="20.0" prefWidth="60.0" styleClass="red-chip" text="Rejected" />
+                        <Label alignment="CENTER" styleClass="red-chip" text="Rejected" />
                         <VBox alignment="CENTER_LEFT" spacing="3">
                           <Label styleClass="bold-label" text="Midnight horror marathon" />
                           <Label styleClass="muted-text" text="Luna Vale" />

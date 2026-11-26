@@ -40,4 +40,13 @@ public class Manager_dashboardController implements Initializable {
         Scene currentScene = clickedButton.getScene();
         currentScene.setRoot(root);
     }
+    @FXML
+    private void handleOpenSchedule(ActionEvent event) throws IOException {
+        Parent root = FXMLLoader.load(
+            getClass().getResource("/fxml/Manager_Stream_schedule.fxml")
+        );
+        Node clickedButton = (Node) event.getSource();
+        Scene currentScene = clickedButton.getScene();
+        currentScene.setRoot(root);
+    }
 }

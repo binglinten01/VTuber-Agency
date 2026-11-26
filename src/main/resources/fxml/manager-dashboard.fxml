@@ -61,7 +61,7 @@
                     </Label>
                 </children>
             </StackPane>
-            <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Stream schedule">
+            <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenSchedule" styleClass="nav-button" text="Stream schedule">
               <graphic>
                 <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
               </graphic>
@@ -94,7 +94,7 @@
                 <Label fx:id="greetingLabel" styleClass="page-title" text="Good afternoon, Avery" />
                 <Label fx:id="dashboardDateLabel" styleClass="muted-text" text="Thursday, November 5, 2026 · All times in UTC" />
               </VBox>
-              <Button fx:id="openScheduleButton" text="Manage Schedule"> <!-- this part will redirect to the "stream schedule" scene -->
+              <Button fx:id="openScheduleButton" onAction="#handleOpenSchedule" text="Manage Schedule"> <!-- this part will redirect to the "stream schedule" scene -->
                 <graphic>
                   <SVGPath content="M2 3h12v11H2z M2 6h12 M5 1v4 M11 1v4" styleClass="line-icon" />
                 </graphic>
@@ -113,7 +113,7 @@
                 <HBox alignment="CENTER_LEFT">
                   <Label styleClass="section-title" text="Proposals Awaiting Approval" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="reviewAllButton" styleClass="soft-action" text="Review all" /> <!-- redirect to the "content proposal" -->
+                  <Button fx:id="reviewAllButton" onAction="#handleOpenProposals" styleClass="soft-action" text="Review all" /> <!-- redirect to the "content proposal" -->
                 </HBox>
                 <Label styleClass="muted-text" text="Oldest pending: 1 day · Review and action required" />
                 <GridPane fx:id="proposalGrid" hgap="6" vgap="0">
@@ -170,7 +170,7 @@
                 <HBox alignment="CENTER_LEFT">
                   <Label styleClass="section-title" text="Upcoming Streams" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="viewStreamsButton" styleClass="soft-action" text="View all" /> <!--redirect to the stream schedule -->
+                  <Button fx:id="viewStreamsButton" onAction="#handleOpenSchedule" styleClass="soft-action" text="View all" /> <!--redirect to the stream schedule -->
                 </HBox>
                 <VBox fx:id="streamRows" spacing="0">
                   <HBox alignment="CENTER_LEFT" minHeight="72" spacing="9" styleClass="stream-line">
@@ -213,7 +213,7 @@
                 <HBox alignment="CENTER_LEFT">
                   <Label styleClass="section-title" text="VTuber Roster" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="openRosterButton" styleClass="soft-action" text="Manage VTubers" /> <!-- redirect to the "manage vtuber" -->
+                  <Button fx:id="openRosterButton" onAction="#handleOpenManageVtubers" styleClass="soft-action" text="Manage VTubers" /> <!-- redirect to the "manage vtuber" -->
                 </HBox>
                 <VBox fx:id="rosterRows" spacing="10">
                   <HBox alignment="CENTER_LEFT" spacing="10" styleClass="roster-line">

@@ -19,7 +19,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<GridPane prefHeight="800.0" prefWidth="1280.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<GridPane prefHeight="800.0" prefWidth="1280.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.Manager_Stream_scheduleController">
   <columnConstraints>
     <ColumnConstraints maxWidth="220" minWidth="220" prefWidth="220" />
     <ColumnConstraints hgrow="ALWAYS" />
@@ -47,7 +47,7 @@
             <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
           </padding>
           <children>
-            <Button fx:id="dashboardButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Dashboard">
+            <Button fx:id="dashboardButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenDashboard" styleClass="nav-button" text="Dashboard">
               <graphic>
                 <SVGPath content="M1 1h6v6H1z M11 1h6v6h-6z M1 11h6v6H1z M11 11h6v6h-6z" styleClass="nav-icon" />
               </graphic>
@@ -72,7 +72,7 @@
                 <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
               </graphic>
             </Button>
-            <Button fx:id="manageVtubersButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Manage VTubers">
+            <Button fx:id="manageVtubersButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenManageVtubers" styleClass="nav-button" text="Manage VTubers">
               <graphic>
                 <SVGPath content="M6 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M1 17v-2a5 5 0 0 1 10 0v2z M13 9a2 2 0 1 0 0-4 M13 11a4 4 0 0 1 4 4v2" styleClass="nav-icon" />
               </graphic>
@@ -188,16 +188,6 @@
                   </VBox>
                 </HBox>
                 <Label styleClass="muted-text" text="UTC · Coordinated Universal Time" />
-                <VBox spacing="5">
-                  <Label styleClass="bold-label" text="Channel" />
-                  <ComboBox fx:id="channelComboBox" maxWidth="Infinity" promptText="Choose a channel" value="YouTube · @lunavale">
-                    <items>
-                      <FXCollections fx:factory="observableArrayList">
-                        <String fx:value="YouTube · @lunavale" />
-                      </FXCollections>
-                    </items>
-                  </ComboBox>
-                </VBox>
                 <Separator />
                 <Label fx:id="formErrorLabel" managed="false" styleClass="error-text" visible="false" wrapText="true" />
                 <HBox spacing="8">
