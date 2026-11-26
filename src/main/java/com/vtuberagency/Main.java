@@ -12,7 +12,7 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         Parent root = FXMLLoader.load(
-            Main.class.getResource("/fxml/manager-dashboard.fxml")
+            Main.class.getResource("/fxml/login.fxml")
         );
 
         stage.setTitle("VTuber Agency");
