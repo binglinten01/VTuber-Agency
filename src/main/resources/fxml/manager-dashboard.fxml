@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<GridPane prefHeight="803.0" prefWidth="1283.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<GridPane prefHeight="803.0" prefWidth="1283.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.Manager_dashboardController">
   <columnConstraints>
     <ColumnConstraints maxWidth="220" minWidth="220" prefWidth="220" />
     <ColumnConstraints hgrow="ALWAYS" />
@@ -38,7 +38,7 @@
         <!-- Navigation menu -->
         <VBox maxWidth="Infinity" spacing="4.0">
           <padding>
-            <Insets bottom="12.0" left="10.0" right="10.0" top="12.0" />
+            <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
           </padding>
           <children>
             <Button fx:id="dashboardButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="Dashboard">
@@ -48,7 +48,7 @@
             </Button>
             <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="4.0">
               <children>
-                <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Content proposals" HBox.hgrow="ALWAYS">
+                <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenProposals" styleClass="nav-button" text="Content proposals" HBox.hgrow="ALWAYS">
                   <graphic>
                     <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
                   </graphic>
@@ -61,7 +61,7 @@
                 <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
               </graphic>
             </Button>
-            <Button fx:id="manageVtubersButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Manage VTubers">
+            <Button fx:id="manageVtubersButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenManageVtubers" styleClass="nav-button" text="Manage VTubers">
               <graphic>
                 <SVGPath content="M6 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M1 17v-2a5 5 0 0 1 10 0v2z M13 9a2 2 0 1 0 0-4 M13 11a4 4 0 0 1 4 4v2" styleClass="nav-icon" />
               </graphic>
@@ -131,7 +131,7 @@
                   </VBox>
                   <Label text="Luna Vale" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                   <Label styleClass="muted-text" text="Nov 5, 2026" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-                  <Label styleClass="pending-chip" text="• Pending" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                  <Label styleClass="pending-chip" text="Pending" GridPane.columnIndex="3" GridPane.rowIndex="1" />
                   <HBox alignment="CENTER_LEFT" spacing="5" GridPane.columnIndex="4" GridPane.rowIndex="1">
                     <Button fx:id="approveProposal1" styleClass="green-chip" text="Approve" />
                     <Button fx:id="rejectProposal1" styleClass="red-chip" text="Reject" />
@@ -143,7 +143,7 @@
                   </VBox>
                   <Label text="Kai Ren" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                   <Label styleClass="muted-text" text="Nov 4, 2026" GridPane.columnIndex="2" GridPane.rowIndex="2" />
-                  <Label styleClass="pending-chip" text="• Pending" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+                  <Label styleClass="pending-chip" text="Pending" GridPane.columnIndex="3" GridPane.rowIndex="2" />
                   <HBox alignment="CENTER_LEFT" spacing="5" GridPane.columnIndex="4" GridPane.rowIndex="2">
                     <Button fx:id="approveProposal2" styleClass="green-chip" text="Approve" />
                     <Button fx:id="rejectProposal2" styleClass="red-chip" text="Reject" />
@@ -177,7 +177,7 @@
                       <Label styleClass="bold-label" text="Pixel quest: chapter two" wrapText="true" />
                       <Label styleClass="muted-text" text="Kai Ren · 20:00–22:00 UTC" wrapText="true" />
                     </VBox>
-                    <Label styleClass="green-chip" text="• Sched" />
+                    <Label styleClass="green-chip" text="Sched" />
                   </HBox>
                   <HBox alignment="CENTER_LEFT" minHeight="72" spacing="9" styleClass="stream-line">
                     <VBox alignment="CENTER" spacing="0" styleClass="day-tile">
@@ -188,7 +188,7 @@
                       <Label styleClass="bold-label" text="Cozy co-op night" wrapText="true" />
                       <Label styleClass="muted-text" text="Luna Vale · 19:00–21:00 UTC" wrapText="true" />
                     </VBox>
-                    <Label styleClass="green-chip" text="• Sched" />
+                    <Label styleClass="green-chip" text="Sched" />
                   </HBox>
                   <HBox alignment="CENTER_LEFT" minHeight="72" spacing="9" styleClass="stream-last">
                     <VBox alignment="CENTER" spacing="0" styleClass="day-tile">
@@ -199,7 +199,7 @@
                       <Label styleClass="bold-label" text="Sunday sketchbook" wrapText="true" />
                       <Label styleClass="muted-text" text="Miko Bloom · 16:00–18:00 UTC" wrapText="true" />
                     </VBox>
-                    <Label styleClass="green-chip" text="• Sched" />
+                    <Label styleClass="green-chip" text="Sched" />
                   </HBox>
                 </VBox>
               </VBox>
@@ -219,7 +219,7 @@
                     </VBox>
                     <Region HBox.hgrow="ALWAYS" />
                     <Label styleClass="youtube-chip" text="YouTube" />
-                    <Label styleClass="green-chip" text="• live" />
+                    <Label styleClass="green-chip" text="live" />
                   </HBox>
                   <HBox alignment="CENTER_LEFT" spacing="10" styleClass="roster-line">
                     <Label styleClass="avatar, pink" text="KR" />
@@ -229,7 +229,7 @@
                     </VBox>
                     <Region HBox.hgrow="ALWAYS" />
                     <Label styleClass="twitch-chip" text="Twitch" />
-                    <Label styleClass="green-chip" text="• live" />
+                    <Label styleClass="green-chip" text="live" />
                   </HBox>
                   <HBox alignment="CENTER_LEFT" spacing="10" styleClass="roster-line">
                     <Label styleClass="avatar, blue" text="MB" />
@@ -239,7 +239,7 @@
                     </VBox>
                     <Region HBox.hgrow="ALWAYS" />
                     <Label styleClass="youtube-chip" text="YouTube" />
-                    <Label styleClass="red-chip" text="• offline" />
+                    <Label styleClass="red-chip" text="offline" />
                   </HBox>
                 </VBox>
               </VBox>
