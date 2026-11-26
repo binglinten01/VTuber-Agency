@@ -6,7 +6,7 @@ public class UtilityFunction {
 
     // Get all users
     public static ResultSet getAllUsers() {
-        String sql = "SELECT user_id, username, email, role, is_active, created_at " +
+        String sql = "SELECT user_id, username, role, is_active, created_at " +
                      "FROM users ORDER BY role, username";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
@@ -48,7 +48,7 @@ public class UtilityFunction {
     // Search VTubers by stage name
     public static ResultSet searchVTubers(String keyword) {
         String sql = "SELECT v.stage_name, u.username, v.talent_status " +
-                     "FROM vtubers v JOIN users u ON v.vtuber_id = u.user_id " +
+                     "FROM vtubers v JOIN users u ON v.user_id = u.user_id " +
                      "WHERE v.stage_name ILIKE ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
