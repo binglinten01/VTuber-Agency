@@ -34,6 +34,9 @@
 }
 
 /* Shared text and surfaces */
+.link{
+    -fx-border-color: transparent;
+}
 .label { 
     -fx-text-fill: -app-text; 
 }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
@@ -36,13 +37,12 @@
                         <Label fx:id="errorLabel" styleClass="error-text" text="" wrapText="true" />
                   <HBox alignment="CENTER" maxWidth="-Infinity" prefHeight="38.0" prefWidth="312.0">
                      <children>
-                              <Button fx:id="loginButton" 
-                                      contentDisplay="CENTER" 
-                                      prefHeight="42.0" 
-                                      prefWidth="141.0" 
-                                      styleClass="primary-button" 
-                                      text="Login" 
-                                      onAction="#handleLogin" />
+                              <Button fx:id="loginButton" contentDisplay="CENTER" onAction="#handleLogin" prefHeight="42.0" prefWidth="141.0" styleClass="primary-button" text="Login" />
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER" prefHeight="4.0" prefWidth="312.0">
+                     <children>
+                        <Hyperlink alignment="CENTER" onAction="#handleOpenRegister" styleClass="link" text="Create an account" />
                      </children>
                   </HBox>
                     </children>
