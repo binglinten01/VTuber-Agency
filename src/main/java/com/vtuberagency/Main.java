@@ -36,7 +36,7 @@ public class Main extends Application {
         }
 
         Parent root = FXMLLoader.load(
-            Main.class.getResource("/fxml/manager-dashboard.fxml")
+            Main.class.getResource("/fxml/login.fxml")
         );
 
         stage.setTitle("VTuber Agency");

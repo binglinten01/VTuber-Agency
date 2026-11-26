@@ -3,6 +3,11 @@
     -fx-font-size: 14px;
     -fx-background-color: #f6f6fb;
 }
+
+/* Shared text and surfaces */
+.link{
+    -fx-border-color: transparent;
+}
 .label { 
     -fx-text-fill: #29283d; 
 }
@@ -397,4 +402,7 @@
     -fx-border-color: #7554d9;
     -fx-border-width: 1;
     -fx-border-radius: 6;
+}
+.manage-vtubers-page .roster-search {
+    -fx-padding: 11 12 11 36;
 }
