@@ -52,16 +52,21 @@
                 <SVGPath content="M1 1h6v6H1z M11 1h6v6h-6z M1 11h6v6H1z M11 11h6v6h-6z" styleClass="nav-icon" />
               </graphic>
             </Button>
-            <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="4.0">
-              <children>
-                <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Content proposals" HBox.hgrow="ALWAYS">
-                  <graphic>
-                    <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
-                  </graphic>
-                </Button>
-                <Label fx:id="pendingProposalsBadge" styleClass="nav-badge" text="2" />
-              </children>
-            </HBox>
+            <!-- Content proposals: full-width button with badge over it -->
+            <StackPane maxWidth="Infinity">
+                <children>
+                    <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenProposals" styleClass="nav-button, proposals-nav-button" text="Content proposals">
+                        <graphic>
+                            <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
+                        </graphic>
+                    </Button>
+                    <Label fx:id="pendingProposalsBadge" mouseTransparent="true" styleClass="nav-badge" text="2" StackPane.alignment="CENTER_RIGHT">
+                        <StackPane.margin>
+                            <Insets right="10.0" />
+                        </StackPane.margin>
+                    </Label>
+                </children>
+            </StackPane>
             <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="Stream schedule">
               <graphic>
                 <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />

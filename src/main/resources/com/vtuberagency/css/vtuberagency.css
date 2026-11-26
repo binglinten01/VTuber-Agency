@@ -459,3 +459,6 @@
 .text-area .content {
     -fx-background-color: transparent;
 }
+.manage-vtubers-page .roster-search {
+    -fx-padding: 11 12 11 36;
+}
