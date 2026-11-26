@@ -36,7 +36,7 @@ public class ManagerFunction {
 
     // Get all pending content proposals
     public static ResultSet getPendingProposals() {
-        String sql = "SELECT cp.proposal_id, u.username, cp.title, cp.description, cp.submitted_at " +
+        String sql = "SELECT cp.proposal_id, u.username, cp.title, cp.description, cp.submitted_at, " +
                      "FROM content_proposals cp JOIN users u ON cp.vtuber_id = u.user_id " +
                      "WHERE cp.status = 'PENDING'";
         try {
