@@ -31,7 +31,7 @@
                      </children>
                   </StackPane>
                         <Label text="Username" />
-                        <TextField fx:id="emailField" promptText="Enter your Username" />
+                        <TextField fx:id="usernameField" promptText="Enter your Username" />
                         <Label text="Password" />
                         <PasswordField fx:id="passwordField" promptText="Enter your password" />
                         <Label fx:id="errorLabel" styleClass="error-text" text="" wrapText="true" />
