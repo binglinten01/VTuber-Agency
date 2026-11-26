@@ -28,7 +28,7 @@
     <RowConstraints minHeight="0" vgrow="ALWAYS" />
   </rowConstraints>
   <children>
-    <!-- Whole left sidebar -->
+    <!-- whole left sidebar -->
     <VBox maxWidth="Infinity" styleClass="sidebar" GridPane.columnIndex="0">
       <children>
         <!-- Sidebar heading -->
@@ -44,7 +44,7 @@
         <!-- Navigation menu -->
         <VBox maxWidth="Infinity" spacing="4.0">
           <padding>
-            <Insets bottom="12.0" left="10.0" right="10.0" top="12.0" />
+            <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
           </padding>
           <children>
             <Button fx:id="dashboardButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Dashboard">

@@ -26,17 +26,13 @@
     <ColumnConstraints minWidth="220" prefWidth="220" maxWidth="220" />
     <ColumnConstraints minWidth="0" hgrow="ALWAYS" />
   </columnConstraints>
-
   <rowConstraints>
     <RowConstraints minHeight="0" vgrow="ALWAYS" />
   </rowConstraints>
-
   <children>
-
-    <!-- Left sidebar -->
-
+    <!-- whole left sidebar -->
     <VBox maxWidth="Infinity" styleClass="sidebar" GridPane.columnIndex="0">
-
+        <!-- Sidebar heading -->
       <VBox spacing="4.0" styleClass="sidebar-header">
         <padding>
           <Insets top="20" right="16" bottom="16" left="16" />
@@ -44,10 +40,10 @@
         <Label styleClass="sidebar-caption" text="CREATOR OPERATIONS" />
         <Label styleClass="sidebar-name" text="Vtuber agency" />
       </VBox>
-
+        <!-- Navigation menu -->
       <VBox maxWidth="Infinity" spacing="4.0">
         <padding>
-          <Insets top="12" right="10" bottom="12" left="10" />
+            <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
         </padding>
 
         <Button fx:id="dashboardButton" graphicTextGap="12"
