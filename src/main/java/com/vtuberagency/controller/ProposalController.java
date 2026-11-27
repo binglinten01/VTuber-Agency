@@ -1,24 +1,36 @@
 package com.vtuberagency.controller;
 
-import java.util.List;
+import java.util.ArrayList;
+import java.util.Date;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import com.vtuberagency.model.ContentProposal;
 import com.vtuberagency.database.ManagerFunction;
 
-class ProposalController {
-  public static List<ContentProposal> getProposals() {
-    List<ContentProposal> proposals = new ArrayList<>();
-    ResultSet rows = Manager.getPendingProposals();
+public class ProposalController {
+  public static ArrayList<ContentProposal> getProposals() {
+    ArrayList<ContentProposal> proposals = new ArrayList<>();
+    ResultSet rows = ManagerFunction.getPendingProposals();
 
-    while (rows.next()) {
-      int id = rows.getInt("proposal_id");
-      String title = rows.getString("title");
-      String vtuber = rows.getString("username");
-
-      proposals.add(new ContentProposal(id, title, vtuber));
+    if (rows == null) {
+      throw new IllegalStateException("Failed to load proposals.");
     }
 
-    return proposals;
+    try {
+      while (rows.next()) {
+        int id = rows.getInt("proposal_id");
+        String title = rows.getString("title");
+        String description = rows.getString("description");
+        String vtuber = rows.getString("username");
+        Date submittedAt = rows.getTimestamp("submitted_at");
+
+        proposals.add(new ContentProposal(id, title, description, vtuber, submittedAt));
+      }
+
+      return proposals;
+    } catch (SQLException e) {
+      throw new IllegalStateException("Failed to load proposals.", e);
+    }
   }
   
   // public static ContentProposal getProposalById(int id) {}

@@ -80,4 +80,29 @@ public class AuthController {
       return "Internal server error.";
     }
   }
+
+  public String register(String username, String password) {
+    ArrayList<String> errors = validateInput(username, password);
+
+    if (errors.size() != 0)
+      return String.join("\n", errors);
+
+    try {
+      ResultSet rows = UserFunction.loginUser(username);
+      if (rows.next())
+        return "Username taken.";
+
+      String hashed = Password.hash(password).withBcrypt().getResult();
+
+      boolean res = UserFunction.registerUser(username, hashed, UserRole.FAN.name());
+
+      if (res)
+        return "Registered successfully.";
+
+      return "Registration failed.";
+    } catch (Exception e) {
+      System.out.println(e.getMessage());
+      return "Internal server error.";
+    }
+  }
 }
