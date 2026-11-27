@@ -2,14 +2,13 @@ package com.vtuberagency.model;
 
 import com.vtuberagency.model.UserRole;
 
-abstract class User {
+public abstract class User {
   private final int userId;
   private final String username;
 
-  protected User(int userId, String username, UserRole role) {
+  protected User(int userId, String username) {
     this.userId = userId;
     this.username = username;
-    this.role = role;
   }
 
   public int getUserId() {
