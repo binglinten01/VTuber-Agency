@@ -465,3 +465,29 @@
 .manage-vtubers-page .roster-search {
     -fx-padding: 11 12 11 36;
 }
+
+/* Creator dashboard additions; shared theme classes supply the base styles. */
+.creator-dashboard .card {
+    -fx-padding: 24;
+    -fx-background-radius: 1;
+    -fx-border-radius: 1;
+}
+
+.creator-dashboard .poll-progress {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.creator-dashboard .poll-progress > .track {
+    -fx-background-color: -app-border-strong;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+}
+
+.creator-dashboard .poll-progress > .bar {
+    -fx-background-color: -app-blue;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+    -fx-padding: 0;
+}
