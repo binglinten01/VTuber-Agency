@@ -10,6 +10,10 @@ import com.vtuberagency.database.UserFunction;
 import com.vtuberagency.session.SessionContext;
 import com.vtuberagency.model.AuthenticatedUser;
 import com.vtuberagency.model.UserRole;
+import com.vtuberagency.model.User;
+import com.vtuberagency.model.Vtuber;
+import com.vtuberagency.model.Manager;
+import com.vtuberagency.model.Fan;
 
 public class AuthController {
   public ArrayList<String> validateInput(String username, String password) {
@@ -42,7 +46,24 @@ public class AuthController {
       if (!Password.check(password, hash).withBcrypt())
         return "Invalid credentials.";
 
-      AuthenticatedUser authUser = new AuthenticatedUser(userId, user, role);
+      User authUser;
+      if (role == null)
+        throw new IllegalStateException("Role cannot be empty.");
+
+      switch (role) {
+        case "VTUBER":
+          authUser = new Vtuber(userId, user);
+          break;
+        case "MANAGER":
+          authUser = new Manager(userId, user);
+          break;
+        case "FAN":
+          authUser = new Fan(userId, user);
+          break;
+        default:
+          throw new IllegalStateException("There is no such role.");
+      }
+
       SessionContext.setUser(authUser);
 
       return "Logined successfully.";
