@@ -4,9 +4,9 @@ import java.sql.*;
 
 public class VTuberFunction {
 
-    // Get a VTuber's own profile
+    // Get a VTuber's own profile (includes follower_count)
     public static ResultSet getVTuberProfile(int vtuberId) {
-        String sql = "SELECT u.username, v.stage_name, v.bio, v.talent_status, v.debut_date " +
+        String sql = "SELECT u.username, v.stage_name, v.bio, v.talent_status, v.debut_date, v.follower_count " +
                      "FROM vtubers v JOIN users u ON v.user_id = u.user_id " +
                      "WHERE v.user_id = ?";
         try {
@@ -64,20 +64,26 @@ public class VTuberFunction {
         }
     }
 
-    // Submit a content proposal
-    public static boolean submitProposal(int vtuberId, String title, String description) {
-        String sql = "INSERT INTO content_proposals (vtuber_id, title, description) VALUES (?, ?, ?)";
+    // Submit a content proposal with category
+    public static boolean submitProposal(int vtuberId, String title, String category, String description) {
+        String sql = "INSERT INTO content_proposals (vtuber_id, title, category, description) VALUES (?, ?, ?, ?)";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, vtuberId);
             ps.setString(2, title);
-            ps.setString(3, description);
+            ps.setString(3, category);
+            ps.setString(4, description);
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
         }
+    }
+
+    // Submit a content proposal without category
+    public static boolean submitProposal(int vtuberId, String title, String description) {
+        return submitProposal(vtuberId, title, "General", description);
     }
 
     // Add a stream schedule

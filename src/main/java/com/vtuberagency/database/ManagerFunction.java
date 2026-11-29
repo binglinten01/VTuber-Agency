@@ -6,7 +6,7 @@ public class ManagerFunction {
 
     // Get all VTubers managed by a manager
     public static ResultSet getVTubersByManager(int managerId) {
-        String sql = "SELECT u.username, v.stage_name, v.talent_status, v.debut_date " +
+        String sql = "SELECT u.username, v.stage_name, v.talent_status, v.debut_date, v.follower_count " +
                      "FROM vtubers v JOIN users u ON v.user_id = u.user_id " +
                      "WHERE v.managed_by = ?";
         try {
@@ -34,9 +34,9 @@ public class ManagerFunction {
         }
     }
 
-    // Get all pending content proposals
+    // Get all pending content proposals (with category and managerNote)
     public static ResultSet getPendingProposals() {
-        String sql = "SELECT cp.proposal_id, u.username, cp.title, cp.description, cp.submitted_at " +
+        String sql = "SELECT cp.proposal_id, u.username, cp.title, cp.category, cp.description, cp.manager_note, cp.submitted_at " +
                      "FROM content_proposals cp JOIN users u ON cp.vtuber_id = u.user_id " +
                      "WHERE cp.status = 'PENDING'";
         try {
@@ -48,14 +48,15 @@ public class ManagerFunction {
         }
     }
 
-    // Approve a content proposal
-    public static boolean approveProposal(int proposalId, int managerId) {
-        String sql = "UPDATE content_proposals SET status = 'APPROVED', reviewed_by = ?, reviewed_at = CURRENT_TIMESTAMP " +
+    // Approve a content proposal with a manager note
+    public static boolean approveProposal(int proposalId, int managerId, String managerNote) {
+        String sql = "UPDATE content_proposals SET status = 'APPROVED', reviewed_by = ?, manager_note = ?, reviewed_at = CURRENT_TIMESTAMP " +
                      "WHERE proposal_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, managerId);
-            ps.setInt(2, proposalId);
+            ps.setString(2, managerNote);
+            ps.setInt(3, proposalId);
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
@@ -64,28 +65,39 @@ public class ManagerFunction {
         }
     }
 
-    // Reject a content proposal
-    public static boolean rejectProposal(int proposalId, int managerId) {
-        String sql = "UPDATE content_proposals SET status = 'REJECTED', reviewed_by = ?, reviewed_at = CURRENT_TIMESTAMP " +
+    // Approve a content proposal without note
+    public static boolean approveProposal(int proposalId, int managerId) {
+        return approveProposal(proposalId, managerId, null);
+    }
+
+    // Reject a content proposal with a manager note
+    public static boolean rejectProposal(int proposalId, int managerId, String managerNote) {
+        String sql = "UPDATE content_proposals SET status = 'REJECTED', reviewed_by = ?, manager_note = ?, reviewed_at = CURRENT_TIMESTAMP " +
                      "WHERE proposal_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, managerId);
-            ps.setInt(2, proposalId);
+            ps.setString(2, managerNote);
+            ps.setInt(3, proposalId);
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
         }
+    }
+
+    // Reject a content proposal without note
+    public static boolean rejectProposal(int proposalId, int managerId) {
+        return rejectProposal(proposalId, managerId, null);
     }
 
     // Get all stream schedules
     public static ResultSet getAllSchedules() {
         String sql = "SELECT u.username, v.stage_name, s.title, s.scheduled_at, s.platform, s.status " +
                      "FROM stream_schedules s " +
-                     "JOIN vtubers v ON s.vtuber_id = v.vtuber_id " +
-                     "JOIN users u ON v.vtuber_id = u.user_id " +
+                     "JOIN vtubers v ON s.vtuber_id = v.user_id " +
+                     "JOIN users u ON v.user_id = u.user_id " +
                      "ORDER BY s.scheduled_at";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);

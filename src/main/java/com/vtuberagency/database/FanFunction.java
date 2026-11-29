@@ -20,11 +20,17 @@ public class FanFunction {
     // Follow a VTuber
     public static boolean followVTuber(int fanId, int vtuberId) {
         String sql = "INSERT INTO follows (fan_id, vtuber_id) VALUES (?, ?)";
+        String updateCountSql = "UPDATE vtubers SET follower_count = follower_count + 1 WHERE user_id = ?";
         try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            Connection conn = connect.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
             ps.setInt(1, fanId);
             ps.setInt(2, vtuberId);
             ps.executeUpdate();
+
+            PreparedStatement psCount = conn.prepareStatement(updateCountSql);
+            psCount.setInt(1, vtuberId);
+            psCount.executeUpdate();
             return true;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -35,11 +41,19 @@ public class FanFunction {
     // Unfollow a VTuber
     public static boolean unfollowVTuber(int fanId, int vtuberId) {
         String sql = "DELETE FROM follows WHERE fan_id = ? AND vtuber_id = ?";
+        String updateCountSql = "UPDATE vtubers SET follower_count = GREATEST(0, follower_count - 1) WHERE user_id = ?";
         try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            Connection conn = connect.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
             ps.setInt(1, fanId);
             ps.setInt(2, vtuberId);
-            ps.executeUpdate();
+            int rows = ps.executeUpdate();
+
+            if (rows > 0) {
+                PreparedStatement psCount = conn.prepareStatement(updateCountSql);
+                psCount.setInt(1, vtuberId);
+                psCount.executeUpdate();
+            }
             return true;
         } catch (SQLException e) {
             e.printStackTrace();

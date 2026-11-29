@@ -33,8 +33,9 @@ public class ProposalController {
     }
   }
   
-  // public static ContentProposal getProposalById(int id) {}
-  // public static boolean acceptProposal(int id) {}
+  public static boolean acceptProposal(int id) {
+    ManagerFunction.approveProposal();
+  }
   // public static boolean acceptProposal(int id, String note) {}
   // public static boolean rejectProposal(int id) {}
   // public static boolean rejectProposal(int id, String note) {}
