@@ -20,7 +20,7 @@ public class ManagerFunction {
     }
 
     // Assign a VTuber to a manager
-    public static boolean assignVTuber(int vtuberId, int managerId) {g
+    public static boolean assignVTuber(int vtuberId, int managerId) {
         String sql = "UPDATE vtubers SET managed_by = ? WHERE user_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
