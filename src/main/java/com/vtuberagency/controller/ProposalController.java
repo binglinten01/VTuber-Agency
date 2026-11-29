@@ -5,6 +5,9 @@ import java.util.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import com.vtuberagency.model.ContentProposal;
+import com.vtuberagency.model.UserRole;
+import com.vtuberagency.model.User;
+import com.vtuberagency.session.SessionContext;
 import com.vtuberagency.database.ManagerFunction;
 
 public class ProposalController {
@@ -33,10 +36,54 @@ public class ProposalController {
     }
   }
   
-  public static boolean acceptProposal(int id) {
-    ManagerFunction.approveProposal();
+  public static boolean acceptProposal(int proposalId) {
+    User user = SessionContext.getUser();
+
+    if (user == null)
+      throw new IllegalStateException("Please log in.");
+    if (user.getRole() != UserRole.MANAGER)
+      throw new SecurityException("Manager access required.");
+
+    boolean res = ManagerFunction.approveProposal(proposalId, user.getUserId());
+    return res;
   }
-  // public static boolean acceptProposal(int id, String note) {}
-  // public static boolean rejectProposal(int id) {}
-  // public static boolean rejectProposal(int id, String note) {}
+
+  public static boolean acceptProposal(int proposalId, String note) {
+    User user = SessionContext.getUser();
+
+    if (user == null)
+      throw new IllegalStateException("Please log in.");
+    if (user.getRole() != UserRole.MANAGER)
+      throw new SecurityException("Manager access required.");
+
+    boolean res = ManagerFunction.approveProposal(proposalId, user.getUserId(), note);
+
+    return res;
+  }
+
+  public static boolean rejectProposal(int proposalId) {
+    User user = SessionContext.getUser();
+
+    if (user == null)
+      throw new IllegalStateException("Please log in.");
+    if (user.getRole() != UserRole.MANAGER)
+      throw new SecurityException("Manager access required.");
+
+    boolean res = ManagerFunction.rejectProposal(proposalId, user.getUserId());
+
+    return res;
+  }
+
+  public static boolean rejectProposal(int proposalId, String note) {
+    User user = SessionContext.getUser();
+
+    if (user == null)
+      throw new IllegalStateException("Please log in.");
+    if (user.getRole() != UserRole.MANAGER)
+      throw new SecurityException("Manager access required.");
+
+    boolean res = ManagerFunction.rejectProposal(proposalId, user.getUserId(), note);
+
+    return res;
+  }
 }
