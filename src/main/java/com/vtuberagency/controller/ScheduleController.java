@@ -1,14 +1,13 @@
 package com.vtuberagency.controller;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.sql.Timestamp;
 import com.vtuberagency.database.*;
 import com.vtuberagency.model.*;
 import com.vtuberagency.session.*;
 
 public class ScheduleController {
-  public static ArrayList<String> validateScheduleInput(String title, Date scheduledAt, String platform) {
+  public static ArrayList<String> validateScheduleInput(String title, Timestamp scheduledAt, String platform) {
     ArrayList<String> errors = new ArrayList<>();
 
     if (title == null || title.isBlank())
@@ -21,27 +20,25 @@ public class ScheduleController {
     return errors;
   }
 
-  public static boolean addSchedule(String title, Date scheduledAt, String platform) {
+  public static boolean addSchedule(String title, Timestamp scheduledAt, String platform) {
     User user = SessionContext.requireVtuber();
 
     ArrayList<String> errors = validateScheduleInput(title, scheduledAt, platform);
     if (errors.size() != 0)
       return false;
 
-    Timestamp dbTime = new Timestamp(scheduledAt.getTime());
-    boolean res = VTuberFunction.addSchedule(user.getUserId(), title, dbTime, platform);
+    boolean res = VTuberFunction.addSchedule(user.getUserId(), title, scheduledAt, platform);
 
     return res;
   }
 
-  public static boolean updateSchedule(int scheduleId, Date scheduledAt) {
+  public static boolean updateSchedule(int scheduleId, Timestamp scheduledAt) {
     User user = SessionContext.requireVtuber();
 
     if (scheduledAt == null)
       return false;
 
-    Timestamp dbTime = new Timestamp(scheduledAt.getTime());
-    boolean res = VTuberFunction.updateSchedule(scheduleId, user.getUserId(), dbTime);
+    boolean res = VTuberFunction.updateSchedule(scheduleId, user.getUserId(), scheduledAt);
 
     return res;
   }

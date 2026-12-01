@@ -65,13 +65,12 @@ public class VTuberFunction {
     }
 
     // Submit a content proposal with category
-    public static boolean submitProposal(int vtuberId, String title, String category, String description) {
-        String sql = "INSERT INTO content_proposals (vtuber_id, title, category, description) VALUES (?, ?, ?, ?)";
+    public static boolean submitProposal(int vtuberId, String title, String description) {
+        String sql = "INSERT INTO content_proposals (vtuber_id, title, description) VALUES (?, ?, ?)";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, vtuberId);
             ps.setString(2, title);
-            ps.setString(3, category);
             ps.setString(4, description);
             ps.executeUpdate();
             return true;
@@ -79,11 +78,6 @@ public class VTuberFunction {
             e.printStackTrace();
             return false;
         }
-    }
-
-    // Submit a content proposal without category
-    public static boolean submitProposal(int vtuberId, String title, String description) {
-        return submitProposal(vtuberId, title, "General", description);
     }
 
     // Add a stream schedule
