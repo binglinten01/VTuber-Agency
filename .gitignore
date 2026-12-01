@@ -25,6 +25,8 @@ replay_pid*
 
 target/
 .tools/
+tmp_docx/
+temp/
 
 # Local environment configuration
 .env
