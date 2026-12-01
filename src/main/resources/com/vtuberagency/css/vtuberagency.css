@@ -296,9 +296,6 @@
 .manager-page .button:hover { 
     -fx-opacity: 0.82; 
 }
-.manager-page .button:focused { 
-    -fx-border-color: -app-blue; 
-}
 .manager-page .soft-action { 
     -fx-background-color: -app-blue-soft; 
     -fx-border-color: transparent; 
@@ -379,6 +376,30 @@
 }
 
 /* Dashboard lists */
+.stream-scroll,
+.stream-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+.stream-scroll {
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+.stream-scroll > .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10;
+}
+.stream-scroll > .scroll-bar:vertical > .thumb {
+    -fx-background-color: -app-border-strong;
+    -fx-background-radius: 5;
+}
+.stream-scroll > .scroll-bar:vertical > .increment-button,
+.stream-scroll > .scroll-bar:vertical > .decrement-button {
+    -fx-background-color: transparent;
+}
+.stream-scroll > .scroll-bar:vertical .increment-arrow,
+.stream-scroll > .scroll-bar:vertical .decrement-arrow {
+    -fx-background-color: -app-muted;
+}
 .day-tile {
     -fx-background-color: -app-navy;
     -fx-background-radius: 3;

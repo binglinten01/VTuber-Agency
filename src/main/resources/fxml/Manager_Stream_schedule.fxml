@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.String?>
-<?import javafx.collections.FXCollections?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
@@ -19,7 +17,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<GridPane prefHeight="800.0" prefWidth="1280.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.Manager_Stream_scheduleController">
+<GridPane prefHeight="800.0" prefWidth="1280.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.manager.Manager_Stream_scheduleController">
   <columnConstraints>
     <ColumnConstraints maxWidth="220" minWidth="220" prefWidth="220" />
     <ColumnConstraints hgrow="ALWAYS" />
@@ -60,11 +58,6 @@
                             <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
                         </graphic>
                     </Button>
-                    <Label fx:id="pendingProposalsBadge" mouseTransparent="true" styleClass="nav-badge" text="2" StackPane.alignment="CENTER_RIGHT">
-                        <StackPane.margin>
-                            <Insets right="10.0" />
-                        </StackPane.margin>
-                    </Label>
                 </children>
             </StackPane>
             <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="Stream schedule">
@@ -107,71 +100,32 @@
                 <ColumnConstraints percentWidth="37" />
               </columnConstraints>
 
-              <!-- Upcoming streams. Replace the sample rows with scheduled streams in the controller. -->
+              <!-- The controller renders supplied upcoming streams into the empty container. -->
               <VBox maxHeight="-Infinity" spacing="10" styleClass="card" GridPane.columnIndex="0" GridPane.valignment="TOP">
                 <Label styleClass="section-title" text="Upcoming streams" />
-                <Label styleClass="muted-text" text="Published · All VTubers" />
+                <Label fx:id="scheduleSummaryLabel" styleClass="muted-text" />
                 <HBox alignment="CENTER_LEFT" spacing="12" styleClass="proposal-heading-bg">
                   <Label styleClass="column-title" text="STREAM / VTUBER" />
                   <Region HBox.hgrow="ALWAYS" />
                   <Label minWidth="145" prefWidth="145" styleClass="column-title" text="DATE &amp; TIME" />
                 </HBox>
-                <VBox fx:id="streamRows">
-                    <HBox alignment="CENTER_LEFT" minHeight="72" spacing="12" styleClass="stream-line">
-                      <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
-                        <Label styleClass="bold-label" text="Pixel quest: chapter two" wrapText="true" />
-                        <Label styleClass="muted-text" text="Kai Ren · Twitch" />
-                      </VBox>
-                      <VBox maxWidth="145" minWidth="145" prefWidth="145" spacing="4">
-                        <Label text="Fri, Nov 6, 2026" />
-                        <Label styleClass="muted-text" text="20:00–22:00 UTC" />
-                      </VBox>
-                    </HBox>
-                    <HBox alignment="CENTER_LEFT" minHeight="72" spacing="12" styleClass="stream-line">
-                      <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
-                        <Label styleClass="bold-label" text="Cozy co-op night" wrapText="true" />
-                        <Label styleClass="muted-text" text="Luna Vale · YouTube" />
-                      </VBox>
-                      <VBox maxWidth="145" minWidth="145" prefWidth="145" spacing="4">
-                        <Label text="Sat, Nov 7, 2026" />
-                        <Label styleClass="muted-text" text="19:00–21:00 UTC" />
-                      </VBox>
-                    </HBox>
-                    <HBox alignment="CENTER_LEFT" minHeight="72" spacing="12" styleClass="stream-line">
-                      <VBox minWidth="0" spacing="4" HBox.hgrow="ALWAYS">
-                        <Label styleClass="bold-label" text="Sunday sketchbook" wrapText="true" />
-                        <Label styleClass="muted-text" text="Miko Bloom · YouTube" />
-                      </VBox>
-                      <VBox maxWidth="145" minWidth="145" prefWidth="145" spacing="4">
-                        <Label text="Sun, Nov 8, 2026" />
-                        <Label styleClass="muted-text" text="16:00–18:00 UTC" />
-                      </VBox>
-                    </HBox>
-                </VBox>
+                <VBox fx:id="streamRows" />
                 <Label fx:id="emptyScheduleLabel" managed="false" styleClass="muted-text" text="No upcoming streams." visible="false" />
               </VBox>
 
-              <!-- Sample draft for preview in Scene Builder. -->
+              <!-- The controller reads this form and updates the in-memory schedule. -->
               <VBox maxHeight="-Infinity" spacing="14" styleClass="card" GridPane.columnIndex="1" GridPane.valignment="TOP">
                 <VBox spacing="4">
                   <Label styleClass="section-title" text="Add a stream" />
-                  <Label styleClass="muted-text" text="Draft · Not yet visible to fans" />
+                  <Label styleClass="muted-text" text="Add to the current schedule" />
                 </VBox>
                 <VBox spacing="5">
                   <Label styleClass="bold-label" text="Stream title *" />
-                  <TextField fx:id="streamTitleField" promptText="Enter a stream title" text="Community catch-up" />
+                  <TextField fx:id="streamTitleField" promptText="Enter a stream title" />
                 </VBox>
                 <VBox spacing="5">
                   <Label styleClass="bold-label" text="VTuber *" />
-                  <ComboBox fx:id="vtuberComboBox" maxWidth="Infinity" promptText="Choose a VTuber" value="Luna Vale · @lunavale">
-                    <items>
-                      <FXCollections fx:factory="observableArrayList">
-                        <String fx:value="Luna Vale · @lunavale" />
-                        <String fx:value="Kai Ren · @kairenlive" />
-                        <String fx:value="Miko Bloom · @mikobloom" />
-                      </FXCollections>
-                    </items>
-                  </ComboBox>
+                  <ComboBox fx:id="vtuberComboBox" maxWidth="Infinity" promptText="Choose a VTuber" />
                 </VBox>
                 <VBox spacing="5">
                   <Label styleClass="bold-label" text="Date *" />
@@ -180,21 +134,22 @@
                 <HBox spacing="10">
                   <VBox minWidth="0" prefWidth="100" spacing="5" HBox.hgrow="ALWAYS">
                     <Label styleClass="bold-label" text="Start time *" />
-                    <TextField fx:id="startTimeField" promptText="HH:mm" text="18:00" />
+                    <TextField fx:id="startTimeField" promptText="HH:mm" />
                   </VBox>
                   <VBox minWidth="0" prefWidth="100" spacing="5" HBox.hgrow="ALWAYS">
                     <Label styleClass="bold-label" text="End time" />
-                    <TextField fx:id="endTimeField" promptText="HH:mm" text="19:00" />
+                    <TextField fx:id="endTimeField" promptText="HH:mm" />
                   </VBox>
                 </HBox>
                 <Label styleClass="muted-text" text="UTC · Coordinated Universal Time" />
                 <Separator />
                 <Label fx:id="formErrorLabel" managed="false" styleClass="error-text" visible="false" wrapText="true" />
                 <HBox spacing="8">
-                  <Button fx:id="addStreamButton" styleClass="schedule-action" text="+  Add stream" />
-                  <Button fx:id="clearFormButton" text="Clear" />
+                  <Button fx:id="addStreamButton" onAction="#handleAddStream" styleClass="schedule-action" text="+  Add stream" />
+                  <Button fx:id="clearFormButton" onAction="#handleClearForm" text="Clear" />
                 </HBox>
-                <Label styleClass="muted-text" text="Adding a stream publishes it to the schedule and the Fan dashboard. Required fields are marked *." wrapText="true" />
+                <Label fx:id="formFeedbackLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />
+                <Label styleClass="muted-text" text="Changes are kept while this screen is open. Required fields are marked *. Times use UTC; an end time must be later on the same day." wrapText="true" />
               </VBox>
                      <rowConstraints>
                         <RowConstraints />

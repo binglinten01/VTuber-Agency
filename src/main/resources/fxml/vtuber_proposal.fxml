@@ -61,11 +61,6 @@
                               <String fx:value="nav-button-active" />
                            </styleClass>
                     </Button>
-                    <Label fx:id="pendingProposalsBadge" mouseTransparent="true" styleClass="nav-badge" text="2" StackPane.alignment="CENTER_RIGHT">
-                        <StackPane.margin>
-                            <Insets right="10.0" />
-                        </StackPane.margin>
-                    </Label>
                 </children>
             </StackPane>
             <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenSchedule" styleClass="nav-button" text="My streams">
