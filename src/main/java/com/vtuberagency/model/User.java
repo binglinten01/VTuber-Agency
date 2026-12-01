@@ -4,7 +4,7 @@ import com.vtuberagency.model.*;
 
 public abstract class User {
   private final int userId;
-  private final String username;
+  private String username;
 
   protected User(int userId, String username) {
     this.userId = userId;
@@ -17,6 +17,10 @@ public abstract class User {
 
   public String getUsername() {
     return username;
+  }
+
+  public void setUsername(String username) {
+    this.username = username;
   }
 
   public abstract UserRole getRole();

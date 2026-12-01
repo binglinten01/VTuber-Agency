@@ -21,7 +21,6 @@ public class LoginController implements Initializable {
     @FXML private PasswordField passwordField;
     @FXML private Label errorLabel;
 
-    private final AuthController auth = new AuthController();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -30,7 +29,7 @@ public class LoginController implements Initializable {
 
     @FXML
     private void handleLogin() {
-        String result = auth.login(
+        String result = AuthController.login(
             usernameField.getText(),
             passwordField.getText()
         );

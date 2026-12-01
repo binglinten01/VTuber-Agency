@@ -33,8 +33,16 @@ public class Vtuber extends User {
     return stageName;
   }
 
+  public void setStageName(String stageName) {
+    this.stageName = stageName;
+  }
+
   public String getBio() {
     return bio;
+  }
+
+  public void setBio(String bio) {
+    this.bio = bio;
   }
 
   public TalentStatus getStatus() {
