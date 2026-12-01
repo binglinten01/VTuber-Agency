@@ -71,7 +71,7 @@ public class VTuberFunction {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, vtuberId);
             ps.setString(2, title);
-            ps.setString(4, description);
+            ps.setString(3, description);
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
