@@ -1,6 +1,6 @@
 package com.vtuberagency.session;
 
-import com.vtuberagency.model.User;
+import com.vtuberagency.model.*;
 
 public class SessionContext {
   private static User user;
@@ -15,5 +15,32 @@ public class SessionContext {
 
   public static void clear() {
     user = null;
+  }
+
+  public static User requireManager() {
+    if (user == null)
+      throw new SecurityException("Please log in.");
+    if (user.getRole() != UserRole.MANAGER)
+      throw new SecurityException("Manager access required.");
+
+    return user;
+  }
+
+  public static User requireVtuber() {
+    if (user == null)
+      throw new SecurityException("Please log in.");
+    if (user.getRole() != UserRole.VTUBER)
+      throw new SecurityException("Vtuber access required.");
+
+    return user;
+  }
+
+  public static User requireFan() {
+    if (user == null)
+      throw new SecurityException("Please log in.");
+    if (user.getRole() != UserRole.FAN)
+      throw new SecurityException("Fan access required.");
+
+    return user;
   }
 }

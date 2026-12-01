@@ -4,14 +4,14 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import com.vtuberagency.model.ContentProposal;
-import com.vtuberagency.model.UserRole;
-import com.vtuberagency.model.User;
-import com.vtuberagency.session.SessionContext;
-import com.vtuberagency.database.ManagerFunction;
+import com.vtuberagency.model.*;
+import com.vtuberagency.session.*;
+import com.vtuberagency.database.*;
 
 public class ProposalController {
   public static ArrayList<ContentProposal> getProposals() {
+    User user = SessionContext.requireManager();
+
     ArrayList<ContentProposal> proposals = new ArrayList<>();
     ResultSet rows = ManagerFunction.getPendingProposals();
 
@@ -37,24 +37,15 @@ public class ProposalController {
   }
   
   public static boolean acceptProposal(int proposalId) {
-    User user = SessionContext.getUser();
-
-    if (user == null)
-      throw new IllegalStateException("Please log in.");
-    if (user.getRole() != UserRole.MANAGER)
-      throw new SecurityException("Manager access required.");
+    User user = SessionContext.requireManager();
 
     boolean res = ManagerFunction.approveProposal(proposalId, user.getUserId());
+
     return res;
   }
 
   public static boolean acceptProposal(int proposalId, String note) {
-    User user = SessionContext.getUser();
-
-    if (user == null)
-      throw new IllegalStateException("Please log in.");
-    if (user.getRole() != UserRole.MANAGER)
-      throw new SecurityException("Manager access required.");
+    User user = SessionContext.requireManager();
 
     boolean res = ManagerFunction.approveProposal(proposalId, user.getUserId(), note);
 
@@ -62,12 +53,7 @@ public class ProposalController {
   }
 
   public static boolean rejectProposal(int proposalId) {
-    User user = SessionContext.getUser();
-
-    if (user == null)
-      throw new IllegalStateException("Please log in.");
-    if (user.getRole() != UserRole.MANAGER)
-      throw new SecurityException("Manager access required.");
+    User user = SessionContext.requireManager();
 
     boolean res = ManagerFunction.rejectProposal(proposalId, user.getUserId());
 
@@ -75,14 +61,31 @@ public class ProposalController {
   }
 
   public static boolean rejectProposal(int proposalId, String note) {
-    User user = SessionContext.getUser();
-
-    if (user == null)
-      throw new IllegalStateException("Please log in.");
-    if (user.getRole() != UserRole.MANAGER)
-      throw new SecurityException("Manager access required.");
+    User user = SessionContext.requireManager();
 
     boolean res = ManagerFunction.rejectProposal(proposalId, user.getUserId(), note);
+
+    return res;
+  }
+
+  public static ArrayList<String> validateProposalInput(String title, String description) {
+    ArrayList<String> errors = new ArrayList<>();
+    if (title == null || title.isBlank())
+      errors.add("Title is required.");
+    if (description == null || description.isBlank())
+      errors.add("Description is required.");
+
+    return errors;
+  }
+
+  public static boolean submitProposal(String title, String description) {
+    User user = SessionContext.requireVtuber();
+
+    ArrayList<String> errors = validateProposalInput(title, description);
+    if (errors.size() != 0)
+      return false;
+
+    boolean res = VTuberFunction.submitProposal(user.getUserId(), title, description);
 
     return res;
   }

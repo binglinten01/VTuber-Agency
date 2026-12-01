@@ -1,6 +1,6 @@
 package com.vtuberagency.model;
 
-import com.vtuberagency.model.ProposalStatus;
+import com.vtuberagency.model.*;
 import java.util.Date;
 
 public class ContentProposal {
