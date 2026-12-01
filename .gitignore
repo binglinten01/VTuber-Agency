@@ -32,3 +32,4 @@ temp/
 .env
 .env.*
 !.env.example
+/teach
