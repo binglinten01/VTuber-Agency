@@ -109,7 +109,6 @@
                             <Label fx:id="streamDetailsLabel" minWidth="0.0" styleClass="muted-text" text="Luna Vale · Nov 12, 2026 · 19:00 UTC" wrapText="true" />
                           </children>
                         </VBox>
-                        <Label fx:id="streamStatusLabel" minWidth="-Infinity" styleClass="green-chip" text="Scheduled" />
                       </children>
                     </HBox>
                   </children>

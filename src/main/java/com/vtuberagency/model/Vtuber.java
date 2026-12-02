@@ -15,6 +15,11 @@ public class Vtuber extends User {
     super(userId, username);
   }
 
+  /** Creates a profile without a bio, for displays that do not use one. */
+  public Vtuber(int userId, String username, String stageName, TalentStatus status, Date debutDate, Integer managedBy, Integer followerCount) {
+    this(userId, username, stageName, null, status, debutDate, managedBy, followerCount);
+  }
+
   public Vtuber(int userId, String username, String stageName, String bio, TalentStatus status, Date debutDate, Integer managedBy, Integer followerCount) {
     super(userId, username);
     this.stageName = stageName;

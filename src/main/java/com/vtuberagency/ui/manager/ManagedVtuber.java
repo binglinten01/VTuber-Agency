@@ -7,16 +7,14 @@ public class ManagedVtuber {
     private final String platform;
     private final String channelHandle;
     private final String audienceText;
-    private final String nextStreamText;
 
     public ManagedVtuber(String id, String displayName, String platform,
-            String channelHandle, String audienceText, String nextStreamText) {
+            String channelHandle, String audienceText) {
         this.id = id;
         this.displayName = displayName;
         this.platform = platform;
         this.channelHandle = channelHandle;
         this.audienceText = audienceText;
-        this.nextStreamText = nextStreamText;
     }
 
     public String getId() {
@@ -39,7 +37,4 @@ public class ManagedVtuber {
         return audienceText;
     }
 
-    public String getNextStreamText() {
-        return nextStreamText;
-    }
 }

@@ -111,14 +111,12 @@
                         <GridPane fx:id="streamHeader" hgap="8.0" minHeight="44.0" minWidth="0.0" styleClass="proposal-heading-bg">
                           <padding><Insets left="8.0" right="8.0" /></padding>
                           <columnConstraints>
+                            <ColumnConstraints minWidth="0.0" percentWidth="56.0" />
                             <ColumnConstraints minWidth="0.0" percentWidth="44.0" />
-                            <ColumnConstraints minWidth="0.0" percentWidth="34.0" />
-                            <ColumnConstraints minWidth="0.0" percentWidth="22.0" />
                           </columnConstraints>
                           <children>
                             <Label minWidth="0.0" styleClass="column-title" text="STREAM" wrapText="true" GridPane.columnIndex="0" />
                             <Label minWidth="0.0" styleClass="column-title" text="DATE &amp; TIME" wrapText="true" GridPane.columnIndex="1" />
-                            <Label minWidth="0.0" styleClass="column-title" text="STATUS" wrapText="true" GridPane.columnIndex="2" />
                           </children>
                         </GridPane>
                         <VBox fx:id="streamRows" minWidth="0.0" />
