@@ -10,6 +10,37 @@ import com.vtuberagency.model.*;
 import com.vtuberagency.session.*;
 
 public class FanController {
+  public static ArrayList<Vtuber> searchVTubers(String keyword) {
+    if (keyword == null)
+      keyword = "";
+
+    ArrayList<Vtuber> vtubers = new ArrayList<>();
+    ResultSet rows = UtilityFunction.searchVTubers(keyword.trim());
+    if (rows == null)
+      throw new IllegalStateException("Failed to search VTubers.");
+
+    try {
+      while (rows.next()) {
+        int userId = rows.getInt("user_id");
+        String username = rows.getString("username");
+        String stageName = rows.getString("stage_name");
+        String statusValue = rows.getString("talent_status");
+        TalentStatus status = TalentStatus.valueOf(statusValue);
+        Integer followerCount = rows.getInt("follower_count");
+        Date debutDate = null;
+        Integer managerId = null;
+
+        Vtuber vtuber = new Vtuber(userId, username, stageName, status,
+            debutDate, managerId, followerCount);
+        vtubers.add(vtuber);
+      }
+
+      return vtubers;
+    } catch (SQLException e) {
+      throw new IllegalStateException("Failed to search VTubers.", e);
+    }
+  }
+
   public static ArrayList<Poll> getActivePolls() {
     User user = SessionContext.requireFan();
     ArrayList<Poll> polls = new ArrayList<>();

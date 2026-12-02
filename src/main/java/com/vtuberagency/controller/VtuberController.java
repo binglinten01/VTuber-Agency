@@ -10,6 +10,28 @@ import com.vtuberagency.model.*;
 import com.vtuberagency.session.*;
 
 public class VtuberController {
+  public static ArrayList<PollResult> getPollResults(int pollId) {
+    SessionContext.requireVtuber();
+    ArrayList<PollResult> results = new ArrayList<>();
+    ResultSet rows = VTuberFunction.getPollResults(pollId);
+    if (rows == null)
+      throw new IllegalStateException("Failed to load poll results.");
+
+    try {
+      while (rows.next()) {
+        String optionText = rows.getString("option_text");
+        long votes = rows.getLong("votes");
+
+        PollResult result = new PollResult(optionText, votes);
+        results.add(result);
+      }
+
+      return results;
+    } catch (SQLException e) {
+      throw new IllegalStateException("Failed to load poll results.", e);
+    }
+  }
+
   public static ArrayList<Poll> getPolls() {
     User user = SessionContext.requireVtuber();
     ArrayList<Poll> polls = new ArrayList<>();
