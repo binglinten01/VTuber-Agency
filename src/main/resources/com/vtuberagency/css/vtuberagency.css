@@ -296,9 +296,6 @@
 .manager-page .button:hover { 
     -fx-opacity: 0.82; 
 }
-.manager-page .button:focused { 
-    -fx-border-color: -app-blue; 
-}
 .manager-page .soft-action { 
     -fx-background-color: -app-blue-soft; 
     -fx-border-color: transparent; 
@@ -379,6 +376,30 @@
 }
 
 /* Dashboard lists */
+.stream-scroll,
+.stream-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+.stream-scroll {
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+.stream-scroll > .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10;
+}
+.stream-scroll > .scroll-bar:vertical > .thumb {
+    -fx-background-color: -app-border-strong;
+    -fx-background-radius: 5;
+}
+.stream-scroll > .scroll-bar:vertical > .increment-button,
+.stream-scroll > .scroll-bar:vertical > .decrement-button {
+    -fx-background-color: transparent;
+}
+.stream-scroll > .scroll-bar:vertical .increment-arrow,
+.stream-scroll > .scroll-bar:vertical .decrement-arrow {
+    -fx-background-color: -app-muted;
+}
 .day-tile {
     -fx-background-color: -app-navy;
     -fx-background-radius: 3;
@@ -464,4 +485,36 @@
 }
 .manage-vtubers-page .roster-search {
     -fx-padding: 11 12 11 36;
+}
+
+/* Creator dashboard additions; shared theme classes supply the base styles. */
+.creator-dashboard .card {
+    -fx-padding: 24;
+    -fx-background-radius: 1;
+    -fx-border-radius: 1;
+}
+
+.creator-dashboard .poll-progress {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.creator-dashboard .poll-progress > .track {
+    -fx-background-color: -app-border-strong;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+}
+
+.creator-dashboard .poll-progress > .bar {
+    -fx-background-color: -app-blue;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+    -fx-padding: 0;
+}
+
+/* Align creator proposal action text with the compact Delete button. */
+.creator-proposals .button.link-action {
+    -fx-alignment: center-left;
+    -fx-padding: 6 0;
 }

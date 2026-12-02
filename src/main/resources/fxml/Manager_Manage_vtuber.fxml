@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
@@ -14,7 +15,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<GridPane prefHeight="800.0" prefWidth="1280.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.Manager_Manage_vtuberController">
+<GridPane prefHeight="800.0" prefWidth="1280.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.manager.Manager_Manage_vtuberController">
     <columnConstraints>
         <ColumnConstraints maxWidth="220.0" minWidth="220.0" prefWidth="220.0" />
         <ColumnConstraints hgrow="ALWAYS" minWidth="0.0" />
@@ -42,11 +43,6 @@
                         <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
                     </padding>
                     <children>
-                        <Button fx:id="dashboardButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenDashboard" styleClass="nav-button" text="Dashboard">
-                            <graphic>
-                                <SVGPath content="M1 1h6v6H1z M11 1h6v6h-6z M1 11h6v6H1z M11 11h6v6h-6z" styleClass="nav-icon" />
-                            </graphic>
-                        </Button>
                         <!-- Content proposals: full-width button with badge over it -->
                         <StackPane maxWidth="Infinity">
                             <children>
@@ -55,11 +51,6 @@
                                         <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
                                     </graphic>
                                 </Button>
-                                <Label fx:id="pendingProposalsBadge" mouseTransparent="true" styleClass="nav-badge" text="2" StackPane.alignment="CENTER_RIGHT">
-                                    <StackPane.margin>
-                                        <Insets right="10.0" />
-                                    </StackPane.margin>
-                                </Label>
                             </children>
                         </StackPane>
                         <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenSchedule" styleClass="nav-button" text="Stream schedule">
@@ -91,7 +82,7 @@
         <!-- RIGHT SIDE: MANAGE VTUBERS PAGE -->
         <StackPane fx:id="manageVtubersContent" GridPane.columnIndex="1">
             <children>
-                <ScrollPane fitToHeight="true" fitToWidth="true" styleClass="manager-scroll">
+                <ScrollPane fx:id="rosterScrollPane" fitToWidth="true" styleClass="manager-scroll">
                     <content>
                         <VBox spacing="20.0" styleClass="manager-page, manage-vtubers-page">
                             <children>
@@ -105,7 +96,7 @@
                                                 <Label styleClass="muted-text" text="Keep channel details and upcoming schedules within easy reach." wrapText="true" />
                                             </children>
                                         </VBox>
-                                        <Button fx:id="addVtuberButton" graphicTextGap="10.0" minWidth="130.0" text="Add VTuber">
+                                        <Button fx:id="addVtuberButton" graphicTextGap="10.0" minWidth="130.0" onAction="#handleOpenAddVtuber" text="Add VTuber">
                                             <graphic>
                                                 <SVGPath content="M5 0v10 M0 5h10" styleClass="line-icon" />
                                             </graphic>
@@ -118,7 +109,7 @@
                                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                                             <children>
                                                 <SVGPath content="M6 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M1 17v-2a5 5 0 0 1 10 0v2z M13 9a2 2 0 1 0 0-4 M13 11a4 4 0 0 1 4 4v2" styleClass="nav-icon" />
-                                                <Label fx:id="vtuberCountLabel" styleClass="bold-label" text="All VTubers · 3" />
+                                                <Label fx:id="vtuberCountLabel" styleClass="bold-label" />
                                             </children>
                                         </HBox>
                                         <Region HBox.hgrow="ALWAYS" />
@@ -133,8 +124,32 @@
                                                 </SVGPath>
                                             </children>
                                         </StackPane>
+                                        <Button fx:id="clearSearchButton" onAction="#handleClearSearch" text="Clear search" />
                                     </children>
                                 </HBox>
+                                <Label fx:id="rosterFeedbackLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />
+                                <VBox fx:id="addVtuberForm" managed="false" spacing="12" styleClass="card" visible="false">
+                                    <Label styleClass="section-title" text="Add a VTuber" />
+                                    <HBox spacing="12">
+                                        <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="bold-label" text="Display name *" />
+                                            <TextField fx:id="vtuberNameField" promptText="Enter a display name" />
+                                        </VBox>
+                                        <VBox minWidth="180" prefWidth="180" maxWidth="180" spacing="5">
+                                            <Label styleClass="bold-label" text="Platform *" />
+                                            <ComboBox fx:id="vtuberPlatformComboBox" maxWidth="Infinity" minHeight="41" prefHeight="41" maxHeight="41" promptText="Choose a platform" />
+                                        </VBox>
+                                        <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="bold-label" text="Channel handle *" />
+                                            <TextField fx:id="vtuberChannelField" promptText="e.g. @lunavale" />
+                                        </VBox>
+                                    </HBox>
+                                    <Label fx:id="vtuberFormErrorLabel" managed="false" styleClass="error-text" visible="false" wrapText="true" />
+                                    <HBox spacing="8">
+                                        <Button fx:id="saveVtuberButton" onAction="#handleSaveVtuber" styleClass="soft-action" text="Add to roster" />
+                                        <Button fx:id="cancelAddVtuberButton" onAction="#handleCancelAddVtuber" text="Cancel" />
+                                    </HBox>
+                                </VBox>
                                 <!-- VTuber roster card -->
                                 <VBox spacing="20.0" styleClass="card">
                                     <children>
@@ -142,137 +157,37 @@
                                         <VBox spacing="6.0">
                                             <children>
                                                 <Label styleClass="section-title" text="VTuber roster" />
-                                                <Label fx:id="rosterSummaryLabel" styleClass="muted-text" text="3 active creators · All channel details up to date" />
+                                                <Label fx:id="rosterSummaryLabel" styleClass="muted-text" />
                                             </children>
                                         </VBox>
-                                        <!-- Roster table -->
+                                        <!-- Static headings; all data rows are created by the controller. -->
+                                        <GridPane minHeight="40" prefHeight="40">
+                                            <columnConstraints>
+                                                <ColumnConstraints percentWidth="52" />
+                                                <ColumnConstraints percentWidth="18" />
+                                                <ColumnConstraints percentWidth="18" />
+                                                <ColumnConstraints percentWidth="12" />
+                                            </columnConstraints>
+                                            <Region styleClass="proposal-heading-bg" GridPane.columnSpan="4" />
+                                            <Label styleClass="column-title" text="VTUBER">
+                                                <GridPane.margin><Insets left="10" /></GridPane.margin>
+                                            </Label>
+                                            <Label styleClass="column-title" text="CHANNEL" GridPane.columnIndex="1" />
+                                            <Label styleClass="column-title" text="NEXT STREAM · UTC" GridPane.columnIndex="2" />
+                                            <Label styleClass="column-title" text="ACTIONS" GridPane.columnIndex="3" />
+                                        </GridPane>
                                         <GridPane fx:id="vtuberRosterGrid" maxWidth="Infinity">
                                             <columnConstraints>
-                                                <ColumnConstraints percentWidth="52.0" />
-                                                <ColumnConstraints percentWidth="18.0" />
-                                                <ColumnConstraints percentWidth="18.0" />
-                                                <ColumnConstraints percentWidth="12.0" />
+                                                <ColumnConstraints percentWidth="52" />
+                                                <ColumnConstraints percentWidth="18" />
+                                                <ColumnConstraints percentWidth="18" />
+                                                <ColumnConstraints percentWidth="12" />
                                             </columnConstraints>
-                                            <rowConstraints>
-                                                <RowConstraints minHeight="40.0" prefHeight="40.0" />
-
-                                                <RowConstraints minHeight="74.0" prefHeight="74.0" />
-
-                                                <RowConstraints minHeight="74.0" prefHeight="74.0" />
-
-                                                <RowConstraints minHeight="74.0" prefHeight="74.0" />
-                                            </rowConstraints>
-                                            <children>
-                                                <!-- Header and row backgrounds -->
-                                                <Region styleClass="proposal-heading-bg" GridPane.columnSpan="4" GridPane.rowIndex="0" />
-                                                <Region styleClass="roster-row-background" GridPane.columnSpan="4" GridPane.rowIndex="1" />
-                                                <Region styleClass="roster-row-background" GridPane.columnSpan="4" GridPane.rowIndex="2" />
-                                                <Region styleClass="roster-row-background" GridPane.columnSpan="4" GridPane.rowIndex="3" />
-                                                <!-- Column headings -->
-                                                <Label styleClass="column-title" text="VTUBER" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                                       <GridPane.margin>
-                                          <Insets left="10.0" />
-                                       </GridPane.margin></Label>
-                                                <Label styleClass="column-title" text="CHANNEL" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                                                <Label styleClass="column-title" text="NEXT STREAM · UTC" GridPane.columnIndex="2" GridPane.rowIndex="0" />
-                                                <Label styleClass="column-title" text="ACTIONS" GridPane.columnIndex="3" GridPane.rowIndex="0" />
-                                                <!-- ROW 1: LUNA VALE -->
-                                                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="roster-cell" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                                                    <children>
-                                                        <Label maxHeight="36.0" styleClass="avatar, blue" text="LV" />
-                                                        <VBox alignment="CENTER_LEFT" spacing="4.0">
-                                                            <children>
-                                                                <Label styleClass="bold-label" text="Luna Vale" />
-                                                            </children>
-                                                        </VBox>
-                                                    </children>
-                                                </HBox>
-                                                <VBox alignment="CENTER_LEFT" spacing="5.0" styleClass="roster-cell" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                                    <children>
-                                                        <Label text="YouTube" />
-                                                        <Label styleClass="muted-text" text="lunavale · 24.8K" />
-                                                    </children>
-                                                </VBox>
-                                                <VBox alignment="CENTER_LEFT" spacing="5.0" styleClass="roster-cell" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                                                    <children>
-                                                        <Label text="Nov 7 · 19:00" />
-                                                    </children>
-                                                </VBox>
-                                                <HBox alignment="CENTER_LEFT" styleClass="roster-cell" GridPane.columnIndex="3" GridPane.rowIndex="1">
-                                                    <children>
-                                                        <Button fx:id="removeLunaButton" graphicTextGap="6.0" styleClass="reject" text="Remove">
-                                                            <graphic>
-                                                                <SVGPath content="M2 4h10 M5 4V2h4v2 M3 4l1 10h6l1-10" styleClass="line-icon" />
-                                                            </graphic>
-                                                        </Button>
-                                                    </children>
-                                                </HBox>
-                                                <!-- ROW 2: KAI REN -->
-                                                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="roster-cell" GridPane.columnIndex="0" GridPane.rowIndex="2">
-                                                    <children>
-                                                        <Label maxHeight="36.0" styleClass="avatar, blue" text="KR" />
-                                                        <VBox alignment="CENTER_LEFT" spacing="4.0">
-                                                            <children>
-                                                                <Label styleClass="bold-label" text="Kai Ren" />
-                                                            </children>
-                                                        </VBox>
-                                                    </children>
-                                                </HBox>
-                                                <VBox alignment="CENTER_LEFT" spacing="5.0" styleClass="roster-cell" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                                                    <children>
-                                                        <Label text="Twitch" />
-                                                        <Label styleClass="muted-text" text="kairenlive · 18.2K" />
-                                                    </children>
-                                                </VBox>
-                                                <VBox alignment="CENTER_LEFT" spacing="5.0" styleClass="roster-cell" GridPane.columnIndex="2" GridPane.rowIndex="2">
-                                                    <children>
-                                                        <Label text="Nov 6 · 20:00" />
-                                                    </children>
-                                                </VBox>
-                                                <HBox alignment="CENTER_LEFT" styleClass="roster-cell" GridPane.columnIndex="3" GridPane.rowIndex="2">
-                                                    <children>
-                                                        <Button fx:id="removeKaiButton" graphicTextGap="6.0" styleClass="reject" text="Remove">
-                                                            <graphic>
-                                                                <SVGPath content="M2 4h10 M5 4V2h4v2 M3 4l1 10h6l1-10" styleClass="line-icon" />
-                                                            </graphic>
-                                                        </Button>
-                                                    </children>
-                                                </HBox>
-                                                <!-- ROW 3: MIKO BLOOM -->
-                                                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="roster-cell" GridPane.columnIndex="0" GridPane.rowIndex="3">
-                                                    <children>
-                                                        <Label maxHeight="36.0" styleClass="avatar, blue" text="MB" />
-                                                        <VBox alignment="CENTER_LEFT" spacing="4.0">
-                                                            <children>
-                                                                <Label styleClass="bold-label" text="Miko Bloom" />
-                                                            </children>
-                                                        </VBox>
-                                                    </children>
-                                                </HBox>
-                                                <VBox alignment="CENTER_LEFT" spacing="5.0" styleClass="roster-cell" GridPane.columnIndex="1" GridPane.rowIndex="3">
-                                                    <children>
-                                                        <Label text="YouTube" />
-                                                        <Label styleClass="muted-text" text="mikobloom · 12.6K" />
-                                                    </children>
-                                                </VBox>
-                                                <VBox alignment="CENTER_LEFT" spacing="5.0" styleClass="roster-cell" GridPane.columnIndex="2" GridPane.rowIndex="3">
-                                                    <children>
-                                                        <Label text="Nov 8 · 16:00" />
-                                                    </children>
-                                                </VBox>
-                                                <HBox alignment="CENTER_LEFT" styleClass="roster-cell" GridPane.columnIndex="3" GridPane.rowIndex="3">
-                                                    <children>
-                                                        <Button fx:id="removeMikoButton" graphicTextGap="6.0" styleClass="reject" text="Remove">
-                                                            <graphic>
-                                                                <SVGPath content="M2 4h10 M5 4V2h4v2 M3 4l1 10h6l1-10" styleClass="line-icon" />
-                                                            </graphic>
-                                                        </Button>
-                                                    </children>
-                                                </HBox>
-                                            </children>
                                         </GridPane>
+                                        <Label fx:id="emptyRosterLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />
                                         <!-- Roster footer -->
-                                        <Label fx:id="rosterFooterLabel" styleClass="footnote, muted-text" text="Showing 3 of 3 VTubers " wrapText="true" />
+                                        <Label styleClass="footnote, muted-text" text="Changes are kept while this screen is open." wrapText="true" />
+                                        <Label fx:id="rosterFooterLabel" styleClass="footnote, muted-text" wrapText="true" />
                                     </children>
                                 </VBox>
                             </children>

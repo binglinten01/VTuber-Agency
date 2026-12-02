@@ -13,9 +13,14 @@ import javafx.stage.Stage;
 
 public class Main extends Application {
     private SQLException startupConnectionError;
+    private boolean uiPreview;
 
     @Override
     public void init() {
+        uiPreview = getParameters().getRaw().contains("--ui-preview"); //run this when you dont want to connect the db
+        if (uiPreview) {
+            return;
+        }
         try {
             connect.getConnection();
         } catch (SQLException e) {
@@ -36,17 +41,23 @@ public class Main extends Application {
         }
 
         Parent root = FXMLLoader.load(
-            Main.class.getResource("/fxml/login.fxml")
+            Main.class.getResource("/fxml/fan_discover_vtuber.fxml")
         );
 
-        stage.setTitle("VTuber Agency");
+        if (uiPreview) {
+            stage.setTitle("VTuber Agency · UI preview");
+        } else {
+            stage.setTitle("VTuber Agency");
+        }
         stage.setScene(new Scene(root, 1280, 800));
         stage.show();
     }
 
     @Override
     public void stop() throws SQLException {
-        connect.close();
+        if (!uiPreview) {
+            connect.close();
+        }
     }
 
     public static void main(String[] args) {

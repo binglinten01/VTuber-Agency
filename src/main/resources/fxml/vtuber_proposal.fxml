@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<GridPane prefHeight="803.0" prefWidth="1283.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.Vtuber_proposalController">
+  <columnConstraints>
+    <ColumnConstraints maxWidth="220" minWidth="220" prefWidth="220" />
+    <ColumnConstraints hgrow="ALWAYS" />
+  </columnConstraints>
+  <rowConstraints>
+    <RowConstraints minHeight="0" vgrow="ALWAYS" />
+  </rowConstraints>
+  <children>
+    <!-- Whole left sidebar -->
+    <VBox maxWidth="Infinity" styleClass="sidebar" GridPane.columnIndex="0">
+      <children>
+        <!-- Sidebar heading -->
+        <VBox spacing="4.0" styleClass="sidebar-header">
+          <padding>
+            <Insets bottom="16.0" left="16.0" right="16.0" top="20.0" />
+          </padding>
+          <children>
+            <Label styleClass="sidebar-caption" text="CREATOR STUDIO" />
+            <Label styleClass="sidebar-name" text="Vtuber agency" />
+          </children>
+        </VBox>
+        <!-- Navigation menu -->
+        <VBox maxWidth="Infinity" spacing="4.0">
+          <padding>
+            <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
+          </padding>
+          <children>
+            <!-- Content proposals: full-width button with badge over it -->
+            <StackPane maxWidth="Infinity">
+                <children>
+                    <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" text="Content proposals">
+                        <graphic>
+                            <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
+                        </graphic>
+                           <styleClass>
+                              <String fx:value="nav-button" />
+                              <String fx:value="nav-button-active" />
+                           </styleClass>
+                    </Button>
+                </children>
+            </StackPane>
+            <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenSchedule" styleClass="nav-button" text="My streams">
+              <graphic>
+                <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
+              </graphic>
+            </Button>
+            <Button fx:id="fanPollsButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenPolls" styleClass="nav-button" text="Fan polls">
+              <graphic>
+                <SVGPath content="M4 16V22 M12 2V22 M20 9V22" styleClass="line-icon" />
+              </graphic>
+            </Button>
+          </children>
+        </VBox>
+        <Region VBox.vgrow="ALWAYS" />
+        <HBox alignment="CENTER_LEFT" spacing="10" styleClass="manager-profile">
+          <Label styleClass="avatar, violet" text="LV" />
+          <VBox spacing="1">
+            <Label fx:id="managerNameLabel" styleClass="sidebar-name" text="Luna  Vale" />
+            <Label styleClass="muted-text" text="Creator" />
+          </VBox>
+        </HBox>
+      </children>
+    </VBox>
+    <!-- Creator content proposals -->
+    <ScrollPane fx:id="proposalContent" fitToWidth="true" hbarPolicy="NEVER" styleClass="manager-scroll" GridPane.columnIndex="1">
+      <content>
+        <VBox minWidth="0.0" spacing="20.0" styleClass="manager-page, creator-dashboard, creator-proposals">
+          <children>
+            <VBox spacing="12.0">
+              <children>
+                <Label styleClass="sidebar-caption" text="CREATOR WORKSPACE" />
+                <Label styleClass="page-title" text="Content proposals" />
+                <Label styleClass="muted-text" text="Send an idea to your manager and track their decision." wrapText="true" />
+              </children>
+            </VBox>
+
+            <GridPane hgap="24.0" minWidth="0.0">
+              <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="0.0" percentWidth="65.0" />
+                <ColumnConstraints hgrow="ALWAYS" minWidth="0.0" percentWidth="35.0" />
+              </columnConstraints>
+              <rowConstraints>
+                <RowConstraints valignment="TOP" />
+              </rowConstraints>
+              <children>
+                <!-- Proposal list -->
+                <VBox maxHeight="-Infinity" minWidth="0.0" spacing="20.0" styleClass="card" GridPane.columnIndex="0">
+                  <children>
+                    <Label styleClass="section-title" text="My proposals" />
+                    <Label fx:id="listSummaryLabel" styleClass="muted-text" wrapText="true" />
+                    <VBox minWidth="0.0">
+                      <children>
+                        <GridPane fx:id="proposalHeader" minHeight="44.0" minWidth="0.0" styleClass="proposal-heading-bg">
+                          <columnConstraints>
+                            <ColumnConstraints minWidth="0.0" percentWidth="50.0" />
+                            <ColumnConstraints minWidth="0.0" percentWidth="22.0" />
+                            <ColumnConstraints minWidth="0.0" percentWidth="28.0" />
+                          </columnConstraints>
+                          <children>
+                            <Label minWidth="0.0" styleClass="column-title" text="PROPOSAL / SUBMITTED" wrapText="true" GridPane.columnIndex="0"><GridPane.margin><Insets left="8.0" right="8.0" /></GridPane.margin></Label>
+                            <Label minWidth="0.0" styleClass="column-title" text="STATUS" wrapText="true" GridPane.columnIndex="1"><GridPane.margin><Insets left="4.0" right="4.0" /></GridPane.margin></Label>
+                            <Label minWidth="0.0" styleClass="column-title" text="ACTIONS" wrapText="true" GridPane.columnIndex="2"><GridPane.margin><Insets left="4.0" right="4.0" /></GridPane.margin></Label>
+                          </children>
+                        </GridPane>
+                        <VBox fx:id="proposalRows" minWidth="0.0" />
+                        <VBox fx:id="proposalsStatusBox" managed="false" minWidth="0.0" spacing="8.0" visible="false">
+                          <children>
+                            <ProgressIndicator fx:id="proposalsProgress" accessibleText="Loading content proposals" managed="false" maxHeight="28.0" maxWidth="28.0" visible="false" />
+                            <Label fx:id="proposalsStatusLabel" styleClass="muted-text" wrapText="true" />
+                          </children>
+                        </VBox>
+                      </children>
+                    </VBox>
+                    <VBox fx:id="proposalDetailsBox" managed="false" minWidth="0.0" spacing="10.0" visible="false">
+                      <children>
+                        <Region maxHeight="1.0" minHeight="1.0" prefHeight="1.0" styleClass="divider" />
+                        <Label styleClass="section-title" text="Proposal details" />
+                        <Label fx:id="detailTitleLabel" minWidth="0.0" styleClass="bold-label" wrapText="true" />
+                        <Label fx:id="detailStatusLabel" />
+                        <Label fx:id="detailCreatorLabel" minWidth="0.0" styleClass="muted-text" wrapText="true" />
+                        <Label fx:id="detailSubmittedLabel" minWidth="0.0" styleClass="footnote" wrapText="true" />
+                        <Label fx:id="detailDescriptionLabel" minWidth="0.0" wrapText="true" />
+                        <Label styleClass="bold-label" text="Review note" />
+                        <Label fx:id="detailReviewNoteLabel" minWidth="0.0" styleClass="muted-text" wrapText="true" />
+                        <Label fx:id="detailReviewedLabel" minWidth="0.0" styleClass="footnote" wrapText="true" />
+                        <Button fx:id="closeDetailsButton" onAction="#handleCloseDetails" styleClass="soft-action" text="Close details" />
+                      </children>
+                    </VBox>
+                  </children>
+                </VBox>
+
+                <!-- New proposal form -->
+                <VBox maxHeight="-Infinity" minWidth="0.0" spacing="20.0" styleClass="card" GridPane.columnIndex="1">
+                  <children>
+                    <Label styleClass="section-title" text="New proposal" />
+                    <Label minWidth="0.0" styleClass="muted-text" text="Preview only: proposals are not sent for review. Changes last until you leave this page." wrapText="true" />
+                    <VBox spacing="8.0">
+                      <children>
+                        <Label text="Proposal title" />
+                        <TextField fx:id="proposalTitleField" accessibleText="Proposal title" maxWidth="Infinity" minHeight="44.0" minWidth="0.0" />
+                      </children>
+                    </VBox>
+                    <VBox spacing="8.0">
+                      <children>
+                        <Label text="Describe your idea" />
+                        <TextArea fx:id="proposalDescriptionField" accessibleText="Describe your idea" maxWidth="Infinity" minHeight="112.0" minWidth="0.0" prefHeight="112.0" wrapText="true" />
+                      </children>
+                    </VBox>
+                    <Button fx:id="submitProposalButton" maxWidth="Infinity" minHeight="40.0" minWidth="0.0" onAction="#handleSubmitProposal" styleClass="soft-action, proposal-submit" text="Submit for review" wrapText="true" />
+                    <Label fx:id="formFeedbackLabel" managed="false" minWidth="0.0" styleClass="muted-text" visible="false" wrapText="true" />
+                  </children>
+                </VBox>
+              </children>
+            </GridPane>
+          </children>
+        </VBox>
+      </content>
+    </ScrollPane>
+  </children>
+</GridPane>

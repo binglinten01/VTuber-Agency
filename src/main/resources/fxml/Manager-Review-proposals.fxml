@@ -17,7 +17,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<GridPane prefHeight="800.0" prefWidth="1280.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.Manager_Review_proposalsController">
+<GridPane prefHeight="800.0" prefWidth="1280.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.manager.Manager_Review_proposalsController">
 
   <columnConstraints>
     <ColumnConstraints maxWidth="220" minWidth="220" prefWidth="220" />
@@ -43,11 +43,6 @@
             <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
         </padding>
 
-        <Button fx:id="dashboardButton" graphicTextGap="12" maxWidth="Infinity" onAction="#handleOpenDashboard" styleClass="nav-button" text="Dashboard">
-          <graphic>
-            <SVGPath content="M1 1h6v6H1z M11 1h6v6h-6z M1 11h6v6H1z M11 11h6v6h-6z" styleClass="nav-icon" />
-          </graphic>
-        </Button>
 
         <!-- Content proposals: full-width button with badge over it -->
         <StackPane maxWidth="Infinity">
@@ -61,11 +56,6 @@
                         <String fx:value="nav-button-active" />
                      </styleClass>
                 </Button>
-                <Label fx:id="pendingProposalsBadge" mouseTransparent="true" styleClass="nav-badge" text="2" StackPane.alignment="CENTER_RIGHT">
-                    <StackPane.margin>
-                        <Insets right="10.0" />
-                    </StackPane.margin>
-                </Label>
             </children>
         </StackPane>
 
@@ -114,84 +104,18 @@
                 <ColumnConstraints percentWidth="45" />
               </columnConstraints>
 
-              <!-- Left card: pending proposals first -->
+              <!-- Left card: proposals in the order supplied by the caller -->
 
               <VBox maxHeight="-Infinity" spacing="10" styleClass="card" GridPane.columnIndex="0" GridPane.valignment="TOP">
 
                 <Label styleClass="section-title" text="Content proposals" />
-                <Label fx:id="listSummaryLabel" styleClass="muted-text" text="5 submissions · 2 pending" />
+                <Label fx:id="listSummaryLabel" styleClass="muted-text" />
 
                 <!-- Show this label when there are no proposals. -->
                 <Label fx:id="emptyListLabel" managed="false" styleClass="muted-text" text="No proposals yet." visible="false" />
 
-                <VBox fx:id="proposalRows" spacing="2">
-
-                  <!-- Example row 1: selected when the page opens -->
-                  <Button fx:id="moonlightRowButton" accessibleText="Moonlight acoustic session, Luna Vale, Pending" maxWidth="Infinity" styleClass="proposal-row, proposal-row-selected">
-                    <graphic>
-                      <HBox alignment="CENTER_LEFT" spacing="14">
-                        <Label alignment="CENTER" styleClass="pending-chip" text="Pending" />
-                        <VBox alignment="CENTER_LEFT" spacing="3">
-                          <Label styleClass="bold-label" text="Moonlight acoustic session" />
-                          <Label styleClass="muted-text" text="Luna Vale" />
-                        </VBox>
-                      </HBox>
-                    </graphic>
-                  </Button>
-
-                  <!-- Example row 2 -->
-                  <Button fx:id="challengeRowButton" accessibleText="Community challenge night, Kai Ren, Pending" maxWidth="Infinity" styleClass="proposal-row">
-                    <graphic>
-                      <HBox alignment="CENTER_LEFT" spacing="14">
-                        <Label alignment="CENTER" styleClass="pending-chip" text="Pending" />
-                        <VBox alignment="CENTER_LEFT" spacing="3">
-                          <Label styleClass="bold-label" text="Community challenge night" />
-                          <Label styleClass="muted-text" text="Kai Ren" />
-                        </VBox>
-                      </HBox>
-                    </graphic>
-                  </Button>
-
-                  <!-- Example row 3 -->
-                  <Button fx:id="cafeRowButton" accessibleText="Autumn café collab, Miko Bloom, Approved" maxWidth="Infinity" styleClass="proposal-row">
-                    <graphic>
-                      <HBox alignment="CENTER_LEFT" spacing="14">
-                        <Label alignment="CENTER" styleClass="green-chip" text="Approved" />
-                        <VBox alignment="CENTER_LEFT" spacing="3">
-                          <Label styleClass="bold-label" text="Autumn café collab" />
-                          <Label styleClass="muted-text" text="Miko Bloom" />
-                        </VBox>
-                      </HBox>
-                    </graphic>
-                  </Button>
-
-                  <!-- Example row 4 -->
-                  <Button fx:id="sketchRowButton" accessibleText="Sketching among the stars, Luna Vale, Approved" maxWidth="Infinity" styleClass="proposal-row">
-                    <graphic>
-                      <HBox alignment="CENTER_LEFT" spacing="14">
-                        <Label alignment="CENTER" styleClass="green-chip" text="Approved" />
-                        <VBox alignment="CENTER_LEFT" spacing="3">
-                          <Label styleClass="bold-label" text="Sketching among the stars" />
-                          <Label styleClass="muted-text" text="Luna Vale" />
-                        </VBox>
-                      </HBox>
-                    </graphic>
-                  </Button>
-
-                  <!-- Example row 5 -->
-                  <Button fx:id="horrorRowButton" accessibleText="Midnight horror marathon, Luna Vale, Rejected" maxWidth="Infinity" styleClass="proposal-row">
-                    <graphic>
-                      <HBox alignment="CENTER_LEFT" spacing="14">
-                        <Label alignment="CENTER" styleClass="red-chip" text="Rejected" />
-                        <VBox alignment="CENTER_LEFT" spacing="3">
-                          <Label styleClass="bold-label" text="Midnight horror marathon" />
-                          <Label styleClass="muted-text" text="Luna Vale" />
-                        </VBox>
-                      </HBox>
-                    </graphic>
-                  </Button>
-
-                </VBox>
+                <!-- The controller creates one row for each supplied proposal. -->
+                <VBox fx:id="proposalRows" spacing="2" />
               </VBox>
 
               <!-- Right card: details for whichever proposal is selected -->
@@ -201,23 +125,23 @@
                 <Label styleClass="section-title" text="Proposal details" />
 
                 <!-- Used when the list is empty or no proposal is selected. -->
-                <Label fx:id="selectionPrompt" managed="false" styleClass="muted-text" text="Select a proposal to see its details." visible="false" wrapText="true" />
+                <Label fx:id="selectionPrompt" styleClass="muted-text" text="Select a proposal to see its details." wrapText="true" />
 
-                <!-- The preview starts with Moonlight acoustic session selected. -->
-                <VBox fx:id="proposalDetailsBox" spacing="12">
+                <!-- The controller shows this box after selecting supplied data. -->
+                <VBox fx:id="proposalDetailsBox" managed="false" spacing="12" visible="false">
 
-                  <Label fx:id="detailStatusLabel" styleClass="pending-chip" text="• Pending" />
+                  <Label fx:id="detailStatusLabel" />
 
                   <VBox spacing="3">
-                    <Label fx:id="detailTitleLabel" styleClass="page-title" text="Moonlight acoustic session" wrapText="true" />
-                    <Label fx:id="creatorNameLabel" styleClass="muted-text" text="Luna Vale" />
+                    <Label fx:id="detailTitleLabel" styleClass="page-title" wrapText="true" />
+                    <Label fx:id="creatorNameLabel" styleClass="muted-text" />
                   </VBox>
 
                   <Separator />
 
                   <VBox spacing="5">
                     <Label styleClass="bold-label" text="Description" />
-                    <Label fx:id="descriptionLabel" text="A 60-minute acoustic set with three covers chosen by fans, followed by a short Q&amp;A." wrapText="true" />
+                    <Label fx:id="descriptionLabel" wrapText="true" />
                   </VBox>
 
                   <Separator />
@@ -225,17 +149,13 @@
                   <!-- Pending: the manager can enter a note and make a decision. -->
                   <!--
                       Controller handoff for backend:
-                      Connect approveButton and rejectButton to the selected proposal.
+                      Approve and Reject update the selected UI snapshot in memory.
 
                       When rejecting, require text in reviewNoteArea and show
                       reviewErrorLabel if the note is empty.
 
-                      After a decision is saved, update detailStatusLabel and the
-                      selected row in proposalRows. Hide pendingReviewBox, show
-                      savedDecisionBox, and put the saved note in savedReviewNoteLabel.
-
-                      Add fx:controller to the root GridPane using the actual
-                      controller class name when connecting this screen.
+                      The controller replaces the selected entry and renders again.
+                      Business-layer persistence remains a future integration step.
                   -->
                   <VBox fx:id="pendingReviewBox" spacing="8">
 
@@ -247,17 +167,20 @@
                     <Label fx:id="reviewErrorLabel" managed="false" styleClass="error-text" text="Enter a reason before rejecting this proposal." visible="false" wrapText="true" />
 
                     <FlowPane hgap="8" vgap="8">
-                      <Button fx:id="approveButton" styleClass="soft-action" text="Approve proposal" />
-                      <Button fx:id="rejectButton" prefHeight="30.0" prefWidth="98.0" styleClass="reject" text="Reject proposal" />
+                      <Button fx:id="approveButton" disable="true" onAction="#handleApproveProposal" styleClass="soft-action" text="Approve proposal" />
+                      <Button fx:id="rejectButton" disable="true" onAction="#handleRejectProposal" prefHeight="30.0" styleClass="reject" text="Reject proposal" />
                     </FlowPane>
 
                   </VBox>
 
                   <!-- Approved or rejected: show the saved note here. -->
                   <VBox fx:id="savedDecisionBox" managed="false" spacing="5" visible="false">
-                    <Label styleClass="bold-label" text="Saved review note" />
-                    <Label fx:id="savedReviewNoteLabel" styleClass="muted-text" text="No note added." wrapText="true" />
+                    <Label styleClass="bold-label" text="Review note" />
+                    <Label fx:id="savedReviewNoteLabel" styleClass="muted-text" wrapText="true" />
                   </VBox>
+
+                  <Label fx:id="reviewFeedbackLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />
+                  <Label styleClass="muted-text" text="Changes are kept while this screen is open." wrapText="true" />
 
                 </VBox>
               </VBox>
