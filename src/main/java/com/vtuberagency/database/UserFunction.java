@@ -4,18 +4,77 @@ import java.sql.*;
 
 public class UserFunction {
 
+    // Register a new user and create the matching role row (managers, vtubers, or fans)
     public static boolean registerUser(String username, String passwordHash, String role) {
-        String sql = "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)";
+        String normalizedRole = role == null ? "" : role.trim().toUpperCase();
+        String insertUserSql = "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?) RETURNING user_id";
+        Connection conn = null;
         try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setString(1, username);
-            ps.setString(2, passwordHash);
-            ps.setString(3, role);
-            ps.executeUpdate();
+            conn = connect.getConnection();
+            conn.setAutoCommit(false);
+
+            int newUserId;
+            try (PreparedStatement psUser = conn.prepareStatement(insertUserSql)) {
+                psUser.setString(1, username);
+                psUser.setString(2, passwordHash);
+                psUser.setString(3, normalizedRole);
+                ResultSet rs = psUser.executeQuery();
+                if (!rs.next()) {
+                    conn.rollback();
+                    return false;
+                }
+                newUserId = rs.getInt("user_id");
+            }
+
+            switch (normalizedRole) {
+                case "MANAGER":
+                    try (PreparedStatement psRole = conn.prepareStatement(
+                            "INSERT INTO managers (user_id, hire_date) VALUES (?, CURRENT_DATE)")) {
+                        psRole.setInt(1, newUserId);
+                        psRole.executeUpdate();
+                    }
+                    break;
+                case "VTUBER":
+                    try (PreparedStatement psRole = conn.prepareStatement(
+                            "INSERT INTO vtubers (user_id, stage_name, debut_date) VALUES (?, ?, CURRENT_DATE)")) {
+                        psRole.setInt(1, newUserId);
+                        psRole.setString(2, username);
+                        psRole.executeUpdate();
+                    }
+                    break;
+                case "FAN":
+                    try (PreparedStatement psRole = conn.prepareStatement(
+                            "INSERT INTO fans (user_id, display_name) VALUES (?, ?)")) {
+                        psRole.setInt(1, newUserId);
+                        psRole.setString(2, username);
+                        psRole.executeUpdate();
+                    }
+                    break;
+                default:
+                    conn.rollback();
+                    return false;
+            }
+
+            conn.commit();
             return true;
         } catch (SQLException e) {
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                }
+            }
             e.printStackTrace();
             return false;
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true);
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 

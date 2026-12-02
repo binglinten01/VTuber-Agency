@@ -36,19 +36,9 @@ public class VTuberFunction {
         return -1;
     }
 
-    // Set/update the manager ID for a VTuber
+    // Set/update the manager ID for a VTuber and sync manager talent counts
     public static boolean setManagerId(int vtuberId, int managerId) {
-        String sql = "UPDATE vtubers SET managed_by = ? WHERE user_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setInt(1, managerId);
-            ps.setInt(2, vtuberId);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+        return ManagerFunction.assignVTuber(vtuberId, managerId);
     }
 
     // Update stage name
@@ -125,6 +115,34 @@ public class VTuberFunction {
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
+        }
+    }
+
+    // Get all content proposals submitted by a VTuber
+    public static ResultSet getProposalsByVTuber(int vtuberId) {
+        String sql = "SELECT proposal_id, title, description, status, manager_note, reviewed_by, submitted_at, reviewed_at " +
+                     "FROM content_proposals WHERE vtuber_id = ? ORDER BY submitted_at DESC";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setInt(1, vtuberId);
+            return ps.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    // Get all stream schedules for a VTuber
+    public static ResultSet getSchedulesByVTuber(int vtuberId) {
+        String sql = "SELECT schedule_id, title, scheduled_at, platform, status " +
+                     "FROM stream_schedules WHERE vtuber_id = ? ORDER BY scheduled_at";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setInt(1, vtuberId);
+            return ps.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
         }
     }
 
@@ -221,6 +239,35 @@ public class VTuberFunction {
         } catch (SQLException e) {
             e.printStackTrace();
             return null;
+        }
+    }
+
+    // Get all polls created by a VTuber
+    public static ResultSet getPollsByVTuber(int vtuberId) {
+        String sql = "SELECT poll_id, question, created_at, expires_at, is_active " +
+                     "FROM polls WHERE vtuber_id = ? ORDER BY created_at DESC";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setInt(1, vtuberId);
+            return ps.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    // Close/deactivate a poll
+    public static boolean closePoll(int pollId, int vtuberId) {
+        String sql = "UPDATE polls SET is_active = FALSE WHERE poll_id = ? AND vtuber_id = ?";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setInt(1, pollId);
+            ps.setInt(2, vtuberId);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
         }
     }
 }

@@ -156,4 +156,17 @@ public class FanFunction {
             return null;
         }
     }
+
+    // Get all options for a specific poll (option_id and option_text)
+    public static ResultSet getPollOptions(int pollId) {
+        String sql = "SELECT option_id, option_text FROM poll_options WHERE poll_id = ? ORDER BY option_id";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setInt(1, pollId);
+            return ps.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 }

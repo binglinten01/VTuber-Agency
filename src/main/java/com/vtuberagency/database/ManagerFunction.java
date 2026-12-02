@@ -34,14 +34,20 @@ public class ManagerFunction {
         }
     }
 
-    // Assign a VTuber to a manager
+    // Assign a VTuber to a manager and sync manager talent counts
     public static boolean assignVTuber(int vtuberId, int managerId) {
         String sql = "UPDATE vtubers SET managed_by = ? WHERE user_id = ?";
+        String syncCountSql = "UPDATE managers m SET number_of_talents = " +
+                              "(SELECT COUNT(*) FROM vtubers v WHERE v.managed_by = m.user_id)";
         try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            Connection conn = connect.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
             ps.setInt(1, managerId);
             ps.setInt(2, vtuberId);
             ps.executeUpdate();
+
+            PreparedStatement psSync = conn.prepareStatement(syncCountSql);
+            psSync.executeUpdate();
             return true;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -109,7 +115,7 @@ public class ManagerFunction {
 
     // Get all stream schedules
     public static ResultSet getAllSchedules() {
-        String sql = "SELECT u.username, v.stage_name, s.title, s.scheduled_at, s.platform, s.status " +
+        String sql = "SELECT s.schedule_id, u.username, v.stage_name, s.title, s.scheduled_at, s.platform, s.status " +
                      "FROM stream_schedules s " +
                      "JOIN vtubers v ON s.vtuber_id = v.user_id " +
                      "JOIN users u ON v.user_id = u.user_id " +
