@@ -21,7 +21,7 @@ public class ManagerFunction {
 
     // Get all VTubers managed by a manager
     public static ResultSet getVTubersByManager(int managerId) {
-        String sql = "SELECT u.username, v.stage_name, v.talent_status, v.debut_date, v.follower_count " +
+        String sql = "SELECT v.user_id, u.username, v.stage_name, v.bio, v.talent_status, v.debut_date, v.follower_count " +
                      "FROM vtubers v JOIN users u ON v.user_id = u.user_id " +
                      "WHERE v.managed_by = ?";
         try {

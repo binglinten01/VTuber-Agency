@@ -81,7 +81,7 @@ public class FanFunction {
 
     // Get all VTubers a fan follows
     public static ResultSet getFollowedVTubers(int fanId) {
-        String sql = "SELECT v.stage_name, u.username, v.talent_status " +
+        String sql = "SELECT v.user_id, v.stage_name, u.username, v.bio, v.talent_status, v.debut_date, v.managed_by, v.follower_count " +
                      "FROM follows f JOIN vtubers v ON f.vtuber_id = v.user_id " +
                      "JOIN users u ON v.user_id = u.user_id WHERE f.fan_id = ?";
         try {
