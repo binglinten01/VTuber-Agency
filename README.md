@@ -202,14 +202,16 @@ mvn javafx:run
 
 Maven downloads the required Java dependencies automatically.
 
-To preview the current UI entry, the fan Stream schedule, without a database connection:
+To preview Discover VTubers without a database connection:
 
 ```bash
 mvn compile javafx:run -Djavafx.args=--ui-preview
 ```
 
 In NetBeans, use **Run Maven > Goals...** and enter `compile javafx:run -Djavafx.args=--ui-preview`.
-The manager workspace has three pages: **Content proposals**, **Stream schedule**, and **Manage VTubers**. The creator workspace has **Content proposals**, **My streams**, and **Fan polls**. Both overview dashboards have been removed; each workspace's pages link directly to its other two pages. The current startup entry is the fan Stream schedule; authenticated role-based navigation is not implemented.
+The manager workspace has three pages: **Content proposals**, **Stream schedule**, and **Manage VTubers**. The creator workspace has **Content proposals**, **My streams**, and **Fan polls**. Both overview dashboards have been removed. Normal startup opens **Login**. A successful login opens Discover for fans, Content proposals for creators, or Manage VTubers for managers. The UI preview entry is Discover.
+
+Login uses the current synchronous AuthController API: it clears the previous session, calls authentication, checks the newly established user and loads the role page. Failed authentication or page loading leaves Login available with feedback and restores the controls. Slow authentication can still block the UI; a background result API remains future backend coordination. Workspace pages retain their existing sample data until their authenticated profile/data reads are connected. Registration submission remains separate.
 Select **Discover VTubers** in the fan sidebar to try the supplied-data preview. Following a creator changes the button to **Following** and places their row above non-followed creators; clicking it again unfollows. Each group preserves the supplied creator order. The page supports supplied fan identity, creator lists and followed IDs, plus loading/empty/error states. Follow changes are local to that page instance and reset on navigation; they do not write to PostgreSQL or update the schedule/polls pages.
 The preview window is titled **VTuber Agency · UI preview**. This option skips database initialization and database cleanup; it does not authenticate a user or provide database operations. Running without `--ui-preview` keeps the normal database startup path and requires a configured `.env` file and PostgreSQL.
 

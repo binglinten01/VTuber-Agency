@@ -87,7 +87,7 @@ public class Vtuber_contentController implements Initializable {
      * Replaces rows with supplied display objects in caller order, copying list entries.
      * Call on the JavaFX thread after FXML loading. Supply non-null list/objects/title/platform/start/status
      * and unique schedule IDs. End timestamps and creator names may be null.
-     * The caller selects this creator's streams; enum statuses are formatted here.
+     * The caller selects this creator's streams. Status is retained in the model but not displayed.
      * Form additions remain local preview changes, even when actual results are displayed.
      */
     public void showStreams(List<Schedule> streams) {
@@ -132,7 +132,7 @@ public class Vtuber_contentController implements Initializable {
         row.setHgap(8);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPadding(new Insets(16, 8, 16, 8));
-        for (double width : new double[] {44, 34, 22}) {
+        for (double width : new double[] {56, 44}) {
             ColumnConstraints column = new ColumnConstraints();
             column.setMinWidth(0);
             column.setPercentWidth(width);
@@ -158,30 +158,7 @@ public class Vtuber_contentController implements Initializable {
         schedule.setMinWidth(0);
         row.add(schedule, 1, 0);
 
-        Label status = new Label(formatStatus(stream.getStatus()));
-        status.setMinWidth(0);
-        status.setWrapText(true);
-        if (stream.getStatus() == ScheduleStatus.UPCOMING) {
-            status.getStyleClass().add("youtube-chip");
-        } else if (stream.getStatus() == ScheduleStatus.LIVE) {
-            status.getStyleClass().add("green-chip");
-        } else if (stream.getStatus() == ScheduleStatus.CANCELLED) {
-            status.getStyleClass().add("red-chip");
-        } else {
-            status.getStyleClass().add("muted-text");
-        }
-        row.add(status, 2, 0);
         return row;
-    }
-
-    private String formatStatus(ScheduleStatus status) {
-        if (status == ScheduleStatus.LIVE) {
-            return "Live";
-        } else if (status == ScheduleStatus.CANCELLED) {
-            return "Cancelled";
-        } else {
-            return "Scheduled";
-        }
     }
 
     private static Timestamp toTimestamp(LocalDate date, LocalTime time) {
