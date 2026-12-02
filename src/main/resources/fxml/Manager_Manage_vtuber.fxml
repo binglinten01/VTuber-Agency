@@ -93,7 +93,7 @@
                                             <children>
                                                 <Label styleClass="muted-text, footnote" text="MANAGER WORKSPACE" />
                                                 <Label styleClass="page-title" text="Manage VTubers" />
-                                                <Label styleClass="muted-text" text="Keep channel details and upcoming schedules within easy reach." wrapText="true" />
+                                                <Label styleClass="muted-text" text="Keep creator and channel details within easy reach." wrapText="true" />
                                             </children>
                                         </VBox>
                                         <Button fx:id="addVtuberButton" graphicTextGap="10.0" minWidth="130.0" onAction="#handleOpenAddVtuber" text="Add VTuber">
@@ -164,24 +164,21 @@
                                         <GridPane minHeight="40" prefHeight="40">
                                             <columnConstraints>
                                                 <ColumnConstraints percentWidth="52" />
+                                                <ColumnConstraints percentWidth="30" />
                                                 <ColumnConstraints percentWidth="18" />
-                                                <ColumnConstraints percentWidth="18" />
-                                                <ColumnConstraints percentWidth="12" />
                                             </columnConstraints>
-                                            <Region styleClass="proposal-heading-bg" GridPane.columnSpan="4" />
+                                            <Region styleClass="proposal-heading-bg" GridPane.columnSpan="3" />
                                             <Label styleClass="column-title" text="VTUBER">
                                                 <GridPane.margin><Insets left="10" /></GridPane.margin>
                                             </Label>
                                             <Label styleClass="column-title" text="CHANNEL" GridPane.columnIndex="1" />
-                                            <Label styleClass="column-title" text="NEXT STREAM · UTC" GridPane.columnIndex="2" />
-                                            <Label styleClass="column-title" text="ACTIONS" GridPane.columnIndex="3" />
+                                            <Label styleClass="column-title" text="ACTIONS" GridPane.columnIndex="2" />
                                         </GridPane>
                                         <GridPane fx:id="vtuberRosterGrid" maxWidth="Infinity">
                                             <columnConstraints>
                                                 <ColumnConstraints percentWidth="52" />
+                                                <ColumnConstraints percentWidth="30" />
                                                 <ColumnConstraints percentWidth="18" />
-                                                <ColumnConstraints percentWidth="18" />
-                                                <ColumnConstraints percentWidth="12" />
                                             </columnConstraints>
                                         </GridPane>
                                         <Label fx:id="emptyRosterLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />
