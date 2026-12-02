@@ -115,7 +115,7 @@ public class ManagerFunction {
 
     // Get all stream schedules
     public static ResultSet getAllSchedules() {
-        String sql = "SELECT s.schedule_id, u.username, v.stage_name, s.title, s.scheduled_at, s.platform, s.status " +
+        String sql = "SELECT s.schedule_id, u.username, v.stage_name, s.title, s.scheduled_at, s.platform " +
                      "FROM stream_schedules s " +
                      "JOIN vtubers v ON s.vtuber_id = v.user_id " +
                      "JOIN users u ON v.user_id = u.user_id " +

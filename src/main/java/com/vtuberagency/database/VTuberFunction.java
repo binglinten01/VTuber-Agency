@@ -134,7 +134,7 @@ public class VTuberFunction {
 
     // Get all stream schedules for a VTuber
     public static ResultSet getSchedulesByVTuber(int vtuberId) {
-        String sql = "SELECT schedule_id, title, scheduled_at, platform, status " +
+        String sql = "SELECT schedule_id, title, scheduled_at, platform " +
                      "FROM stream_schedules WHERE vtuber_id = ? ORDER BY scheduled_at";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
@@ -165,7 +165,7 @@ public class VTuberFunction {
 
     // Update a stream schedule
     public static boolean updateSchedule(int scheduleId, int vtuberId, Timestamp scheduledAt) {
-        String sql = "UPDATE stream_schedules SET scheduled_at = ?, status = 'UPCOMING' " +
+        String sql = "UPDATE stream_schedules SET scheduled_at = ? " +
                      "WHERE schedule_id = ? AND vtuber_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
@@ -180,9 +180,9 @@ public class VTuberFunction {
         }
     }
 
-    // Cancel a stream
+    // Cancel (delete) a stream schedule
     public static boolean cancelSchedule(int scheduleId, int vtuberId) {
-        String sql = "UPDATE stream_schedules SET status = 'CANCELLED' " +
+        String sql = "DELETE FROM stream_schedules " +
                      "WHERE schedule_id = ? AND vtuber_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
