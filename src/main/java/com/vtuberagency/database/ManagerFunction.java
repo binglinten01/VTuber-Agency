@@ -4,6 +4,21 @@ import java.sql.*;
 
 public class ManagerFunction {
 
+    // Get a manager's own profile
+    public static ResultSet getManagerProfile(int managerId) {
+        String sql = "SELECT u.username, m.hire_date, m.salary, m.number_of_talents " +
+                     "FROM managers m JOIN users u ON m.user_id = u.user_id " +
+                     "WHERE m.user_id = ?";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setInt(1, managerId);
+            return ps.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     // Get all VTubers managed by a manager
     public static ResultSet getVTubersByManager(int managerId) {
         String sql = "SELECT u.username, v.stage_name, v.talent_status, v.debut_date, v.follower_count " +

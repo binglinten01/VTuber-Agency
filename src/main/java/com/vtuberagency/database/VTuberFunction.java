@@ -49,6 +49,22 @@ public class VTuberFunction {
         }
     }
 
+    // Update VTuber profile (stage name and bio together)
+    public static boolean updateVTuberProfile(int vtuberId, String stageName, String bio) {
+        String sql = "UPDATE vtubers SET stage_name = ?, bio = ? WHERE user_id = ?";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setString(1, stageName);
+            ps.setString(2, bio);
+            ps.setInt(3, vtuberId);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     // Change talent status
     public static boolean changeTalentStatus(int vtuberId, String status) {
         String sql = "UPDATE vtubers SET talent_status = ? WHERE user_id = ?";
