@@ -69,9 +69,8 @@ public class FanController {
       int userId = user.getUserId();
       String username = rows.getString("username");
       String displayName = rows.getString("display_name");
-      String bio = rows.getString("bio");
 
-      Fan profile = new Fan(userId, username, displayName, bio);
+      Fan profile = new Fan(userId, username, displayName);
       SessionContext.setUser(profile);
       return profile;
     } catch (SQLException e) {
@@ -90,7 +89,7 @@ public class FanController {
     return errors;
   }
 
-  public static boolean updateProfile(String username, String displayName, String bio) {
+  public static boolean updateProfile(String username, String displayName) {
     Fan user = (Fan) SessionContext.requireFan();
 
     ArrayList<String> errors = validateProfileInput(username, displayName);
@@ -102,11 +101,10 @@ public class FanController {
       return false;
 
     user.setUsername(username);
-    boolean res = FanFunction.updateFanProfile(user.getUserId(), displayName, bio);
+    boolean res = FanFunction.updateFanProfile(user.getUserId(), displayName);
 
     if (res) {
       user.setDisplayName(displayName);
-      user.setBio(bio);
     }
 
     return res;
