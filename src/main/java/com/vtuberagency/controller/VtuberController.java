@@ -1,6 +1,7 @@
 package com.vtuberagency.controller;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import com.vtuberagency.database.*;
@@ -18,13 +19,18 @@ public class VtuberController {
       if (!rows.next())
         throw new IllegalStateException("VTuber profile not found.");
 
+      int userId = user.getUserId();
+      String username = rows.getString("username");
+      String stageName = rows.getString("stage_name");
+      String bio = rows.getString("bio");
       String statusValue = rows.getString("talent_status");
-      TalentStatus status = statusValue == null ? null : TalentStatus.valueOf(statusValue);
-      Integer followerCount = rows.getObject("follower_count", Integer.class);
-      // The current query does not return managed_by. Keep the session value.
-      Vtuber profile = new Vtuber(user.getUserId(), rows.getString("username"),
-          rows.getString("stage_name"), rows.getString("bio"), status,
-          rows.getDate("debut_date"), user.getManagerId(), followerCount);
+      TalentStatus status = TalentStatus.valueOf(statusValue);
+      Integer followerCount = rows.getInt("follower_count");
+      Date debutDate = rows.getDate("debut_date");
+      // Integer managerId = row.getInt("managed_by");
+
+      Vtuber profile = new Vtuber(userId, username, stageName, bio, status,
+          debutDate, managerId, followerCount);
       SessionContext.setUser(profile);
       return profile;
     } catch (SQLException e) {
@@ -51,11 +57,7 @@ public class VtuberController {
     if (errors.size() != 0)
       return false;
 
-    // When ready, import com.vtuberagency.database.*; and replace false with:
-    // VTuberFunction.updateProfile(user.getUserId(), username, stageName, bio)
-    // Save both tables in one transaction. Return false for a taken username
-    // or if the profile could not be updated. Bio is optional.
-    boolean res = false;
+    boolean res = VTuberFunction.updateProfile(user.getUserId(), username, stageName, bio);
 
     if (res) {
       user.setUsername(username);

@@ -42,8 +42,6 @@ public class AuthController {
         return "Invalid credentials.";
 
       User authUser;
-      if (role == null)
-        throw new IllegalStateException("Role cannot be empty.");
 
       switch (role) {
         case "VTUBER":

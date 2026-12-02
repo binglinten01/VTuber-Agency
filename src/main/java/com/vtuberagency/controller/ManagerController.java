@@ -1,32 +1,32 @@
 package com.vtuberagency.controller;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import com.vtuberagency.model.*;
 import com.vtuberagency.session.*;
+import com.vtuberagency.database.*;
 
 public class ManagerController {
   public static Manager getProfile() {
     User user = SessionContext.requireManager();
 
-    // Import com.vtuberagency.database.*; and replace null with:
-    // ManagerFunction.getManagerProfile(user.getUserId())
-    // Expected columns: username, hire_date, salary, number_of_talents.
-    ResultSet rows = null;
+    ResultSet rows = ManagerFunction.getManagerProfile(user.getUserId());
     if (rows == null)
-      throw new IllegalStateException("Manager profile loading is not connected yet.");
+      throw new IllegalStateException("Failed to load manager profile.");
 
     try (rows) {
       if (!rows.next())
         throw new IllegalStateException("Manager profile not found.");
 
-      double salaryValue = rows.getDouble("salary");
-      Double salary = rows.wasNull() ? null : salaryValue;
-      Integer numberOfTalents = rows.getObject("number_of_talents", Integer.class);
+      int userId = user.getUserId();
+      String username = rows.getString("username");
+      Date hireDate = rows.getDate("hire_date");
+      Double salary = rows.getDouble("salary");
+      Integer numberOfTalents = rows.getInt("number_of_talents");
 
-      Manager profile = new Manager(user.getUserId(), rows.getString("username"),
-          rows.getDate("hire_date"), salary, numberOfTalents);
+      Manager profile = new Manager(userId, username, hireDate, salary, numberOfTalents);
       SessionContext.setUser(profile);
       return profile;
     } catch (SQLException e) {
@@ -50,10 +50,7 @@ public class ManagerController {
     if (errors.size() != 0)
       return false;
 
-    // When the database method is ready, import com.vtuberagency.database.*;
-    // Replace false below with UserFunction.updateUsername(user.getUserId(), username).
-    // That method should return false if the username is taken or no user was updated.
-    boolean res = false;
+    boolean res = UserFunction.updateUsername(user.getUserId(), username);
 
     if (res)
       user.setUsername(username);
