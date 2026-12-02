@@ -11,6 +11,10 @@ import com.vtuberagency.session.*;
 import com.vtuberagency.model.*;
 
 public class AuthController {
+  public static void logout() {
+    SessionContext.clear();
+  }
+
   public static ArrayList<String> validateInput(String username, String password) {
     ArrayList<String> errors = new ArrayList<>();
 
