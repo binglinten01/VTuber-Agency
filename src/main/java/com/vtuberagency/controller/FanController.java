@@ -79,7 +79,6 @@ public class FanController {
         int userId = rows.getInt("user_id");
         String username = rows.getString("username");
         String stageName = rows.getString("stage_name");
-        String bio = rows.getString("bio");
         String statusValue = rows.getString("talent_status");
         TalentStatus status = TalentStatus.valueOf(statusValue);
         Date debutDate = rows.getDate("debut_date");
@@ -88,7 +87,7 @@ public class FanController {
           managerId = null;
         Integer followerCount = rows.getInt("follower_count");
 
-        Vtuber vtuber = new Vtuber(userId, username, stageName, bio, status,
+        Vtuber vtuber = new Vtuber(userId, username, stageName, status,
             debutDate, managerId, followerCount);
         vtubers.add(vtuber);
       }
@@ -128,9 +127,8 @@ public class FanController {
       int userId = user.getUserId();
       String username = rows.getString("username");
       String displayName = rows.getString("display_name");
-      String bio = rows.getString("bio");
 
-      Fan profile = new Fan(userId, username, displayName, bio);
+      Fan profile = new Fan(userId, username, displayName);
       SessionContext.setUser(profile);
       return profile;
     } catch (SQLException e) {

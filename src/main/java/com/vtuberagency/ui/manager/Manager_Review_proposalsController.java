@@ -79,12 +79,13 @@ public class Manager_Review_proposalsController implements Initializable {
     private Button rejectButton;
 
     private Button selectedRowButton;
+    // Keep the selected ID across row rebuilds; null means nothing is selected.
     private Integer selectedProposalId;
     private List<ContentProposal> allProposals = new ArrayList<ContentProposal>();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // Temporary Java demo input, like the dashboard's proposal list.
+        // Temporary display data until the business layer supplies actual proposals.
         // The business layer can later supply a list to showProposals instead.
         Date submittedAt = new Date();
         List<ContentProposal> proposals = new ArrayList<ContentProposal>();
@@ -163,6 +164,7 @@ public class Manager_Review_proposalsController implements Initializable {
         selectProposal(proposalToSelect, buttonToSelect);
     }
 
+    /** Builds one clickable row and returns its button for selection tracking. */
     private Button addProposalRow(ContentProposal proposal) {
         Label statusLabel = new Label(getStatusText(proposal.getStatus()));
         statusLabel.setAlignment(Pos.CENTER);
@@ -190,6 +192,7 @@ public class Manager_Review_proposalsController implements Initializable {
         return rowButton;
     }
 
+    /** Converts the model's uppercase status name into a readable label. */
     private String getStatusText(String status) {
         if (ProposalStatus.APPROVED.name().equals(status)) {
             return "Approved";
@@ -200,6 +203,7 @@ public class Manager_Review_proposalsController implements Initializable {
         }
     }
 
+    /** Chooses the CSS class used by both row and detail status labels. */
     private String getStatusStyle(String status) {
         if (ProposalStatus.APPROVED.name().equals(status)) {
             return "green-chip";
@@ -210,11 +214,13 @@ public class Manager_Review_proposalsController implements Initializable {
         }
     }
 
+    /** Displays proposal details and switches between review and decision views. */
     public void showProposalDetails(ContentProposal proposal) {
         detailTitleLabel.setText(proposal.getTitle());
         creatorNameLabel.setText(proposal.getVtuber());
         descriptionLabel.setText(proposal.getDesc());
         detailStatusLabel.setText("\u2022 " + getStatusText(proposal.getStatus()));
+        // Remove the previous status color before applying the current one.
         detailStatusLabel.getStyleClass().removeAll(
                 "pending-chip", "green-chip", "red-chip");
         detailStatusLabel.getStyleClass().add(getStatusStyle(proposal.getStatus()));
@@ -224,6 +230,7 @@ public class Manager_Review_proposalsController implements Initializable {
         proposalDetailsBox.setVisible(true);
         proposalDetailsBox.setManaged(true);
 
+        // Pending proposals show review controls; decided proposals show their note.
         boolean pending = ProposalStatus.PENDING.name().equals(proposal.getStatus());
         approveButton.setDisable(!pending);
         rejectButton.setDisable(!pending);
@@ -238,6 +245,7 @@ public class Manager_Review_proposalsController implements Initializable {
         savedReviewNoteLabel.setText(note);
     }
 
+    /** Moves the row highlight and records which proposal is shown in the details. */
     private void selectProposal(ContentProposal proposal, Button rowButton) {
         if (selectedRowButton != null) {
             selectedRowButton.getStyleClass().remove("proposal-row-selected");
@@ -258,6 +266,7 @@ public class Manager_Review_proposalsController implements Initializable {
         showProposalDetails(proposal);
     }
 
+    /** Clears stale details and disables review actions when the list is empty. */
     private void clearSelection() {
         if (selectedRowButton != null) {
             selectedRowButton.getStyleClass().remove("proposal-row-selected");
@@ -296,10 +305,15 @@ public class Manager_Review_proposalsController implements Initializable {
         applyDecision(ProposalStatus.REJECTED);
     }
 
+    /**
+     * Applies a decision to the selected pending proposal in this page's local list.
+     * Rejection requires a reason; no database write is performed.
+     */
     private void applyDecision(ProposalStatus status) {
         if (selectedProposalId == null) {
             return;
         }
+        // Find the selected ID in the current list, which may have been replaced.
         int selectedIndex = -1;
         for (int index = 0; index < allProposals.size(); index++) {
             if (allProposals.get(index).getId() == selectedProposalId) {
@@ -312,10 +326,12 @@ public class Manager_Review_proposalsController implements Initializable {
         }
 
         ContentProposal selected = allProposals.get(selectedIndex);
+        // Prevent another decision on an already approved or rejected proposal.
         if (!ProposalStatus.PENDING.name().equals(selected.getStatus())) {
             return;
         }
 
+        // A rejection needs an explanation; an approval note is optional.
         String note = reviewNoteArea.getText().trim();
         if (status == ProposalStatus.REJECTED && note.isEmpty()) {
             reviewErrorLabel.setText("Enter a reason before rejecting this proposal.");
@@ -331,6 +347,7 @@ public class Manager_Review_proposalsController implements Initializable {
                 selected.getId(), selected.getTitle(), selected.getDesc(),
                 selected.getVtuber(), selected.getSubmittedAt(), status, note, new Date());
         allProposals.set(selectedIndex, updated);
+        // Rebuild rows and counts while retaining the selection by proposal ID.
         showProposals(allProposals);
         reviewNoteArea.clear();
         reviewErrorLabel.setVisible(false);

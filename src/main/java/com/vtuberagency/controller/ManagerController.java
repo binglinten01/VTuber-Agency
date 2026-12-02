@@ -22,13 +22,13 @@ public class ManagerController {
         int userId = rows.getInt("user_id");
         String username = rows.getString("username");
         String stageName = rows.getString("stage_name");
-        String bio = rows.getString("bio");
         String statusValue = rows.getString("talent_status");
         TalentStatus status = TalentStatus.valueOf(statusValue);
         Date debutDate = rows.getDate("debut_date");
         Integer followerCount = rows.getInt("follower_count");
 
-        Vtuber vtuber = new Vtuber(userId, username, stageName, bio, status, debutDate, managerId, followerCount);
+        Vtuber vtuber = new Vtuber(userId, username, stageName, status,
+            debutDate, managerId, followerCount);
         vtubers.add(vtuber);
       }
 

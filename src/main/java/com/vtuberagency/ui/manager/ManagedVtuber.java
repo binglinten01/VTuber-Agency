@@ -6,15 +6,13 @@ public class ManagedVtuber {
     private final String displayName;
     private final String platform;
     private final String channelHandle;
-    private final String audienceText;
 
     public ManagedVtuber(String id, String displayName, String platform,
-            String channelHandle, String audienceText) {
+            String channelHandle) {
         this.id = id;
         this.displayName = displayName;
         this.platform = platform;
         this.channelHandle = channelHandle;
-        this.audienceText = audienceText;
     }
 
     public String getId() {
@@ -33,8 +31,5 @@ public class ManagedVtuber {
         return channelHandle;
     }
 
-    public String getAudienceText() {
-        return audienceText;
-    }
 
 }

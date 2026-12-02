@@ -5,7 +5,7 @@ import java.sql.*;
 public class FanFunction {
 
     public static ResultSet getFanProfile(int fanId) {
-        String sql = "SELECT u.username, f.display_name, f.bio " +
+        String sql = "SELECT u.username, f.display_name " +
                      "FROM fans f JOIN users u ON f.user_id = u.user_id WHERE f.user_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
@@ -18,13 +18,12 @@ public class FanFunction {
     }
 
     // Update a fan's profile
-    public static boolean updateFanProfile(int fanId, String displayName, String bio) {
-        String sql = "UPDATE fans SET display_name = ?, bio = ? WHERE user_id = ?";
+    public static boolean updateFanProfile(int fanId, String displayName) {
+        String sql = "UPDATE fans SET display_name = ? WHERE user_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setString(1, displayName);
-            ps.setString(2, bio);
-            ps.setInt(3, fanId);
+            ps.setInt(2, fanId);
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
@@ -79,7 +78,7 @@ public class FanFunction {
 
     // Get all VTubers a fan follows
     public static ResultSet getFollowedVTubers(int fanId) {
-        String sql = "SELECT v.user_id, v.stage_name, u.username, v.bio, v.talent_status, v.debut_date, v.managed_by, v.follower_count " +
+        String sql = "SELECT v.user_id, v.stage_name, u.username, v.talent_status, v.debut_date, v.managed_by, v.follower_count " +
                      "FROM follows f JOIN vtubers v ON f.vtuber_id = v.user_id " +
                      "JOIN users u ON v.user_id = u.user_id WHERE f.fan_id = ?";
         try {

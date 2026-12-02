@@ -1,3 +1,5 @@
+package com.vtuberagency.ui;
+
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
@@ -18,7 +20,7 @@ import javafx.scene.Parent;
  *
  * @author chila
  */
-public class Fan_pollsController implements Initializable {
+public class Stream_scheduleController implements Initializable {
 
     /**
      * Initializes the controller class.
@@ -36,8 +38,8 @@ public class Fan_pollsController implements Initializable {
     }
 
     @FXML
-    private void handleOpenSchedule(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/fxml/fan_stream_schedule.fxml"));
+    private void handleOpenPolls(ActionEvent event) throws IOException {
+        Parent root = FXMLLoader.load(getClass().getResource("/fxml/fan_polls.fxml"));
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }
