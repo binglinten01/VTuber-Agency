@@ -17,6 +17,24 @@ public class FanFunction {
         }
     }
 
+    // Update a fan's profile
+    public static boolean updateFanProfile(int fanId, String displayName, String bio, boolean notificationsEnabled, boolean publicProfile) {
+        String sql = "UPDATE fans SET display_name = ?, bio = ?, notifications_enabled = ?, public_profile = ? WHERE user_id = ?";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setString(1, displayName);
+            ps.setString(2, bio);
+            ps.setBoolean(3, notificationsEnabled);
+            ps.setBoolean(4, publicProfile);
+            ps.setInt(5, fanId);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     // Follow a VTuber
     public static boolean followVTuber(int fanId, int vtuberId) {
         String sql = "INSERT INTO follows (fan_id, vtuber_id) VALUES (?, ?)";
@@ -63,7 +81,7 @@ public class FanFunction {
 
     // Get all VTubers a fan follows
     public static ResultSet getFollowedVTubers(int fanId) {
-        String sql = "SELECT v.stage_name, u.username, v.talent_status " +
+        String sql = "SELECT v.user_id, v.stage_name, u.username, v.bio, v.talent_status, v.debut_date, v.managed_by, v.follower_count " +
                      "FROM follows f JOIN vtubers v ON f.vtuber_id = v.user_id " +
                      "JOIN users u ON v.user_id = u.user_id WHERE f.fan_id = ?";
         try {
@@ -132,6 +150,19 @@ public class FanFunction {
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, fanId);
+            return ps.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    // Get all options for a specific poll (option_id and option_text)
+    public static ResultSet getPollOptions(int pollId) {
+        String sql = "SELECT option_id, option_text FROM poll_options WHERE poll_id = ? ORDER BY option_id";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setInt(1, pollId);
             return ps.executeQuery();
         } catch (SQLException e) {
             e.printStackTrace();
