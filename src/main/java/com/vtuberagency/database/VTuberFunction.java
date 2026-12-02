@@ -244,8 +244,9 @@ public class VTuberFunction {
 
     // Get all polls created by a VTuber
     public static ResultSet getPollsByVTuber(int vtuberId) {
-        String sql = "SELECT poll_id, question, created_at, expires_at, is_active " +
-                     "FROM polls WHERE vtuber_id = ? ORDER BY created_at DESC";
+        String sql = "SELECT p.poll_id, v.stage_name, p.question, p.created_at, p.expires_at, p.is_active " +
+                     "FROM polls p JOIN vtubers v ON p.vtuber_id = v.user_id " +
+                     "WHERE p.vtuber_id = ? ORDER BY p.created_at DESC";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, vtuberId);
