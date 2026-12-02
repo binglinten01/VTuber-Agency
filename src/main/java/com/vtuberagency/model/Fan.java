@@ -4,16 +4,14 @@ import com.vtuberagency.model.*;
 
 public class Fan extends User {
   private String displayName;
-  private String bio;
 
   public Fan(int userId, String username) {
     super(userId, username);
   }
 
-  public Fan(int userId, String username, String displayName, String bio) {
+  public Fan(int userId, String username, String displayName) {
     super(userId, username);
     this.displayName = displayName;
-    this.bio = bio;
   }
 
   public UserRole getRole() {
@@ -24,7 +22,8 @@ public class Fan extends User {
     return displayName;
   }
 
-  public String getBio() {
-    return bio;
+  public void setDisplayName(String displayName) {
+    this.displayName = displayName;
   }
+
 }

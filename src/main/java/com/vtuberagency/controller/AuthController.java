@@ -11,7 +11,11 @@ import com.vtuberagency.session.*;
 import com.vtuberagency.model.*;
 
 public class AuthController {
-  public ArrayList<String> validateInput(String username, String password) {
+  public static void logout() {
+    SessionContext.clear();
+  }
+
+  public static ArrayList<String> validateInput(String username, String password) {
     ArrayList<String> errors = new ArrayList<>();
 
     if (username == null || username.isBlank())
@@ -22,7 +26,7 @@ public class AuthController {
     return errors;
   }
 
-  public String login(String username, String password) {
+  public static String login(String username, String password) {
     ArrayList<String> errors = validateInput(username, password);
 
     if (errors.size() != 0)
@@ -42,8 +46,6 @@ public class AuthController {
         return "Invalid credentials.";
 
       User authUser;
-      if (role == null)
-        throw new IllegalStateException("Role cannot be empty.");
 
       switch (role) {
         case "VTUBER":
@@ -68,7 +70,7 @@ public class AuthController {
     }
   }
 
-  public String register(String username, String password, UserRole role) {
+  public static String register(String username, String password, UserRole role) {
     ArrayList<String> errors = validateInput(username, password);
 
     if (role == null) {
@@ -97,7 +99,7 @@ public class AuthController {
     }
   }
 
-  public String register(String username, String password) {
+  public static String register(String username, String password) {
     ArrayList<String> errors = validateInput(username, password);
 
     if (errors.size() != 0)

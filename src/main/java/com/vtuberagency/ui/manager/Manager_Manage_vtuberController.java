@@ -3,9 +3,6 @@ package com.vtuberagency.ui.manager;
 import com.vtuberagency.ui.manager.ManagedVtuber;
 import java.io.IOException;
 import java.net.URL;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -79,15 +76,17 @@ public class Manager_Manage_vtuberController implements Initializable {
         vtuberSearchField.textProperty().addListener(new RosterSearchListener());
 
         // Temporary display input until the business layer supplies the roster.
-        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH);
-        LocalDate firstDate = LocalDate.now(ZoneOffset.UTC).plusDays(1);
         List<ManagedVtuber> vtubers = new ArrayList<ManagedVtuber>();
+
         vtubers.add(new ManagedVtuber("vtuber-demo-001", "Luna Vale", "YouTube",
-                "lunavale", "24.8K", firstDate.plusDays(1).format(dateFormat) + " \u00b7 19:00"));
+                "lunavale"));
+
         vtubers.add(new ManagedVtuber("vtuber-demo-002", "Kai Ren", "Twitch",
-                "kairenlive", "18.2K", firstDate.format(dateFormat) + " \u00b7 20:00"));
+                "kairenlive"));
+
         vtubers.add(new ManagedVtuber("vtuber-demo-003", "Miko Bloom", "YouTube",
-                "mikobloom", "12.6K", firstDate.plusDays(2).format(dateFormat) + " \u00b7 16:00"));
+                "mikobloom"));
+
         showVtubers(vtubers);
     }
 
@@ -152,7 +151,7 @@ public class Manager_Manage_vtuberController implements Initializable {
         vtuberRosterGrid.getRowConstraints().add(rowSize);
         Region background = new Region();
         background.getStyleClass().add("roster-row-background");
-        vtuberRosterGrid.add(background, 0, gridRow, 4, 1);
+        vtuberRosterGrid.add(background, 0, gridRow, 3, 1);
 
         Label avatar = new Label(getInitials(vtuber.getDisplayName()));
         avatar.setMaxHeight(36);
@@ -166,20 +165,13 @@ public class Manager_Manage_vtuberController implements Initializable {
         nameCell.getStyleClass().add("roster-cell");
         nameCell.setMinWidth(0);
 
-        Label channel = new Label(vtuber.getChannelHandle() + " \u00b7 " + vtuber.getAudienceText());
+        Label channel = new Label(vtuber.getChannelHandle());
         channel.setWrapText(true);
         channel.getStyleClass().add("muted-text");
         VBox channelCell = new VBox(5, new Label(vtuber.getPlatform()), channel);
         channelCell.setAlignment(Pos.CENTER_LEFT);
         channelCell.getStyleClass().add("roster-cell");
         channelCell.setMinWidth(0);
-
-        Label nextStream = new Label(vtuber.getNextStreamText());
-        nextStream.setWrapText(true);
-        VBox streamCell = new VBox(nextStream);
-        streamCell.setAlignment(Pos.CENTER_LEFT);
-        streamCell.getStyleClass().add("roster-cell");
-        streamCell.setMinWidth(0);
 
         Button removeButton = new Button("Remove");
         removeButton.getStyleClass().add("reject");
@@ -190,8 +182,7 @@ public class Manager_Manage_vtuberController implements Initializable {
         actionCell.getStyleClass().add("roster-cell");
         vtuberRosterGrid.add(nameCell, 0, gridRow);
         vtuberRosterGrid.add(channelCell, 1, gridRow);
-        vtuberRosterGrid.add(streamCell, 2, gridRow);
-        vtuberRosterGrid.add(actionCell, 3, gridRow);
+        vtuberRosterGrid.add(actionCell, 2, gridRow);
     }
 
     private String getInitials(String displayName) {
@@ -251,7 +242,7 @@ public class Manager_Manage_vtuberController implements Initializable {
         }
 
         ManagedVtuber vtuber = new ManagedVtuber(createLocalId(), name, platform,
-                handle, "Audience not supplied", "No stream supplied");
+                handle);
         allVtubers.add(vtuber);
         // Show the new entry even if the previous search would have hidden it.
         if (vtuberSearchField.getText().isEmpty()) {

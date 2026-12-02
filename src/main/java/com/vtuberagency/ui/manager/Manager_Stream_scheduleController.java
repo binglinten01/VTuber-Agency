@@ -138,6 +138,10 @@ public class Manager_Stream_scheduleController implements Initializable {
         }
     }
 
+    /**
+     * Validates the schedule form and adds a stream to this page's local preview.
+     * Dates and times are interpreted as UTC; no database write is performed.
+     */
     @FXML
     private void handleAddStream() {
         String title = streamTitleField.getText().trim();
@@ -145,6 +149,7 @@ public class Manager_Stream_scheduleController implements Initializable {
         String startText = startTimeField.getText().trim();
         String endText = endTimeField.getText().trim();
 
+        // Stop at the first invalid input and show the user how to correct it.
         if (title.isEmpty()) {
             showFormError("Enter a stream title.");
             return;
@@ -174,6 +179,7 @@ public class Manager_Stream_scheduleController implements Initializable {
 
         LocalTime startTime;
         LocalTime endTime = null;
+        // Parse the required start time and the optional end time using strict HH:mm.
         try {
             startTime = LocalTime.parse(startText, STREAM_TIME);
             if (!endText.isEmpty()) {
@@ -187,6 +193,7 @@ public class Manager_Stream_scheduleController implements Initializable {
             showFormError("End time must be later than start time on the same day.");
             return;
         }
+        // Interpret the form's date and time as UTC for the shared Schedule model.
         LocalDateTime startsAt = LocalDateTime.of(date, startTime);
         Timestamp scheduledAt = Timestamp.from(startsAt.toInstant(ZoneOffset.UTC));
         List<String> errors = ScheduleController.validateScheduleInput(title, scheduledAt, creator.getPlatform());
@@ -203,12 +210,14 @@ public class Manager_Stream_scheduleController implements Initializable {
         if (endTime != null) {
             endsAt = toTimestamp(date, endTime);
         }
+        // Choose an unused negative ID for this unsaved preview entry.
         while (hasScheduleId(nextPreviewId)) {
             nextPreviewId--;
         }
         Schedule stream = new Schedule(nextPreviewId, creator.getVtuberId(), title,
                 scheduledAt, creator.getPlatform(), creator.getDisplayName(), endsAt, ScheduleStatus.UPCOMING);
         nextPreviewId--;
+        // Display the new local entry, then reset the form and show confirmation.
         allStreams.add(stream);
         showStreams(allStreams);
         clearForm();

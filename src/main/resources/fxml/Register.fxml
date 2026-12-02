@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<GridPane prefHeight="800.0" prefWidth="1280.0" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.RegisterController">
+<GridPane prefHeight="800.0" prefWidth="1280.0" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.RegisterController">
     <columnConstraints>
         <ColumnConstraints percentWidth="50.0" />
         <ColumnConstraints percentWidth="50.0" />
@@ -33,16 +33,17 @@
                         <Label text="Username" />
                         <TextField fx:id="usernameField" promptText="Enter a Username" />
                         <Label text="Password" />
-                        <PasswordField fx:id="passwordField" promptText="Enter a password" />
+                        <PasswordField fx:id="passwordField" onAction="#handleRegister" promptText="Enter a password" />
                         <Label fx:id="errorLabel" styleClass="error-text" text="" wrapText="true" />
+                        <Label fx:id="successLabel" managed="false" styleClass="bold-label" text="" visible="false" wrapText="true" />
                   <HBox alignment="CENTER" maxWidth="-Infinity" prefHeight="38.0" prefWidth="312.0">
                      <children>
-                              <Button fx:id="registerButton" contentDisplay="CENTER" prefHeight="42.0" prefWidth="141.0" styleClass="primary-button" text="register" />
+                              <Button fx:id="registerButton" contentDisplay="CENTER" defaultButton="true" onAction="#handleRegister" prefHeight="42.0" prefWidth="141.0" styleClass="primary-button" text="Register" />
                      </children>
                   </HBox>
                   <HBox alignment="CENTER" prefHeight="2.0" prefWidth="312.0">
                      <children>
-                        <Hyperlink alignment="CENTER" onAction="#handleOpenLogin" styleClass="link" text="Log in" />
+                        <Hyperlink fx:id="loginLink" alignment="CENTER" onAction="#handleOpenLogin" styleClass="link" text="Log in" />
                      </children>
                   </HBox>
                     </children>

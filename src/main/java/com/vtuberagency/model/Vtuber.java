@@ -5,7 +5,6 @@ import java.util.Date;
 
 public class Vtuber extends User {
   private String stageName;
-  private String bio;
   private TalentStatus status;
   private Date debutDate;
   private Integer managedBy;
@@ -15,10 +14,9 @@ public class Vtuber extends User {
     super(userId, username);
   }
 
-  public Vtuber(int userId, String username, String stageName, String bio, TalentStatus status, Date debutDate, Integer managedBy, Integer followerCount) {
+  public Vtuber(int userId, String username, String stageName, TalentStatus status, Date debutDate, Integer managedBy, Integer followerCount) {
     super(userId, username);
     this.stageName = stageName;
-    this.bio = bio;
     this.status = status;
     this.debutDate = debutDate;
     this.managedBy = managedBy;
@@ -33,8 +31,8 @@ public class Vtuber extends User {
     return stageName;
   }
 
-  public String getBio() {
-    return bio;
+  public void setStageName(String stageName) {
+    this.stageName = stageName;
   }
 
   public TalentStatus getStatus() {

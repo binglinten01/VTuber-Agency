@@ -33,16 +33,16 @@
                         <Label text="Username" />
                         <TextField fx:id="usernameField" promptText="Enter your Username" />
                         <Label text="Password" />
-                        <PasswordField fx:id="passwordField" promptText="Enter your password" />
+                        <PasswordField fx:id="passwordField" onAction="#handleLogin" promptText="Enter your password" />
                         <Label fx:id="errorLabel" styleClass="error-text" text="" wrapText="true" />
                   <HBox alignment="CENTER" maxWidth="-Infinity" prefHeight="38.0" prefWidth="312.0">
                      <children>
-                              <Button fx:id="loginButton" contentDisplay="CENTER" onAction="#handleLogin" prefHeight="42.0" prefWidth="141.0" styleClass="primary-button" text="Login" />
+                              <Button fx:id="loginButton" defaultButton="true" contentDisplay="CENTER" onAction="#handleLogin" prefHeight="42.0" prefWidth="141.0" styleClass="primary-button" text="Login" />
                      </children>
                   </HBox>
                   <HBox alignment="CENTER" prefHeight="4.0" prefWidth="312.0">
                      <children>
-                        <Hyperlink alignment="CENTER" onAction="#handleOpenRegister" styleClass="link" text="Create an account" />
+                        <Hyperlink fx:id="registerLink" alignment="CENTER" onAction="#handleOpenRegister" styleClass="link" text="Create an account" />
                      </children>
                   </HBox>
                     </children>

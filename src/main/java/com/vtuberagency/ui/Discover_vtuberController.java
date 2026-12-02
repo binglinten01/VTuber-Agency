@@ -43,11 +43,11 @@ public class Discover_vtuberController implements Initializable {
         // Temporary UI input until teammates supply discovery results for this fan.
         showFanProfile("Jamie Lee");
         List<Vtuber> vtubers = new ArrayList<Vtuber>();
-        vtubers.add(new Vtuber(1, "lunavale", "Luna Vale", "Cozy gaming · Music",
-                TalentStatus.ACTIVE, null, 10, 24800));
-        vtubers.add(new Vtuber(2, "kairenlive", "Kai Ren", "Adventure · Variety",
+        vtubers.add(new Vtuber(1, "lunavale", "Luna Vale",
+                TalentStatus.INACTIVE, null, 10, 24800));
+        vtubers.add(new Vtuber(2, "kairenlive", "Kai Ren",
                 TalentStatus.ACTIVE, null, 20, 18200));
-        vtubers.add(new Vtuber(3, "mikobloom", "Miko Bloom", "Art · Just chatting",
+        vtubers.add(new Vtuber(3, "mikobloom", "Miko Bloom",
                 TalentStatus.ACTIVE, null, 10, 12600));
         List<Integer> followedIds = new ArrayList<Integer>();
         followedIds.add(1);
@@ -119,15 +119,7 @@ public class Discover_vtuberController implements Initializable {
         nameLabel.setWrapText(true);
         nameLabel.getStyleClass().add("bold-label");
 
-        String bio = vtuber.getBio();
-        if (bio == null || bio.isBlank()) {
-            bio = "No bio supplied";
-        }
-        Label bioLabel = new Label(bio);
-        bioLabel.setMinWidth(0);
-        bioLabel.setWrapText(true);
-        bioLabel.getStyleClass().add("muted-text");
-        VBox details = new VBox(4, nameLabel, bioLabel);
+        VBox details = new VBox(nameLabel);
         details.setMinWidth(0);
         details.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(details, Priority.ALWAYS);

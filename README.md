@@ -202,15 +202,19 @@ mvn javafx:run
 
 Maven downloads the required Java dependencies automatically.
 
-To preview the current UI entry, Discover VTubers, without a database connection:
+To preview Discover VTubers without a database connection:
 
 ```bash
 mvn compile javafx:run -Djavafx.args=--ui-preview
 ```
 
 In NetBeans, use **Run Maven > Goals...** and enter `compile javafx:run -Djavafx.args=--ui-preview`.
-The manager workspace has three pages: **Content proposals**, **Stream schedule**, and **Manage VTubers**. The creator workspace has **Content proposals**, **My streams**, and **Fan polls**. Both overview dashboards have been removed; each workspace's pages link directly to its other two pages. The current startup entry is Discover VTubers; authenticated role-based navigation is not implemented.
-On **Discover VTubers**, following a creator changes the button to **Following** and places their row above non-followed creators; clicking it again unfollows. Each group preserves the supplied creator order. The page supports supplied fan identity, creator lists and followed IDs, plus loading/empty/error states. Follow changes are local to that page instance and reset on navigation; they do not write to PostgreSQL or update the schedule/polls pages. Select **Stream schedule** in the sidebar to try its display and Refresh behavior.
+The manager workspace has three pages: **Content proposals**, **Stream schedule**, and **Manage VTubers**. The creator workspace has **Content proposals**, **My streams**, and **Fan polls**. Both overview dashboards have been removed; each workspace's pages link directly to its other two pages. Normal startup opens **Login**. A successful login opens Discover for fans, Content proposals for creators, or Manage VTubers for managers. The UI preview entry is Discover.
+
+Login uses the current synchronous AuthController API: it clears the previous session, calls authentication, checks the newly established user and loads the role page. Failed authentication or page loading leaves Login available with feedback and restores the controls. Slow authentication can still block the UI; a background result API remains future backend coordination. Workspace pages retain their existing sample data until their authenticated profile/data reads are connected.
+
+Registration now calls the existing two-argument AuthController.register method to create a FAN account. Register and Enter submit the form, blank input is rejected, backend feedback is displayed and passwords are cleared after an attempt. A confirmed success disables the completed form and offers Log in; registration does not sign the user in. A Login page-load failure preserves the account-created state and allows navigation retry. Registration uses the current exact success String and synchronous API, so hashing/database work can block the UI. Real persistence requires the configured PostgreSQL database; UI verification with controlled responses does not establish a live signup.
+Select **Discover VTubers** in the fan sidebar to try the supplied-data preview. Following a creator changes the button to **Following** and places their row above non-followed creators; clicking it again unfollows. Each group preserves the supplied creator order. The page supports supplied fan identity, creator lists and followed IDs, plus loading/empty/error states. Follow changes are local to that page instance and reset on navigation; they do not write to PostgreSQL or update the schedule/polls pages. Select **Stream schedule** in the sidebar to try its display and Refresh behavior.
 The preview window is titled **VTuber Agency · UI preview**. This option skips database initialization and database cleanup; it does not authenticate a user or provide database operations. Running without `--ui-preview` keeps the normal database startup path and requires a configured `.env` file and PostgreSQL.
 
 The fan Stream schedule now renders supplied `Schedule` objects with titles, creator names, platforms, UTC dates, optional end times, statuses and a stream count. Opening the page and pressing **Refresh** both request results through the same background loading path, with loading, empty, success and retryable error states. The default FXML controller reads two local Luna samples created in `initialize`; Refresh rereads that preview input. It does not query saved follows or observe Discover's local buttons.
