@@ -12,7 +12,6 @@ public class FanController {
   public static ArrayList<Vtuber> getFollowedVTubers() {
     User user = SessionContext.requireFan();
     ArrayList<Vtuber> vtubers = new ArrayList<>();
-    // The query also needs user_id, bio, debut_date, managed_by, and follower_count.
     ResultSet rows = FanFunction.getFollowedVTubers(user.getUserId());
     if (rows == null)
       throw new IllegalStateException("Failed to load followed VTubers.");
@@ -99,14 +98,35 @@ public class FanController {
     if (errors.size() != 0)
       return false;
 
-    boolean res = FanFunction.updateProfile(user.getUserId(), username, displayName, bio);
+    ResultSet rows = FanFunction.getFanProfile(user.getUserId());
+    if (rows == null)
+      throw new IllegalStateException("Failed to load fan profile.");
 
-    if (res) {
+    try {
+      if (!rows.next())
+        throw new IllegalStateException("Fan profile not found.");
+
+      // Keep these settings unchanged while editing the profile fields.
+      boolean notificationsEnabled = rows.getBoolean("notifications_enabled");
+      boolean publicProfile = rows.getBoolean("public_profile");
+      rows.close();
+
+      boolean usernameSaved = UserFunction.updateUsername(user.getUserId(), username);
+      if (!usernameSaved)
+        return false;
+
       user.setUsername(username);
-      user.setDisplayName(displayName);
-      user.setBio(bio);
-    }
+      boolean res = FanFunction.updateFanProfile(user.getUserId(), displayName, bio,
+          notificationsEnabled, publicProfile);
 
-    return res;
+      if (res) {
+        user.setDisplayName(displayName);
+        user.setBio(bio);
+      }
+
+      return res;
+    } catch (SQLException e) {
+      throw new IllegalStateException("Failed to load fan profile.", e);
+    }
   }
 }

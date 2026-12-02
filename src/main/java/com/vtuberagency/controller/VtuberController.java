@@ -27,7 +27,9 @@ public class VtuberController {
       TalentStatus status = TalentStatus.valueOf(statusValue);
       Integer followerCount = rows.getInt("follower_count");
       Date debutDate = rows.getDate("debut_date");
-      // Integer managerId = row.getInt("managed_by");
+      Integer managerId = rows.getInt("manager_id");
+      if (rows.wasNull())
+        managerId = null;
 
       Vtuber profile = new Vtuber(userId, username, stageName, bio, status,
           debutDate, managerId, followerCount);
@@ -57,10 +59,14 @@ public class VtuberController {
     if (errors.size() != 0)
       return false;
 
-    boolean res = VTuberFunction.updateProfile(user.getUserId(), username, stageName, bio);
+    boolean usernameSaved = UserFunction.updateUsername(user.getUserId(), username);
+    if (!usernameSaved)
+      return false;
+
+    user.setUsername(username);
+    boolean res = VTuberFunction.updateVTuberProfile(user.getUserId(), stageName, bio);
 
     if (res) {
-      user.setUsername(username);
       user.setStageName(stageName);
       user.setBio(bio);
     }
