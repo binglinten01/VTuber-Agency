@@ -41,7 +41,7 @@ public class Main extends Application {
         }
 
         Parent root = FXMLLoader.load(
-            Main.class.getResource("/fxml/Manager-review-proposals.fxml")
+            Main.class.getResource("/fxml/stream_schedule.fxml")
         );
 
         if (uiPreview) {
