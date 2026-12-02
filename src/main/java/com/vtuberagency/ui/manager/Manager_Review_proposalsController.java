@@ -1,5 +1,6 @@
 package com.vtuberagency.ui.manager;
 
+import com.vtuberagency.ui.LogoutNavigation;
 import com.vtuberagency.model.ContentProposal;
 import com.vtuberagency.model.ProposalStatus;
 import java.io.IOException;
@@ -390,5 +391,10 @@ public class Manager_Review_proposalsController implements Initializable {
         Node clickedButton = (Node) event.getSource();
         Scene currentScene = clickedButton.getScene();
         currentScene.setRoot(root);
+    }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event);
     }
 }

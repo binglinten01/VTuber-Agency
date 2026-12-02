@@ -1,7 +1,6 @@
 package com.vtuberagency.ui;
 
 import com.vtuberagency.model.Schedule;
-import com.vtuberagency.model.ScheduleStatus;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.Timestamp;
@@ -80,11 +79,10 @@ public class Stream_scheduleController implements Initializable {
             previewStreams.add(new Schedule(1, 1, "Moonlight acoustic session",
                     Timestamp.from(tomorrow.atTime(19, 0).toInstant(ZoneOffset.UTC)),
                     "YouTube", "Luna Vale",
-                    Timestamp.from(tomorrow.atTime(20, 30).toInstant(ZoneOffset.UTC)),
-                    ScheduleStatus.UPCOMING));
+                    Timestamp.from(tomorrow.atTime(20, 30).toInstant(ZoneOffset.UTC))));
             previewStreams.add(new Schedule(2, 1, "Cozy games and community chat",
                     Timestamp.from(tomorrow.plusDays(2).atTime(18, 0).toInstant(ZoneOffset.UTC)),
-                    "Twitch", "Luna Vale", null, ScheduleStatus.UPCOMING));
+                    "Twitch", "Luna Vale", null));
         }
         refreshStreams();
     }
@@ -104,7 +102,7 @@ public class Stream_scheduleController implements Initializable {
     }
 
     /**
-     * Replaces rows in supplied order, without filtering follows/status/date.
+     * Replaces rows in supplied order, without filtering follows or dates.
      * Copies the list container, not Schedule objects or their mutable Timestamps.
      * A direct supplied result supersedes any pending read for this page.
      */
@@ -151,22 +149,7 @@ public class Stream_scheduleController implements Initializable {
         details.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(details, Priority.ALWAYS);
 
-        Label status = new Label();
-        status.setMinWidth(Label.USE_PREF_SIZE);
-        if (stream.getStatus() == ScheduleStatus.UPCOMING) {
-            status.setText("Scheduled");
-            status.getStyleClass().add("green-chip");
-        } else if (stream.getStatus() == ScheduleStatus.LIVE) {
-            status.setText("Live");
-            status.getStyleClass().add("green-chip");
-        } else if (stream.getStatus() == ScheduleStatus.CANCELLED) {
-            status.setText("Cancelled");
-            status.getStyleClass().add("red-chip");
-        } else {
-            status.setText("Unknown");
-            status.getStyleClass().add("pending-chip");
-        }
-        HBox row = new HBox(12, tile, details, status);
+        HBox row = new HBox(12, tile, details);
         row.setUserData(stream.getScheduleId());
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMinHeight(88);
@@ -319,5 +302,10 @@ public class Stream_scheduleController implements Initializable {
         cancelPendingLoad();
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
+    }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event, this::cancelPendingLoad);
     }
 }

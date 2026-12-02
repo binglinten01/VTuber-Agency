@@ -435,4 +435,9 @@ public class Fan_pollsController implements Initializable {
         cancelActiveTask();
         ((Node) event.getSource()).getScene().setRoot(root);
     }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event, this::cancelActiveTask);
+    }
 }

@@ -2,7 +2,6 @@ package com.vtuberagency.ui;
 
 import com.vtuberagency.controller.ScheduleController;
 import com.vtuberagency.model.Schedule;
-import com.vtuberagency.model.ScheduleStatus;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.Timestamp;
@@ -73,21 +72,21 @@ public class Vtuber_contentController implements Initializable {
         List<Schedule> streams = new ArrayList<Schedule>();
         streams.add(new Schedule(1, PREVIEW_VTUBER_ID, "Cozy co-op night",
                 toTimestamp(firstDate, LocalTime.of(19, 0)), "YouTube", PREVIEW_VTUBER_NAME,
-                toTimestamp(firstDate, LocalTime.of(21, 0)), ScheduleStatus.UPCOMING));
+                toTimestamp(firstDate, LocalTime.of(21, 0))));
         streams.add(new Schedule(2, PREVIEW_VTUBER_ID, "Pixel quest: chapter two",
                 toTimestamp(firstDate.plusDays(1), LocalTime.of(20, 0)), "Twitch", PREVIEW_VTUBER_NAME,
-                toTimestamp(firstDate.plusDays(1), LocalTime.of(22, 0)), ScheduleStatus.UPCOMING));
+                toTimestamp(firstDate.plusDays(1), LocalTime.of(22, 0))));
         streams.add(new Schedule(3, PREVIEW_VTUBER_ID, "Sunday sketchbook",
                 toTimestamp(firstDate.plusDays(2), LocalTime.of(16, 0)), "YouTube", PREVIEW_VTUBER_NAME,
-                toTimestamp(firstDate.plusDays(2), LocalTime.of(18, 0)), ScheduleStatus.UPCOMING));
+                toTimestamp(firstDate.plusDays(2), LocalTime.of(18, 0))));
         showStreams(streams);
     }
 
     /**
      * Replaces rows with supplied display objects in caller order, copying list entries.
-     * Call on the JavaFX thread after FXML loading. Supply non-null list/objects/title/platform/start/status
+     * Call on the JavaFX thread after FXML loading. Supply non-null list/objects/title/platform/start
      * and unique schedule IDs. End timestamps and creator names may be null.
-     * The caller selects this creator's streams. Status is retained in the model but not displayed.
+     * The caller selects this creator's streams.
      * Form additions remain local preview changes, even when actual results are displayed.
      */
     public void showStreams(List<Schedule> streams) {
@@ -272,7 +271,7 @@ public class Vtuber_contentController implements Initializable {
             nextPreviewId--;
         }
         Schedule stream = new Schedule(nextPreviewId, PREVIEW_VTUBER_ID, title,
-                scheduledAt, platform, PREVIEW_VTUBER_NAME, toTimestamp(date, endTime), ScheduleStatus.UPCOMING);
+                scheduledAt, platform, PREVIEW_VTUBER_NAME, toTimestamp(date, endTime));
         nextPreviewId--;
         displayedStreams.add(stream);
         showStreams(displayedStreams);
@@ -338,5 +337,10 @@ public class Vtuber_contentController implements Initializable {
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/vtuber_proposal.fxml"));
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
+    }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event);
     }
 }

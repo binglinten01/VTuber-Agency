@@ -1,5 +1,6 @@
 package com.vtuberagency.ui.manager;
 
+import com.vtuberagency.ui.LogoutNavigation;
 import com.vtuberagency.ui.manager.ManagedVtuber;
 import java.io.IOException;
 import java.net.URL;
@@ -367,5 +368,10 @@ public class Manager_Manage_vtuberController implements Initializable {
         Node clickedButton = (Node) event.getSource();
         Scene currentScene = clickedButton.getScene();
         currentScene.setRoot(root);
+    }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event);
     }
 }
