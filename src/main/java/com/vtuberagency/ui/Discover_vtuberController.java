@@ -1,3 +1,5 @@
+package com.vtuberagency.ui;
+
 import com.vtuberagency.model.TalentStatus;
 import com.vtuberagency.model.Vtuber;
 import java.io.IOException;
