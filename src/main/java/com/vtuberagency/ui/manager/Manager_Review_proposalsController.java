@@ -1,16 +1,20 @@
 package com.vtuberagency.ui.manager;
 
 import com.vtuberagency.ui.LogoutNavigation;
+import com.vtuberagency.controller.ProposalController;
+import com.vtuberagency.controller.ProposalController.ReviewOperations;
 import com.vtuberagency.model.ContentProposal;
 import com.vtuberagency.model.ProposalStatus;
+import com.vtuberagency.model.User;
+import com.vtuberagency.session.SessionContext;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.fxml.FXMLLoader;
@@ -20,6 +24,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.ProgressIndicator;
 import javafx.geometry.Pos;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -79,47 +84,54 @@ public class Manager_Review_proposalsController implements Initializable {
     @FXML
     private Button rejectButton;
 
+    @FXML private Button refreshButton;
+    @FXML private Label proposalsStatusLabel;
+    @FXML private ProgressIndicator proposalsProgress;
+    @FXML private Label pageFeedbackLabel;
+    @FXML private Label managerNameLabel;
+
     private Button selectedRowButton;
     // Keep the selected ID across row rebuilds; null means nothing is selected.
     private Integer selectedProposalId;
     private List<ContentProposal> allProposals = new ArrayList<ContentProposal>();
+    private final ReviewOperations suppliedOperations;
+    private ReviewOperations operations;
+    private User pageUser;
+    private Task<?> activeTask;
+    private boolean busy;
+    private boolean requiresReload;
+    private boolean closed;
+
+    /** Default FXML navigation uses the authenticated backend. */
+    public Manager_Review_proposalsController() {
+        this(null);
+    }
+
+    /** Allows alternate implementations of the review operations. */
+    public Manager_Review_proposalsController(ReviewOperations operations) {
+        this.suppliedOperations = operations;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // Temporary display data until the business layer supplies actual proposals.
-        // The business layer can later supply a list to showProposals instead.
-        Date submittedAt = new Date();
-        List<ContentProposal> proposals = new ArrayList<ContentProposal>();
-        proposals.add(new ContentProposal(
-                1, "Moonlight acoustic session",
-                "This description comes from a Java object.", "Luna Vale", submittedAt));
-        proposals.add(new ContentProposal(
-                2, "Community challenge night",
-                "Viewers suggest challenges for an evening community stream.", "Kai Ren", submittedAt));
-        proposals.add(new ContentProposal(
-                3, "Autumn café collab",
-                "A cozy café collaboration with seasonal drinks and conversation.",
-                "Miko Bloom", submittedAt, ProposalStatus.APPROVED, null, null));
-        proposals.add(new ContentProposal(
-                4, "Sketching among the stars",
-                "A relaxed drawing stream creating space-themed artwork with viewers.",
-                "Luna Vale", submittedAt, ProposalStatus.APPROVED, null, null));
-        proposals.add(new ContentProposal(
-                5, "Midnight horror marathon",
-                "A late-night marathon of horror games chosen for the community.",
-                "Luna Vale", submittedAt, ProposalStatus.REJECTED, null, null));
-        proposals.add(new ContentProposal(
-                6, "Birthday karaoke stream",
-                "An evening of birthday songs selected by viewers.", "Nova Star", submittedAt));
-        showProposals(proposals);
+        showProposals(List.of());
+        try {
+            pageUser = SessionContext.requireManager();
+            managerNameLabel.setText(pageUser.getUsername());
+            operations = suppliedOperations == null ? ProposalController.forCurrentManager() : suppliedOperations;
+            refreshProposals();
+        } catch (SecurityException ex) {
+            managerNameLabel.setText("Manager");
+            showLoadError("Sign in as a manager to review proposals.");
+            refreshButton.setDisable(true);
+        }
     }
 
     /**
      * Replaces the visible rows with the supplied proposals, in list order.
      * Call after FXML loading and on the JavaFX application thread.
      * Supply non-null proposals with unique int IDs and valid non-null statuses.
-     * Review notes and dates may be null. Decisions replace local entries only;
-     * the supplied list and its objects are not modified or saved to the database.
+     * Review notes and dates may be null. Rendering never saves or mutates supplied objects.
      */
     public void showProposals(List<ContentProposal> proposals) {
         // Own a mutable copy so actions can replace entries even for read-only input.
@@ -233,8 +245,8 @@ public class Manager_Review_proposalsController implements Initializable {
 
         // Pending proposals show review controls; decided proposals show their note.
         boolean pending = ProposalStatus.PENDING.name().equals(proposal.getStatus());
-        approveButton.setDisable(!pending);
-        rejectButton.setDisable(!pending);
+        approveButton.setDisable(!pending || busy || requiresReload || closed);
+        rejectButton.setDisable(!pending || busy || requiresReload || closed);
         pendingReviewBox.setVisible(pending);
         pendingReviewBox.setManaged(pending);
         savedDecisionBox.setVisible(!pending);
@@ -306,12 +318,9 @@ public class Manager_Review_proposalsController implements Initializable {
         applyDecision(ProposalStatus.REJECTED);
     }
 
-    /**
-     * Applies a decision to the selected pending proposal in this page's local list.
-     * Rejection requires a reason; no database write is performed.
-     */
+    /** Saves the selected pending proposal before removing it from the pending queue. */
     private void applyDecision(ProposalStatus status) {
-        if (selectedProposalId == null) {
+        if (selectedProposalId == null || busy || requiresReload || !hasCurrentSession()) {
             return;
         }
         // Find the selected ID in the current list, which may have been replaced.
@@ -343,19 +352,160 @@ public class Manager_Review_proposalsController implements Initializable {
             return;
         }
 
-        // Replace the local entry rather than modifying the caller's shared object.
-        ContentProposal updated = new ContentProposal(
-                selected.getId(), selected.getTitle(), selected.getDesc(),
-                selected.getVtuber(), selected.getSubmittedAt(), status, note, new Date());
-        allProposals.set(selectedIndex, updated);
-        // Rebuild rows and counts while retaining the selection by proposal ID.
-        showProposals(allProposals);
-        reviewNoteArea.clear();
-        reviewErrorLabel.setVisible(false);
-        reviewErrorLabel.setManaged(false);
-        reviewFeedbackLabel.setText("Decision applied to this screen.");
-        reviewFeedbackLabel.setVisible(true);
-        reviewFeedbackLabel.setManaged(true);
+        setShown(reviewErrorLabel, false);
+        setShown(pageFeedbackLabel, false);
+        setBusy(true);
+        ProposalReviewTask task = new ProposalReviewTask(selected.getId(), status, note);
+        activeTask = task;
+        start(task);
+    }
+
+    /** Page opening, Refresh, and a confirmed save share the pending-only read path. */
+    public void refreshProposals() {
+        if (busy || operations == null || !hasCurrentSession()) return;
+        showProposals(List.of());
+        setShown(emptyListLabel, false);
+        listSummaryLabel.setText("");
+        proposalsStatusLabel.setText("Loading pending proposals…");
+        proposalsStatusLabel.getStyleClass().remove("error-text");
+        setShown(proposalsStatusLabel, true);
+        setShown(proposalsProgress, true);
+        setBusy(true);
+        ProposalLoadTask task = new ProposalLoadTask();
+        activeTask = task;
+        start(task);
+    }
+
+    @FXML private void handleRefresh() {
+        setShown(pageFeedbackLabel, false);
+        refreshProposals();
+    }
+
+    private boolean hasCurrentSession() {
+        return !closed && pageUser != null && SessionContext.getUser() == pageUser;
+    }
+
+    private boolean canComplete(Task<?> task) {
+        if (activeTask != task || closed) return false;
+        if (!hasCurrentSession()) {
+            deactivate();
+            return false;
+        }
+        return true;
+    }
+
+    private void setBusy(boolean busy) {
+        this.busy = busy;
+        refreshButton.setDisable(busy);
+        proposalRows.setDisable(busy);
+        reviewNoteArea.setDisable(busy);
+        boolean pending = false;
+        for (ContentProposal proposal : allProposals) {
+            if (selectedProposalId != null && proposal.getId() == selectedProposalId) {
+                pending = ProposalStatus.PENDING.name().equals(proposal.getStatus());
+                break;
+            }
+        }
+        approveButton.setDisable(busy || requiresReload || closed || !pending);
+        rejectButton.setDisable(busy || requiresReload || closed || !pending);
+    }
+
+    private void showLoadError(String message) {
+        showProposals(List.of());
+        setShown(emptyListLabel, false);
+        listSummaryLabel.setText("");
+        proposalsStatusLabel.setText(message);
+        if (!proposalsStatusLabel.getStyleClass().contains("error-text"))
+            proposalsStatusLabel.getStyleClass().add("error-text");
+        setShown(proposalsStatusLabel, true);
+        setShown(proposalsProgress, false);
+        setBusy(false);
+    }
+
+    private void showUnconfirmedReview() {
+        requiresReload = true;
+        setBusy(false);
+        reviewErrorLabel.setText("Review not confirmed. Refresh to check the latest state before trying again.");
+        setShown(reviewErrorLabel, true);
+    }
+
+    private void setShown(Node node, boolean shown) {
+        node.setVisible(shown);
+        node.setManaged(shown);
+    }
+
+    private void start(Task<?> task) {
+        Thread thread = new Thread(task, "manager-proposal-operation");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void deactivate() {
+        closed = true;
+        if (activeTask != null) {
+            Task<?> previous = activeTask;
+            activeTask = null;
+            previous.cancel();
+        }
+    }
+
+    private class ProposalLoadTask extends Task<List<ContentProposal>> {
+        @Override protected List<ContentProposal> call() {
+            if (isCancelled()) return List.of();
+            return List.copyOf(operations.loadPending());
+        }
+        @Override protected void succeeded() {
+            if (!canComplete(this)) return;
+            activeTask = null;
+            requiresReload = false;
+            setShown(proposalsStatusLabel, false);
+            setShown(proposalsProgress, false);
+            showProposals(getValue());
+            setBusy(false);
+        }
+        @Override protected void failed() {
+            if (!canComplete(this)) return;
+            activeTask = null;
+            showLoadError("Could not load pending proposals. Try Refresh.");
+        }
+    }
+
+    private class ProposalReviewTask extends Task<Boolean> {
+        private final int proposalId;
+        private final ProposalStatus status;
+        private final String note;
+
+        ProposalReviewTask(int proposalId, ProposalStatus status, String note) {
+            this.proposalId = proposalId;
+            this.status = status;
+            this.note = note;
+        }
+        @Override protected Boolean call() {
+            if (isCancelled()) return false;
+            return status == ProposalStatus.APPROVED
+                    ? operations.approve(proposalId, note) : operations.reject(proposalId, note);
+        }
+        @Override protected void succeeded() {
+            if (!canComplete(this)) return;
+            activeTask = null;
+            if (!Boolean.TRUE.equals(getValue())) {
+                showUnconfirmedReview();
+                return;
+            }
+            allProposals.removeIf(proposal -> proposal.getId() == proposalId);
+            showProposals(allProposals);
+            reviewNoteArea.clear();
+            pageFeedbackLabel.setText(status == ProposalStatus.APPROVED
+                    ? "Proposal approved and saved." : "Proposal rejected and saved.");
+            setShown(pageFeedbackLabel, true);
+            setBusy(false);
+            refreshProposals();
+        }
+        @Override protected void failed() {
+            if (!canComplete(this)) return;
+            activeTask = null;
+            showUnconfirmedReview();
+        }
     }
 
     // A named inner class keeps each generated row connected to its data object.
@@ -379,6 +529,7 @@ public class Manager_Review_proposalsController implements Initializable {
         Parent root = FXMLLoader.load(
             getClass().getResource("/fxml/Manager_Stream_schedule.fxml")
         );
+        deactivate();
         Node clickedButton = (Node) event.getSource();
         Scene currentScene = clickedButton.getScene();
         currentScene.setRoot(root);
@@ -388,6 +539,7 @@ public class Manager_Review_proposalsController implements Initializable {
         Parent root = FXMLLoader.load(
             getClass().getResource("/fxml/Manager_Manage_vtuber.fxml")
         );
+        deactivate();
         Node clickedButton = (Node) event.getSource();
         Scene currentScene = clickedButton.getScene();
         currentScene.setRoot(root);
@@ -395,6 +547,6 @@ public class Manager_Review_proposalsController implements Initializable {
 
     @FXML
     private void handleLogout(ActionEvent event) {
-        LogoutNavigation.logout(event);
+        LogoutNavigation.logout(event, this::deactivate);
     }
 }

@@ -42,7 +42,7 @@ public class Main extends Application {
 
         Parent root = FXMLLoader.load(
             Main.class.getResource(uiPreview
-                    ? "/fxml/fan_discover_vtuber.fxml"
+                    ? "/fxml/Manager_Manage_vtuber.fxml"
                     : "/fxml/login.fxml")
         );
 
