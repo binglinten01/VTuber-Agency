@@ -108,16 +108,22 @@ public class FanFunction {
         }
     }
 
-    // Vote in a poll
+    // Vote in a poll (rejects inactive/expired polls and mismatched options)
     public static boolean voteInPoll(int fanId, int pollId, int optionId) {
-        String sql = "INSERT INTO poll_votes (fan_id, poll_id, option_id) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO poll_votes (fan_id, poll_id, option_id) " +
+                     "SELECT ?, p.poll_id, po.option_id " +
+                     "FROM polls p " +
+                     "JOIN poll_options po ON po.poll_id = p.poll_id " +
+                     "WHERE p.poll_id = ? AND po.option_id = ? " +
+                     "AND p.is_active = TRUE " +
+                     "AND (p.expires_at IS NULL OR p.expires_at > CURRENT_TIMESTAMP)";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, fanId);
             ps.setInt(2, pollId);
             ps.setInt(3, optionId);
-            ps.executeUpdate();
-            return true;
+            int rows = ps.executeUpdate();
+            return rows > 0;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
@@ -139,12 +145,14 @@ public class FanFunction {
         }
     }
 
-    // View active polls from followed VTubers
+    // View active, non-expired polls from followed VTubers
     public static ResultSet getActivePolls(int fanId) {
         String sql = "SELECT p.poll_id, v.stage_name, p.question, p.expires_at " +
                      "FROM polls p JOIN vtubers v ON p.vtuber_id = v.user_id " +
                      "JOIN follows f ON v.user_id = f.vtuber_id " +
-                     "WHERE f.fan_id = ? AND p.is_active = TRUE ORDER BY p.created_at DESC";
+                     "WHERE f.fan_id = ? AND p.is_active = TRUE " +
+                     "AND (p.expires_at IS NULL OR p.expires_at > CURRENT_TIMESTAMP) " +
+                     "ORDER BY p.created_at DESC";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, fanId);
