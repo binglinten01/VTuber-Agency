@@ -22,7 +22,6 @@ public class VtuberController {
       int userId = user.getUserId();
       String username = rows.getString("username");
       String stageName = rows.getString("stage_name");
-      String bio = rows.getString("bio");
       String statusValue = rows.getString("talent_status");
       TalentStatus status = TalentStatus.valueOf(statusValue);
       Integer followerCount = rows.getInt("follower_count");
@@ -31,7 +30,7 @@ public class VtuberController {
       if (rows.wasNull())
         managerId = null;
 
-      Vtuber profile = new Vtuber(userId, username, stageName, bio, status,
+      Vtuber profile = new Vtuber(userId, username, stageName, status,
           debutDate, managerId, followerCount);
       SessionContext.setUser(profile);
       return profile;
@@ -52,7 +51,7 @@ public class VtuberController {
     return errors;
   }
 
-  public static boolean updateProfile(String username, String stageName, String bio) {
+  public static boolean updateProfile(String username, String stageName) {
     Vtuber user = (Vtuber) SessionContext.requireVtuber();
 
     ArrayList<String> errors = validateProfileInput(username, stageName);
@@ -64,11 +63,10 @@ public class VtuberController {
       return false;
 
     user.setUsername(username);
-    boolean res = VTuberFunction.updateVTuberProfile(user.getUserId(), stageName, bio);
+    boolean res = VTuberFunction.updateVTuberProfile(user.getUserId(), stageName);
 
     if (res) {
       user.setStageName(stageName);
-      user.setBio(bio);
     }
 
     return res;

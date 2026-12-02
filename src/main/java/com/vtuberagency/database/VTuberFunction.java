@@ -6,7 +6,7 @@ public class VTuberFunction {
 
     // Get a VTuber's own profile (includes follower_count and manager_id)
     public static ResultSet getVTuberProfile(int vtuberId) {
-        String sql = "SELECT u.username, v.stage_name, v.bio, v.talent_status, v.debut_date, v.follower_count, v.managed_by AS manager_id " +
+        String sql = "SELECT u.username, v.stage_name, v.talent_status, v.debut_date, v.follower_count, v.managed_by AS manager_id " +
                      "FROM vtubers v JOIN users u ON v.user_id = u.user_id " +
                      "WHERE v.user_id = ?";
         try {
@@ -56,35 +56,9 @@ public class VTuberFunction {
         }
     }
 
-    // Update bio
-    public static boolean updateBio(int vtuberId, String bio) {
-        String sql = "UPDATE vtubers SET bio = ? WHERE user_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setString(1, bio);
-            ps.setInt(2, vtuberId);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    // Update VTuber profile (stage name and bio together)
-    public static boolean updateVTuberProfile(int vtuberId, String stageName, String bio) {
-        String sql = "UPDATE vtubers SET stage_name = ?, bio = ? WHERE user_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setString(1, stageName);
-            ps.setString(2, bio);
-            ps.setInt(3, vtuberId);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+    // Update the editable VTuber profile fields.
+    public static boolean updateVTuberProfile(int vtuberId, String stageName) {
+        return updateStageName(vtuberId, stageName);
     }
 
     // Change talent status
