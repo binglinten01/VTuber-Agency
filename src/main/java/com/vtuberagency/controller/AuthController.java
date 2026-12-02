@@ -9,6 +9,7 @@ import com.password4j.Hash;
 import com.vtuberagency.database.*;
 import com.vtuberagency.session.*;
 import com.vtuberagency.model.*;
+import com.vtuberagency.exception.*;
 
 public class AuthController {
   public static void logout() {
@@ -35,7 +36,7 @@ public class AuthController {
     try {
       ResultSet rows = UserFunction.loginUser(username);
       if (!rows.next())
-        return "Invalid credentials.";
+        throw new InvalidCredentialsException("Invalid credentials.");
 
       int userId = rows.getInt("user_id");
       String user = rows.getString("username");
@@ -43,7 +44,7 @@ public class AuthController {
       String role = rows.getString("role");
 
       if (!Password.check(password, hash).withBcrypt())
-        return "Invalid credentials.";
+        throw new InvalidCredentialsException("Invalid credentials.");
 
       User authUser;
 
@@ -64,6 +65,8 @@ public class AuthController {
       SessionContext.setUser(authUser);
 
       return "Logined successfully.";
+    } catch (InvalidCredentialsException e) {
+      return e.getMessage();
     } catch (Exception e) {
       System.out.println(e.getMessage());
       return "Internal server error.";

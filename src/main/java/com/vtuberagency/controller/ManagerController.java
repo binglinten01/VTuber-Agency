@@ -13,7 +13,6 @@ public class ManagerController {
     User user = SessionContext.requireManager();
     int managerId = user.getUserId();
     ArrayList<Vtuber> vtubers = new ArrayList<>();
-    // The database query needs user_id and bio in addition to its current columns.
     ResultSet rows = ManagerFunction.getVTubersByManager(managerId);
     if (rows == null)
       throw new IllegalStateException("Failed to load managed VTubers.");
@@ -29,8 +28,7 @@ public class ManagerController {
         Date debutDate = rows.getDate("debut_date");
         Integer followerCount = rows.getInt("follower_count");
 
-        Vtuber vtuber = new Vtuber(userId, username, stageName, bio, status,
-            debutDate, managerId, followerCount);
+        Vtuber vtuber = new Vtuber(userId, username, stageName, bio, status, debutDate, managerId, followerCount);
         vtubers.add(vtuber);
       }
 
