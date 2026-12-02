@@ -30,7 +30,7 @@ public class Stream_scheduleController implements Initializable {
 
     @FXML
     private void handleOpenDiscover(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/fxml/discover_vtuber.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/fxml/fan_discover_vtuber.fxml"));
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }

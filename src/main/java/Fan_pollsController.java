@@ -30,14 +30,14 @@ public class Fan_pollsController implements Initializable {
 
     @FXML
     private void handleOpenDiscover(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/fxml/discover_vtuber.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/fxml/fan_discover_vtuber.fxml"));
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }
 
     @FXML
     private void handleOpenSchedule(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/fxml/stream_schedule.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/fxml/fan_stream_schedule.fxml"));
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }
