@@ -94,12 +94,12 @@ public class FanFunction {
         }
     }
 
-    // View upcoming stream schedules of followed VTubers
+    // View stream schedules of followed VTubers
     public static ResultSet getFollowedSchedules(int fanId) {
-        String sql = "SELECT v.stage_name, s.title, s.scheduled_at, s.platform, s.status " +
+        String sql = "SELECT v.stage_name, s.title, s.scheduled_at, s.platform " +
                      "FROM stream_schedules s JOIN vtubers v ON s.vtuber_id = v.user_id " +
                      "JOIN follows f ON v.user_id = f.vtuber_id " +
-                     "WHERE f.fan_id = ? AND s.status = 'UPCOMING' ORDER BY s.scheduled_at";
+                     "WHERE f.fan_id = ? ORDER BY s.scheduled_at";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, fanId);
