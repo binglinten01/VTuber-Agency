@@ -77,12 +77,16 @@ public class Manager_Manage_vtuberController implements Initializable {
 
         // Temporary display input until the business layer supplies the roster.
         List<ManagedVtuber> vtubers = new ArrayList<ManagedVtuber>();
+
         vtubers.add(new ManagedVtuber("vtuber-demo-001", "Luna Vale", "YouTube",
-                "lunavale", "24.8K"));
+                "lunavale"));
+
         vtubers.add(new ManagedVtuber("vtuber-demo-002", "Kai Ren", "Twitch",
-                "kairenlive", "18.2K"));
+                "kairenlive"));
+
         vtubers.add(new ManagedVtuber("vtuber-demo-003", "Miko Bloom", "YouTube",
-                "mikobloom", "12.6K"));
+                "mikobloom"));
+
         showVtubers(vtubers);
     }
 
@@ -161,7 +165,7 @@ public class Manager_Manage_vtuberController implements Initializable {
         nameCell.getStyleClass().add("roster-cell");
         nameCell.setMinWidth(0);
 
-        Label channel = new Label(vtuber.getChannelHandle() + " \u00b7 " + vtuber.getAudienceText());
+        Label channel = new Label(vtuber.getChannelHandle());
         channel.setWrapText(true);
         channel.getStyleClass().add("muted-text");
         VBox channelCell = new VBox(5, new Label(vtuber.getPlatform()), channel);
@@ -238,7 +242,7 @@ public class Manager_Manage_vtuberController implements Initializable {
         }
 
         ManagedVtuber vtuber = new ManagedVtuber(createLocalId(), name, platform,
-                handle, "Audience not supplied");
+                handle);
         allVtubers.add(vtuber);
         // Show the new entry even if the previous search would have hidden it.
         if (vtuberSearchField.getText().isEmpty()) {
