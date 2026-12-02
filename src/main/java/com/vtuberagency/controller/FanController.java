@@ -69,8 +69,9 @@ public class FanController {
       int userId = user.getUserId();
       String username = rows.getString("username");
       String displayName = rows.getString("display_name");
+      String bio = rows.getString("bio");
 
-      Fan profile = new Fan(userId, username, displayName);
+      Fan profile = new Fan(userId, username, displayName, bio);
       SessionContext.setUser(profile);
       return profile;
     } catch (SQLException e) {
@@ -89,41 +90,25 @@ public class FanController {
     return errors;
   }
 
-  public static boolean updateProfile(String username, String displayName) {
+  public static boolean updateProfile(String username, String displayName, String bio) {
     Fan user = (Fan) SessionContext.requireFan();
 
     ArrayList<String> errors = validateProfileInput(username, displayName);
     if (errors.size() != 0)
       return false;
 
-    ResultSet rows = FanFunction.getFanProfile(user.getUserId());
-    if (rows == null)
-      throw new IllegalStateException("Failed to load fan profile.");
+    boolean usernameSaved = UserFunction.updateUsername(user.getUserId(), username);
+    if (!usernameSaved)
+      return false;
 
-    try {
-      if (!rows.next())
-        throw new IllegalStateException("Fan profile not found.");
+    user.setUsername(username);
+    boolean res = FanFunction.updateFanProfile(user.getUserId(), displayName, bio);
 
-      // Keep these settings unchanged while editing the profile fields.
-      boolean notificationsEnabled = rows.getBoolean("notifications_enabled");
-      boolean publicProfile = rows.getBoolean("public_profile");
-      rows.close();
-
-      boolean usernameSaved = UserFunction.updateUsername(user.getUserId(), username);
-      if (!usernameSaved)
-        return false;
-
-      user.setUsername(username);
-      boolean res = FanFunction.updateFanProfile(user.getUserId(), displayName,
-          notificationsEnabled, publicProfile);
-
-      if (res) {
-        user.setDisplayName(displayName);
-      }
-
-      return res;
-    } catch (SQLException e) {
-      throw new IllegalStateException("Failed to load fan profile.", e);
+    if (res) {
+      user.setDisplayName(displayName);
+      user.setBio(bio);
     }
+
+    return res;
   }
 }

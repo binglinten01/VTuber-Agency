@@ -5,7 +5,7 @@ import java.sql.*;
 public class FanFunction {
 
     public static ResultSet getFanProfile(int fanId) {
-        String sql = "SELECT u.username, f.display_name, f.notifications_enabled, f.public_profile " +
+        String sql = "SELECT u.username, f.display_name, f.bio " +
                      "FROM fans f JOIN users u ON f.user_id = u.user_id WHERE f.user_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
@@ -18,14 +18,13 @@ public class FanFunction {
     }
 
     // Update a fan's profile
-    public static boolean updateFanProfile(int fanId, String displayName, boolean notificationsEnabled, boolean publicProfile) {
-        String sql = "UPDATE fans SET display_name = ?, notifications_enabled = ?, public_profile = ? WHERE user_id = ?";
+    public static boolean updateFanProfile(int fanId, String displayName, String bio) {
+        String sql = "UPDATE fans SET display_name = ?, bio = ? WHERE user_id = ?";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setString(1, displayName);
-            ps.setBoolean(2, notificationsEnabled);
-            ps.setBoolean(3, publicProfile);
-            ps.setInt(4, fanId);
+            ps.setString(2, bio);
+            ps.setInt(3, fanId);
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
@@ -93,12 +92,12 @@ public class FanFunction {
         }
     }
 
-    // View upcoming stream schedules of followed VTubers
+    // View stream schedules of followed VTubers
     public static ResultSet getFollowedSchedules(int fanId) {
-        String sql = "SELECT v.stage_name, s.title, s.scheduled_at, s.platform, s.status " +
+        String sql = "SELECT v.stage_name, s.title, s.scheduled_at, s.platform " +
                      "FROM stream_schedules s JOIN vtubers v ON s.vtuber_id = v.user_id " +
                      "JOIN follows f ON v.user_id = f.vtuber_id " +
-                     "WHERE f.fan_id = ? AND s.status = 'UPCOMING' ORDER BY s.scheduled_at";
+                     "WHERE f.fan_id = ? ORDER BY s.scheduled_at";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, fanId);
@@ -109,16 +108,22 @@ public class FanFunction {
         }
     }
 
-    // Vote in a poll
+    // Vote in a poll (rejects inactive/expired polls and mismatched options)
     public static boolean voteInPoll(int fanId, int pollId, int optionId) {
-        String sql = "INSERT INTO poll_votes (fan_id, poll_id, option_id) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO poll_votes (fan_id, poll_id, option_id) " +
+                     "SELECT ?, p.poll_id, po.option_id " +
+                     "FROM polls p " +
+                     "JOIN poll_options po ON po.poll_id = p.poll_id " +
+                     "WHERE p.poll_id = ? AND po.option_id = ? " +
+                     "AND p.is_active = TRUE " +
+                     "AND (p.expires_at IS NULL OR p.expires_at > CURRENT_TIMESTAMP)";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, fanId);
             ps.setInt(2, pollId);
             ps.setInt(3, optionId);
-            ps.executeUpdate();
-            return true;
+            int rows = ps.executeUpdate();
+            return rows > 0;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
@@ -140,12 +145,14 @@ public class FanFunction {
         }
     }
 
-    // View active polls from followed VTubers
+    // View active, non-expired polls from followed VTubers
     public static ResultSet getActivePolls(int fanId) {
         String sql = "SELECT p.poll_id, v.stage_name, p.question, p.expires_at " +
                      "FROM polls p JOIN vtubers v ON p.vtuber_id = v.user_id " +
                      "JOIN follows f ON v.user_id = f.vtuber_id " +
-                     "WHERE f.fan_id = ? AND p.is_active = TRUE ORDER BY p.created_at DESC";
+                     "WHERE f.fan_id = ? AND p.is_active = TRUE " +
+                     "AND (p.expires_at IS NULL OR p.expires_at > CURRENT_TIMESTAMP) " +
+                     "ORDER BY p.created_at DESC";
         try {
             PreparedStatement ps = connect.getConnection().prepareStatement(sql);
             ps.setInt(1, fanId);
