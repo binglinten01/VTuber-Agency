@@ -4,6 +4,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
@@ -44,15 +45,10 @@
             <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
           </padding>
           <children>
-            <Button fx:id="dashboardButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenDashboard" styleClass="nav-button" text="Dashboard">
-              <graphic>
-                <SVGPath content="M1 1h6v6H1z M11 1h6v6h-6z M1 11h6v6H1z M11 11h6v6h-6z" styleClass="nav-icon" />
-              </graphic>
-            </Button>
             <!-- Content proposals: full-width button with badge over it -->
             <StackPane maxWidth="Infinity">
                 <children>
-                    <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenProposals" text="Content proposals">
+                    <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" text="Content proposals">
                         <graphic>
                             <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
                         </graphic>
@@ -68,7 +64,7 @@
                 <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
               </graphic>
             </Button>
-            <Button fx:id="fanPollsButton" disable="true" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Fan polls">
+            <Button fx:id="fanPollsButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenPolls" styleClass="nav-button" text="Fan polls">
               <graphic>
                 <SVGPath content="M4 16V22 M12 2V22 M20 9V22" styleClass="line-icon" />
               </graphic>
@@ -111,121 +107,45 @@
                 <VBox maxHeight="-Infinity" minWidth="0.0" spacing="20.0" styleClass="card" GridPane.columnIndex="0">
                   <children>
                     <Label styleClass="section-title" text="My proposals" />
-                    <GridPane fx:id="proposalTable" maxWidth="Infinity" minWidth="0.0">
-                      <columnConstraints>
-                        <ColumnConstraints minWidth="0.0" percentWidth="55.0" />
-                        <ColumnConstraints minWidth="0.0" percentWidth="16.0" />
-                        <ColumnConstraints minWidth="0.0" percentWidth="29.0" />
-                      </columnConstraints>
-                      <rowConstraints>
-                        <RowConstraints minHeight="40.0" prefHeight="40.0" />
-                        <RowConstraints minHeight="96.0" prefHeight="96.0" />
-                        <RowConstraints minHeight="96.0" prefHeight="96.0" />
-                        <RowConstraints minHeight="96.0" prefHeight="96.0" />
-                      </rowConstraints>
+                    <Label fx:id="listSummaryLabel" styleClass="muted-text" wrapText="true" />
+                    <VBox minWidth="0.0">
                       <children>
-                        <!-- Header -->
-                        <Region mouseTransparent="true" styleClass="proposal-heading-bg" GridPane.columnIndex="0" GridPane.columnSpan="3" GridPane.rowIndex="0" />
-                        <Label styleClass="column-title" text="PROPOSAL / SUBMITTED" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                          <GridPane.margin>
-                            <Insets left="12.0" right="12.0" />
-                          </GridPane.margin>
-                        </Label>
-                        <Label styleClass="column-title" text="STATUS" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                          <GridPane.margin>
-                            <Insets left="12.0" right="12.0" />
-                          </GridPane.margin>
-                        </Label>
-                        <Label styleClass="column-title" text="ACTIONS" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                          <GridPane.margin>
-                            <Insets left="22.0" right="12.0" />
-                          </GridPane.margin>
-                        </Label>
-
-                        <!-- Proposal 1 -->
-                        <Region mouseTransparent="true" styleClass="proposal-table-row" GridPane.columnIndex="0" GridPane.columnSpan="3" GridPane.rowIndex="1" />
-                        <VBox alignment="CENTER_LEFT" minWidth="0.0" spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                          <GridPane.margin>
-                            <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
-                          </GridPane.margin>
+                        <GridPane fx:id="proposalHeader" minHeight="44.0" minWidth="0.0" styleClass="proposal-heading-bg">
+                          <columnConstraints>
+                            <ColumnConstraints minWidth="0.0" percentWidth="50.0" />
+                            <ColumnConstraints minWidth="0.0" percentWidth="22.0" />
+                            <ColumnConstraints minWidth="0.0" percentWidth="28.0" />
+                          </columnConstraints>
                           <children>
-                            <Label styleClass="bold-label" text="Moonlight Acoustic Session" wrapText="true" />
-                            <Label styleClass="footnote" text="Nov 5, 2026" />
+                            <Label minWidth="0.0" styleClass="column-title" text="PROPOSAL / SUBMITTED" wrapText="true" GridPane.columnIndex="0"><GridPane.margin><Insets left="8.0" right="8.0" /></GridPane.margin></Label>
+                            <Label minWidth="0.0" styleClass="column-title" text="STATUS" wrapText="true" GridPane.columnIndex="1"><GridPane.margin><Insets left="4.0" right="4.0" /></GridPane.margin></Label>
+                            <Label minWidth="0.0" styleClass="column-title" text="ACTIONS" wrapText="true" GridPane.columnIndex="2"><GridPane.margin><Insets left="4.0" right="4.0" /></GridPane.margin></Label>
+                          </children>
+                        </GridPane>
+                        <VBox fx:id="proposalRows" minWidth="0.0" />
+                        <VBox fx:id="proposalsStatusBox" managed="false" minWidth="0.0" spacing="8.0" visible="false">
+                          <children>
+                            <ProgressIndicator fx:id="proposalsProgress" accessibleText="Loading content proposals" managed="false" maxHeight="28.0" maxWidth="28.0" visible="false" />
+                            <Label fx:id="proposalsStatusLabel" styleClass="muted-text" wrapText="true" />
                           </children>
                         </VBox>
-                        <Label styleClass="pending-chip" text="Pending" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.valignment="CENTER">
-                          <GridPane.margin>
-                            <Insets left="12.0" right="12.0" />
-                          </GridPane.margin>
-                        </Label>
-                        <VBox alignment="CENTER_LEFT" spacing="2.0" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                          <GridPane.margin>
-                            <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
-                          </GridPane.margin>
-                          <children>
-                            <Button fx:id="viewProposal1Button" styleClass="link-action" text="View details" />
-                            <Button fx:id="deleteProposal1Button" minHeight="32.0" styleClass="reject, proposal-delete" text="Delete">
-                              <VBox.margin>
-                                <Insets left="10.0" />
-                              </VBox.margin>
-                            </Button>
-                          </children>
-                        </VBox>
-                        <Region maxHeight="1.0" minHeight="1.0" mouseTransparent="true" prefHeight="1.0" styleClass="divider" GridPane.columnIndex="0" GridPane.columnSpan="3" GridPane.rowIndex="1" GridPane.valignment="BOTTOM" />
-
-                        <!-- Proposal 2 -->
-                        <Region mouseTransparent="true" styleClass="proposal-table-row" GridPane.columnIndex="0" GridPane.columnSpan="3" GridPane.rowIndex="2" />
-                        <VBox alignment="CENTER_LEFT" minWidth="0.0" spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="2">
-                          <GridPane.margin>
-                            <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
-                          </GridPane.margin>
-                          <children>
-                            <Label styleClass="bold-label" text="Sketching Among the Stars" wrapText="true" />
-                            <Label styleClass="footnote" text="Nov 2, 2026" />
-                          </children>
-                        </VBox>
-                        <Label styleClass="green-chip" text="Approved" GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.valignment="CENTER">
-                          <GridPane.margin>
-                            <Insets left="12.0" right="12.0" />
-                          </GridPane.margin>
-                        </Label>
-                        <VBox alignment="CENTER_LEFT" spacing="2.0" GridPane.columnIndex="2" GridPane.rowIndex="2">
-                          <GridPane.margin>
-                            <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
-                          </GridPane.margin>
-                          <children>
-                            <Button fx:id="viewProposal2Button" styleClass="link-action" text="View details" />
-                          </children>
-                        </VBox>
-                        <Region maxHeight="1.0" minHeight="1.0" mouseTransparent="true" prefHeight="1.0" styleClass="divider" GridPane.columnIndex="0" GridPane.columnSpan="3" GridPane.rowIndex="2" GridPane.valignment="BOTTOM" />
-
-                        <!-- Proposal 3 -->
-                        <Region mouseTransparent="true" styleClass="proposal-table-row" GridPane.columnIndex="0" GridPane.columnSpan="3" GridPane.rowIndex="3" />
-                        <VBox alignment="CENTER_LEFT" minWidth="0.0" spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="3">
-                          <GridPane.margin>
-                            <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
-                          </GridPane.margin>
-                          <children>
-                            <Label styleClass="bold-label" text="Midnight Horror Marathon" wrapText="true" />
-                            <Label styleClass="footnote" text="Nov 1, 2026" />
-                          </children>
-                        </VBox>
-                        <Label styleClass="red-chip" text="Rejected" GridPane.columnIndex="1" GridPane.rowIndex="3" GridPane.valignment="CENTER">
-                          <GridPane.margin>
-                            <Insets left="12.0" right="12.0" />
-                          </GridPane.margin>
-                        </Label>
-                        <VBox alignment="CENTER_LEFT" spacing="2.0" GridPane.columnIndex="2" GridPane.rowIndex="3">
-                          <GridPane.margin>
-                            <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
-                          </GridPane.margin>
-                          <children>
-                            <Button fx:id="viewProposal3Button" styleClass="link-action" text="View details" />
-                          </children>
-                        </VBox>
-                        <Region maxHeight="1.0" minHeight="1.0" mouseTransparent="true" prefHeight="1.0" styleClass="divider" GridPane.columnIndex="0" GridPane.columnSpan="3" GridPane.rowIndex="3" GridPane.valignment="BOTTOM" />
                       </children>
-                    </GridPane>
+                    </VBox>
+                    <VBox fx:id="proposalDetailsBox" managed="false" minWidth="0.0" spacing="10.0" visible="false">
+                      <children>
+                        <Region maxHeight="1.0" minHeight="1.0" prefHeight="1.0" styleClass="divider" />
+                        <Label styleClass="section-title" text="Proposal details" />
+                        <Label fx:id="detailTitleLabel" minWidth="0.0" styleClass="bold-label" wrapText="true" />
+                        <Label fx:id="detailStatusLabel" />
+                        <Label fx:id="detailCreatorLabel" minWidth="0.0" styleClass="muted-text" wrapText="true" />
+                        <Label fx:id="detailSubmittedLabel" minWidth="0.0" styleClass="footnote" wrapText="true" />
+                        <Label fx:id="detailDescriptionLabel" minWidth="0.0" wrapText="true" />
+                        <Label styleClass="bold-label" text="Review note" />
+                        <Label fx:id="detailReviewNoteLabel" minWidth="0.0" styleClass="muted-text" wrapText="true" />
+                        <Label fx:id="detailReviewedLabel" minWidth="0.0" styleClass="footnote" wrapText="true" />
+                        <Button fx:id="closeDetailsButton" onAction="#handleCloseDetails" styleClass="soft-action" text="Close details" />
+                      </children>
+                    </VBox>
                   </children>
                 </VBox>
 
@@ -233,6 +153,7 @@
                 <VBox maxHeight="-Infinity" minWidth="0.0" spacing="20.0" styleClass="card" GridPane.columnIndex="1">
                   <children>
                     <Label styleClass="section-title" text="New proposal" />
+                    <Label minWidth="0.0" styleClass="muted-text" text="Preview only: proposals are not sent for review. Changes last until you leave this page." wrapText="true" />
                     <VBox spacing="8.0">
                       <children>
                         <Label text="Proposal title" />
@@ -245,7 +166,8 @@
                         <TextArea fx:id="proposalDescriptionField" accessibleText="Describe your idea" maxWidth="Infinity" minHeight="112.0" minWidth="0.0" prefHeight="112.0" wrapText="true" />
                       </children>
                     </VBox>
-                    <Button fx:id="submitProposalButton" minHeight="40.0" styleClass="soft-action, proposal-submit" text="Submit for review" />
+                    <Button fx:id="submitProposalButton" maxWidth="Infinity" minHeight="40.0" minWidth="0.0" onAction="#handleSubmitProposal" styleClass="soft-action, proposal-submit" text="Submit for review" wrapText="true" />
+                    <Label fx:id="formFeedbackLabel" managed="false" minWidth="0.0" styleClass="muted-text" visible="false" wrapText="true" />
                   </children>
                 </VBox>
               </children>

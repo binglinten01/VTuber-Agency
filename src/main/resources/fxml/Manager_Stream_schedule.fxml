@@ -45,11 +45,6 @@
             <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
           </padding>
           <children>
-            <Button fx:id="dashboardButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenDashboard" styleClass="nav-button" text="Dashboard">
-              <graphic>
-                <SVGPath content="M1 1h6v6H1z M11 1h6v6h-6z M1 11h6v6H1z M11 11h6v6h-6z" styleClass="nav-icon" />
-              </graphic>
-            </Button>
             <!-- Content proposals: full-width button with badge over it -->
             <StackPane maxWidth="Infinity">
                 <children>

@@ -202,6 +202,16 @@ mvn javafx:run
 
 Maven downloads the required Java dependencies automatically.
 
+To preview the current UI entry, Manage VTubers, with its in-memory sample data and without a database connection:
+
+```bash
+mvn compile javafx:run -Djavafx.args=--ui-preview
+```
+
+In NetBeans, use **Run Maven > Goals...** and enter `compile javafx:run -Djavafx.args=--ui-preview`.
+The manager workspace has three pages: **Content proposals**, **Stream schedule**, and **Manage VTubers**. The creator workspace has **Content proposals**, **My streams**, and **Fan polls**. Both overview dashboards have been removed; each workspace's pages link directly to its other two pages. The current startup entry remains Manage VTubers; authenticated role-based navigation is not implemented by this cleanup.
+The preview window is titled **VTuber Agency · UI preview**. This option skips database initialization and database cleanup; it does not authenticate a user or provide database operations. Running without `--ui-preview` keeps the normal database startup path and requires a configured `.env` file and PostgreSQL.
+
 Database connection settings will be configured separately. Do not commit database passwords or other credentials.
 
 ## 6. Git Workflow

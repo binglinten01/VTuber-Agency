@@ -3,8 +3,9 @@
 <?import java.lang.String?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
@@ -16,7 +17,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<GridPane prefHeight="803.0" prefWidth="1283.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.Vtuber_pollsController">
+<GridPane prefHeight="803.0" prefWidth="1283.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.Vtuber_pollsController">
   <columnConstraints>
     <ColumnConstraints maxWidth="220" minWidth="220" prefWidth="220" />
     <ColumnConstraints hgrow="ALWAYS" />
@@ -44,22 +45,17 @@
             <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
           </padding>
           <children>
-            <Button fx:id="dashboardButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="Dashboard">
-              <graphic>
-                <SVGPath content="M1 1h6v6H1z M11 1h6v6h-6z M1 11h6v6H1z M11 11h6v6h-6z" styleClass="nav-icon" />
-              </graphic>
-            </Button>
             <!-- Content proposals: full-width button with badge over it -->
             <StackPane maxWidth="Infinity">
                 <children>
-                    <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button, proposals-nav-button" text="Content proposals">
+                    <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenProposals" styleClass="nav-button, proposals-nav-button" text="Content proposals">
                         <graphic>
                             <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
                         </graphic>
                     </Button>
                 </children>
             </StackPane>
-            <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button" text="My streams">
+            <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenSchedule" styleClass="nav-button" text="My streams">
               <graphic>
                 <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
               </graphic>
@@ -107,51 +103,31 @@
                 <RowConstraints valignment="TOP" />
               </rowConstraints>
               <children>
-                <!-- Active poll results: sample values for the layout preview -->
-                <VBox fx:id="activePollCard" maxHeight="-Infinity" minWidth="0.0" spacing="12.0" styleClass="card" GridPane.columnIndex="0">
+                <!-- Supplied poll results; the controller builds each card and option row. -->
+                <VBox minWidth="0.0" spacing="12.0" GridPane.columnIndex="0">
                   <children>
-                    <Label styleClass="youtube-chip" text="Active poll" />
-                    <Label fx:id="pollQuestionLabel" styleClass="bold-label" text="What should we play on Saturday?" wrapText="true" />
-                    <Label fx:id="pollSummaryLabel" styleClass="muted-text" text="128 votes · Closes Nov 6, 18:00 UTC" wrapText="true" />
-
-                    <VBox spacing="12.0">
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
                       <children>
-                        <!-- First option and vote percentage -->
-                        <VBox spacing="4.0">
-                          <children>
-                            <HBox alignment="CENTER_LEFT" spacing="8.0">
-                              <children>
-                                <Label minWidth="0.0" styleClass="muted-text" text="Cozy farming sim" wrapText="true" />
-                                <Region HBox.hgrow="ALWAYS" />
-                                <Label minWidth="-Infinity" styleClass="footnote, bold-label" text="45%" />
-                              </children>
-                            </HBox>
-                            <ProgressBar fx:id="firstOptionProgress" accessibleText="Cozy farming sim: 45 percent" maxHeight="6.0" maxWidth="Infinity" minHeight="6.0" prefHeight="6.0" progress="0.45" styleClass="poll-progress" />
-                          </children>
-                        </VBox>
-
-                        <!-- Second option and vote percentage -->
-                        <VBox spacing="4.0">
-                          <children>
-                            <HBox alignment="CENTER_LEFT" spacing="8.0">
-                              <children>
-                                <Label minWidth="0.0" styleClass="muted-text" text="Horror puzzle game" wrapText="true" />
-                                <Region HBox.hgrow="ALWAYS" />
-                                <Label minWidth="-Infinity" styleClass="footnote, bold-label" text="35%" />
-                              </children>
-                            </HBox>
-                            <ProgressBar fx:id="secondOptionProgress" accessibleText="Horror puzzle game: 35 percent" maxHeight="6.0" maxWidth="Infinity" minHeight="6.0" prefHeight="6.0" progress="0.35" styleClass="poll-progress" />
-                          </children>
-                        </VBox>
+                        <Label styleClass="section-title" text="Active polls" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="pollCountLabel" styleClass="muted-text" />
+                      </children>
+                    </HBox>
+                    <VBox fx:id="pollCards" minWidth="0.0" spacing="20.0" />
+                    <VBox fx:id="pollsStatusBox" alignment="CENTER" managed="false" minWidth="0.0" spacing="12.0" styleClass="card" visible="false">
+                      <children>
+                        <ProgressIndicator fx:id="pollsProgress" accessibleText="Loading fan polls" managed="false" maxHeight="28.0" maxWidth="28.0" visible="false" />
+                        <Label fx:id="pollsStatusLabel" minWidth="0.0" styleClass="muted-text" wrapText="true" />
                       </children>
                     </VBox>
                   </children>
                 </VBox>
 
-                <!-- Create a poll form; event handlers can be connected later -->
+                <!-- Local creation preview; actual publishing belongs to the business layer. -->
                 <VBox fx:id="createPollCard" maxHeight="-Infinity" minWidth="0.0" spacing="20.0" styleClass="card" GridPane.columnIndex="1">
                   <children>
                     <Label styleClass="section-title" text="Create a poll" />
+                    <Label minWidth="0.0" styleClass="muted-text" text="Local preview. Polls are not published, and additions last until you leave this page." wrapText="true" />
                     <VBox spacing="8.0">
                       <children>
                         <Label styleClass="bold-label" text="Question" />
@@ -172,11 +148,17 @@
                     </VBox>
                     <VBox spacing="8.0">
                       <children>
-                        <Label styleClass="bold-label" text="Closes at (UTC)" />
+                        <Label styleClass="bold-label" text="Date" />
+                        <DatePicker fx:id="pollDatePicker" accessibleText="Poll end date" maxWidth="Infinity" minHeight="44.0" minWidth="0.0" promptText="mm/dd/yyyy" />
+                      </children>
+                    </VBox>
+                    <VBox spacing="8.0">
+                      <children>
+                        <Label styleClass="bold-label" text="End time (UTC)" />
                         <StackPane minWidth="0.0">
                           <children>
-                            <TextField fx:id="pollClosesAtField" accessibleText="Poll closing date and time in UTC: mm/dd/yyyy HH:mm" minHeight="44.0" minWidth="0.0" promptText="mm/dd/yyyy   --:--" />
-                            <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" mouseTransparent="true" styleClass="line-icon" StackPane.alignment="CENTER_RIGHT">
+                            <TextField fx:id="pollEndTimeField" accessibleText="Poll end time in 24-hour UTC: HH:mm" minHeight="44.0" minWidth="0.0" promptText="HH:mm" />
+                            <SVGPath content="M7 0 A7 7 0 1 0 7 14 A7 7 0 1 0 7 0 M7 3 V7 L10 9" mouseTransparent="true" styleClass="line-icon" StackPane.alignment="CENTER_RIGHT">
                               <StackPane.margin>
                                 <Insets right="12.0" />
                               </StackPane.margin>
@@ -185,7 +167,8 @@
                         </StackPane>
                       </children>
                     </VBox>
-                    <Button fx:id="publishPollButton" minHeight="40.0" minWidth="108.0" styleClass="soft-action" text="Publish poll" />
+                    <Button fx:id="publishPollButton" minHeight="40.0" minWidth="108.0" onAction="#handlePublishPoll" styleClass="soft-action" text="Publish poll" />
+                    <Label fx:id="formFeedbackLabel" managed="false" minWidth="0.0" styleClass="muted-text" visible="false" wrapText="true" />
                   </children>
                 </VBox>
               </children>

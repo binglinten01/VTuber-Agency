@@ -1,8 +1,11 @@
 package com.vtuberagency.ui.manager;
 
+import com.vtuberagency.model.ContentProposal;
+import com.vtuberagency.model.ProposalStatus;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
@@ -76,63 +79,66 @@ public class Manager_Review_proposalsController implements Initializable {
     private Button rejectButton;
 
     private Button selectedRowButton;
-    private String selectedProposalId;
-    private List<ProposalDetails> allProposals = new ArrayList<ProposalDetails>();
+    private Integer selectedProposalId;
+    private List<ContentProposal> allProposals = new ArrayList<ContentProposal>();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         // Temporary Java demo input, like the dashboard's proposal list.
         // The business layer can later supply a list to showProposals instead.
-        List<ProposalDetails> proposals = new ArrayList<ProposalDetails>();
-        proposals.add(new ProposalDetails(
-                "proposal-demo-001", "Moonlight acoustic session", "Luna Vale",
-                "This description comes from a Java object."));
-        proposals.add(new ProposalDetails(
-                "proposal-demo-002", "Community challenge night", "Kai Ren",
-                "Viewers suggest challenges for an evening community stream."));
-        proposals.add(new ProposalDetails(
-                "proposal-demo-003", "Autumn café collab", "Miko Bloom",
+        Date submittedAt = new Date();
+        List<ContentProposal> proposals = new ArrayList<ContentProposal>();
+        proposals.add(new ContentProposal(
+                1, "Moonlight acoustic session",
+                "This description comes from a Java object.", "Luna Vale", submittedAt));
+        proposals.add(new ContentProposal(
+                2, "Community challenge night",
+                "Viewers suggest challenges for an evening community stream.", "Kai Ren", submittedAt));
+        proposals.add(new ContentProposal(
+                3, "Autumn café collab",
                 "A cozy café collaboration with seasonal drinks and conversation.",
-                "Approved"));
-        proposals.add(new ProposalDetails(
-                "proposal-demo-004", "Sketching among the stars", "Luna Vale",
+                "Miko Bloom", submittedAt, ProposalStatus.APPROVED, null, null));
+        proposals.add(new ContentProposal(
+                4, "Sketching among the stars",
                 "A relaxed drawing stream creating space-themed artwork with viewers.",
-                "Approved"));
-        proposals.add(new ProposalDetails(
-                "proposal-demo-005", "Midnight horror marathon", "Luna Vale",
+                "Luna Vale", submittedAt, ProposalStatus.APPROVED, null, null));
+        proposals.add(new ContentProposal(
+                5, "Midnight horror marathon",
                 "A late-night marathon of horror games chosen for the community.",
-                "Rejected"));
-        proposals.add(new ProposalDetails(
-                "proposal-demo-006", "Birthday karaoke stream", "Nova Star",
-                "An evening of birthday songs selected by viewers."));
+                "Luna Vale", submittedAt, ProposalStatus.REJECTED, null, null));
+        proposals.add(new ContentProposal(
+                6, "Birthday karaoke stream",
+                "An evening of birthday songs selected by viewers.", "Nova Star", submittedAt));
         showProposals(proposals);
     }
 
     /**
      * Replaces the visible rows with the supplied proposals, in list order.
      * Call after FXML loading and on the JavaFX application thread.
-     * Each supplied proposal must have a unique, non-null ID.
+     * Supply non-null proposals with unique int IDs and valid non-null statuses.
+     * Review notes and dates may be null. Decisions replace local entries only;
+     * the supplied list and its objects are not modified or saved to the database.
      */
-    public void showProposals(List<ProposalDetails> proposals) {
+    public void showProposals(List<ContentProposal> proposals) {
         // Own a mutable copy so actions can replace entries even for read-only input.
-        allProposals = new ArrayList<ProposalDetails>(proposals);
+        allProposals = new ArrayList<ContentProposal>(proposals);
         // Clear the displayed controls once, before creating the new rows.
         proposalRows.getChildren().clear();
 
         int pendingCount = 0;
-        ProposalDetails proposalToSelect = null;
+        ContentProposal proposalToSelect = null;
         Button buttonToSelect = null;
 
-        for (ProposalDetails proposal : proposals) {
+        for (ContentProposal proposal : allProposals) {
             Button rowButton = addProposalRow(proposal);
 
-            if ("Pending".equals(proposal.getStatus())) {
+            if (ProposalStatus.PENDING.name().equals(proposal.getStatus())) {
                 pendingCount++;
             }
 
             // Default to the first row; keep the previous ID when it still exists.
             if (proposalToSelect == null
-                    || proposal.getId().equals(selectedProposalId)) {
+                    || (selectedProposalId != null && proposal.getId() == selectedProposalId)) {
                 proposalToSelect = proposal;
                 buttonToSelect = rowButton;
             }
@@ -157,15 +163,15 @@ public class Manager_Review_proposalsController implements Initializable {
         selectProposal(proposalToSelect, buttonToSelect);
     }
 
-    private Button addProposalRow(ProposalDetails proposal) {
-        Label statusLabel = new Label(proposal.getStatus());
+    private Button addProposalRow(ContentProposal proposal) {
+        Label statusLabel = new Label(getStatusText(proposal.getStatus()));
         statusLabel.setAlignment(Pos.CENTER);
         statusLabel.getStyleClass().add(getStatusStyle(proposal.getStatus()));
 
         Label titleLabel = new Label(proposal.getTitle());
         titleLabel.getStyleClass().add("bold-label");
 
-        Label creatorLabel = new Label(proposal.getVtuberName());
+        Label creatorLabel = new Label(proposal.getVtuber());
         creatorLabel.getStyleClass().add("muted-text");
 
         VBox textBox = new VBox(3, titleLabel, creatorLabel);
@@ -178,27 +184,37 @@ public class Manager_Review_proposalsController implements Initializable {
         rowButton.setGraphic(rowContent);
         rowButton.getStyleClass().add("proposal-row");
         rowButton.setAccessibleText(proposal.getTitle() + ", "
-                + proposal.getVtuberName() + ", " + proposal.getStatus());
+                + proposal.getVtuber() + ", " + getStatusText(proposal.getStatus()));
         rowButton.setOnAction(new ProposalSelectionHandler(proposal, rowButton));
         proposalRows.getChildren().add(rowButton);
         return rowButton;
     }
 
+    private String getStatusText(String status) {
+        if (ProposalStatus.APPROVED.name().equals(status)) {
+            return "Approved";
+        } else if (ProposalStatus.REJECTED.name().equals(status)) {
+            return "Rejected";
+        } else {
+            return "Pending";
+        }
+    }
+
     private String getStatusStyle(String status) {
-        if ("Approved".equals(status)) {
+        if (ProposalStatus.APPROVED.name().equals(status)) {
             return "green-chip";
-        } else if ("Rejected".equals(status)) {
+        } else if (ProposalStatus.REJECTED.name().equals(status)) {
             return "red-chip";
         } else {
             return "pending-chip";
         }
     }
 
-    public void showProposalDetails(ProposalDetails proposal) {
+    public void showProposalDetails(ContentProposal proposal) {
         detailTitleLabel.setText(proposal.getTitle());
-        creatorNameLabel.setText(proposal.getVtuberName());
-        descriptionLabel.setText(proposal.getDescription());
-        detailStatusLabel.setText("\u2022 " + proposal.getStatus());
+        creatorNameLabel.setText(proposal.getVtuber());
+        descriptionLabel.setText(proposal.getDesc());
+        detailStatusLabel.setText("\u2022 " + getStatusText(proposal.getStatus()));
         detailStatusLabel.getStyleClass().removeAll(
                 "pending-chip", "green-chip", "red-chip");
         detailStatusLabel.getStyleClass().add(getStatusStyle(proposal.getStatus()));
@@ -208,21 +224,21 @@ public class Manager_Review_proposalsController implements Initializable {
         proposalDetailsBox.setVisible(true);
         proposalDetailsBox.setManaged(true);
 
-        boolean pending = "Pending".equals(proposal.getStatus());
+        boolean pending = ProposalStatus.PENDING.name().equals(proposal.getStatus());
         approveButton.setDisable(!pending);
         rejectButton.setDisable(!pending);
         pendingReviewBox.setVisible(pending);
         pendingReviewBox.setManaged(pending);
         savedDecisionBox.setVisible(!pending);
         savedDecisionBox.setManaged(!pending);
-        String note = proposal.getReviewNote();
-        if (note.isEmpty()) {
+        String note = proposal.getManagerNote();
+        if (note == null || note.isBlank()) {
             note = "No review note added.";
         }
         savedReviewNoteLabel.setText(note);
     }
 
-    private void selectProposal(ProposalDetails proposal, Button rowButton) {
+    private void selectProposal(ContentProposal proposal, Button rowButton) {
         if (selectedRowButton != null) {
             selectedRowButton.getStyleClass().remove("proposal-row-selected");
         }
@@ -231,7 +247,7 @@ public class Manager_Review_proposalsController implements Initializable {
         selectedRowButton = rowButton;
 
         // A draft note must not carry over to a different proposal.
-        if (!proposal.getId().equals(selectedProposalId)) {
+        if (selectedProposalId == null || proposal.getId() != selectedProposalId) {
             reviewNoteArea.clear();
             reviewErrorLabel.setVisible(false);
             reviewErrorLabel.setManaged(false);
@@ -272,18 +288,21 @@ public class Manager_Review_proposalsController implements Initializable {
 
     @FXML
     private void handleApproveProposal() {
-        applyDecision("Approved");
+        applyDecision(ProposalStatus.APPROVED);
     }
 
     @FXML
     private void handleRejectProposal() {
-        applyDecision("Rejected");
+        applyDecision(ProposalStatus.REJECTED);
     }
 
-    private void applyDecision(String status) {
+    private void applyDecision(ProposalStatus status) {
+        if (selectedProposalId == null) {
+            return;
+        }
         int selectedIndex = -1;
         for (int index = 0; index < allProposals.size(); index++) {
-            if (allProposals.get(index).getId().equals(selectedProposalId)) {
+            if (allProposals.get(index).getId() == selectedProposalId) {
                 selectedIndex = index;
                 break;
             }
@@ -292,13 +311,13 @@ public class Manager_Review_proposalsController implements Initializable {
             return;
         }
 
-        ProposalDetails selected = allProposals.get(selectedIndex);
-        if (!"Pending".equals(selected.getStatus())) {
+        ContentProposal selected = allProposals.get(selectedIndex);
+        if (!ProposalStatus.PENDING.name().equals(selected.getStatus())) {
             return;
         }
 
         String note = reviewNoteArea.getText().trim();
-        if ("Rejected".equals(status) && note.isEmpty()) {
+        if (status == ProposalStatus.REJECTED && note.isEmpty()) {
             reviewErrorLabel.setText("Enter a reason before rejecting this proposal.");
             reviewErrorLabel.setVisible(true);
             reviewErrorLabel.setManaged(true);
@@ -307,10 +326,10 @@ public class Manager_Review_proposalsController implements Initializable {
             return;
         }
 
-        // Preserve the ID and display data; replace the read-only snapshot.
-        ProposalDetails updated = new ProposalDetails(
-                selected.getId(), selected.getTitle(), selected.getVtuberName(),
-                selected.getDescription(), status, note);
+        // Replace the local entry rather than modifying the caller's shared object.
+        ContentProposal updated = new ContentProposal(
+                selected.getId(), selected.getTitle(), selected.getDesc(),
+                selected.getVtuber(), selected.getSubmittedAt(), status, note, new Date());
         allProposals.set(selectedIndex, updated);
         showProposals(allProposals);
         reviewNoteArea.clear();
@@ -323,10 +342,10 @@ public class Manager_Review_proposalsController implements Initializable {
 
     // A named inner class keeps each generated row connected to its data object.
     private class ProposalSelectionHandler implements EventHandler<ActionEvent> {
-        private final ProposalDetails proposal;
+        private final ContentProposal proposal;
         private final Button rowButton;
 
-        public ProposalSelectionHandler(ProposalDetails proposal, Button rowButton) {
+        public ProposalSelectionHandler(ContentProposal proposal, Button rowButton) {
             this.proposal = proposal;
             this.rowButton = rowButton;
         }
@@ -337,16 +356,6 @@ public class Manager_Review_proposalsController implements Initializable {
         }
     }
 
-    @FXML
-    private void handleOpenDashboard(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(
-            getClass().getResource("/fxml/manager-dashboard.fxml")
-        );
-        Node clickedButton = (Node) event.getSource();
-        Scene currentScene = clickedButton.getScene();
-        currentScene.setRoot(root);
-
-    }
     @FXML
     private void handleOpenSchedule(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(

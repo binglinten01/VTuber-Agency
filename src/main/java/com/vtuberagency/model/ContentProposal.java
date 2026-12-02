@@ -1,6 +1,5 @@
 package com.vtuberagency.model;
 
-import com.vtuberagency.model.*;
 import java.util.Date;
 
 public class ContentProposal {
@@ -14,12 +13,20 @@ public class ContentProposal {
   private Date reviewedAt;
 
   public ContentProposal(int id, String title, String description, String vtuber, Date submittedAt) {
+    this(id, title, description, vtuber, submittedAt, ProposalStatus.PENDING, null, null);
+  }
+
+  /** Constructs a proposal with its supplied status and optional review metadata. */
+  public ContentProposal(int id, String title, String description, String vtuber, Date submittedAt,
+      ProposalStatus status, String managerNote, Date reviewedAt) {
     this.id = id;
     this.title = title;
     this.description = description;
     this.vtuber = vtuber;
-    this.status = ProposalStatus.PENDING;
+    this.status = status;
+    this.managerNote = managerNote;
     this.submittedAt = submittedAt;
+    this.reviewedAt = reviewedAt;
   }
 
   public int getId() {

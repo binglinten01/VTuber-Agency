@@ -1,7 +1,11 @@
 package com.vtuberagency.ui.manager;
 
+import com.vtuberagency.controller.ScheduleController;
+import com.vtuberagency.model.Schedule;
+import com.vtuberagency.model.ScheduleStatus;
 import java.io.IOException;
 import java.net.URL;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -69,27 +73,28 @@ public class Manager_Stream_scheduleController implements Initializable {
     @FXML
     private Label formFeedbackLabel;
 
-    private List<ScheduledStream> allStreams = new ArrayList<ScheduledStream>();
+    private List<Schedule> allStreams = new ArrayList<Schedule>();
+    private int nextPreviewId = -1;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         // Temporary UI demo input until the business layer supplies the schedule.
         LocalDate firstDate = LocalDate.now(ZoneOffset.UTC).plusDays(1);
-        List<ScheduledStream> streams = new ArrayList<ScheduledStream>();
-        streams.add(new ScheduledStream(
-                "Pixel quest: chapter two", "Kai Ren", "Twitch",
-                firstDate, "20:00\u201322:00 UTC"));
-        streams.add(new ScheduledStream(
-                "Cozy co-op night", "Luna Vale", "YouTube",
-                firstDate.plusDays(1), "19:00\u201321:00 UTC"));
-        streams.add(new ScheduledStream(
-                "Sunday sketchbook", "Miko Bloom", "YouTube",
-                firstDate.plusDays(2), "16:00\u201318:00 UTC"));
+        List<Schedule> streams = new ArrayList<Schedule>();
+        streams.add(new Schedule(1, 2, "Pixel quest: chapter two",
+                toTimestamp(firstDate, LocalTime.of(20, 0)), "Twitch", "Kai Ren",
+                toTimestamp(firstDate, LocalTime.of(22, 0)), ScheduleStatus.UPCOMING));
+        streams.add(new Schedule(2, 1, "Cozy co-op night",
+                toTimestamp(firstDate.plusDays(1), LocalTime.of(19, 0)), "YouTube", "Luna Vale",
+                toTimestamp(firstDate.plusDays(1), LocalTime.of(21, 0)), ScheduleStatus.UPCOMING));
+        streams.add(new Schedule(3, 3, "Sunday sketchbook",
+                toTimestamp(firstDate.plusDays(2), LocalTime.of(16, 0)), "YouTube", "Miko Bloom",
+                toTimestamp(firstDate.plusDays(2), LocalTime.of(18, 0)), ScheduleStatus.UPCOMING));
         showStreams(streams);
         List<ScheduleCreator> creators = new ArrayList<ScheduleCreator>();
-        creators.add(new ScheduleCreator("Luna Vale", "YouTube"));
-        creators.add(new ScheduleCreator("Kai Ren", "Twitch"));
-        creators.add(new ScheduleCreator("Miko Bloom", "YouTube"));
+        creators.add(new ScheduleCreator(1, "Luna Vale", "YouTube"));
+        creators.add(new ScheduleCreator(2, "Kai Ren", "Twitch"));
+        creators.add(new ScheduleCreator(3, "Miko Bloom", "YouTube"));
         showCreators(creators);
         clearForm();
     }
@@ -98,10 +103,11 @@ public class Manager_Stream_scheduleController implements Initializable {
      * Replaces the schedule with the supplied streams, in caller order.
      * The caller chooses which upcoming/published streams to supply.
      * Call on the JavaFX application thread after FXML loading.
-     * Supply a non-null list of non-null streams with non-null dates.
+     * Supply non-null streams with unique IDs and non-null title/platform/start/status.
+     * Creator names and end timestamps may be null. Additions remain local preview changes.
      */
-    public void showStreams(List<ScheduledStream> streams) {
-        allStreams = new ArrayList<ScheduledStream>(streams);
+    public void showStreams(List<Schedule> streams) {
+        allStreams = new ArrayList<Schedule>(streams);
         // Remove the previous displayed rows once, before the loop.
         streamRows.getChildren().clear();
 
@@ -118,7 +124,7 @@ public class Manager_Stream_scheduleController implements Initializable {
             return;
         }
 
-        for (ScheduledStream stream : streams) {
+        for (Schedule stream : allStreams) {
             addStreamRow(stream);
         }
     }
@@ -181,18 +187,28 @@ public class Manager_Stream_scheduleController implements Initializable {
             showFormError("End time must be later than start time on the same day.");
             return;
         }
-        if (!LocalDateTime.of(date, startTime).isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
+        LocalDateTime startsAt = LocalDateTime.of(date, startTime);
+        Timestamp scheduledAt = Timestamp.from(startsAt.toInstant(ZoneOffset.UTC));
+        List<String> errors = ScheduleController.validateScheduleInput(title, scheduledAt, creator.getPlatform());
+        if (!errors.isEmpty()) {
+            showFormError(String.join("\n", errors));
+            return;
+        }
+        if (!startsAt.isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
             showFormError("Choose a future start date and time (UTC).");
             return;
         }
 
-        String timeText = startTime.format(STREAM_TIME);
+        Timestamp endsAt = null;
         if (endTime != null) {
-            timeText = timeText + "\u2013" + endTime.format(STREAM_TIME);
+            endsAt = toTimestamp(date, endTime);
         }
-        timeText = timeText + " UTC";
-        ScheduledStream stream = new ScheduledStream(title, creator.getDisplayName(),
-                creator.getPlatform(), date, timeText);
+        while (hasScheduleId(nextPreviewId)) {
+            nextPreviewId--;
+        }
+        Schedule stream = new Schedule(nextPreviewId, creator.getVtuberId(), title,
+                scheduledAt, creator.getPlatform(), creator.getDisplayName(), endsAt, ScheduleStatus.UPCOMING);
+        nextPreviewId--;
         allStreams.add(stream);
         showStreams(allStreams);
         clearForm();
@@ -228,12 +244,37 @@ public class Manager_Stream_scheduleController implements Initializable {
         formFeedbackLabel.setManaged(false);
     }
 
-    private void addStreamRow(ScheduledStream stream) {
+    private static Timestamp toTimestamp(LocalDate date, LocalTime time) {
+        return Timestamp.from(LocalDateTime.of(date, time).toInstant(ZoneOffset.UTC));
+    }
+
+    private boolean hasScheduleId(int id) {
+        for (Schedule stream : allStreams) {
+            if (stream.getScheduleId() == id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String formatTimeRange(Schedule stream) {
+        String text = stream.getScheduledAt().toInstant().atZone(ZoneOffset.UTC).format(STREAM_TIME);
+        if (stream.getEndsAt() != null) {
+            text = text + "\u2013" + stream.getEndsAt().toInstant().atZone(ZoneOffset.UTC).format(STREAM_TIME);
+        }
+        return text + " UTC";
+    }
+
+    private void addStreamRow(Schedule stream) {
         Label titleLabel = new Label(stream.getTitle());
         titleLabel.setWrapText(true);
         titleLabel.getStyleClass().add("bold-label");
 
-        Label creatorLabel = new Label(stream.getVtuberName()
+        String creatorName = stream.getVtuberName();
+        if (creatorName == null || creatorName.isBlank()) {
+            creatorName = "VTuber " + stream.getVtuberId();
+        }
+        Label creatorLabel = new Label(creatorName
                 + " \u00b7 " + stream.getPlatform());
         creatorLabel.getStyleClass().add("muted-text");
 
@@ -241,8 +282,8 @@ public class Manager_Stream_scheduleController implements Initializable {
         streamDetails.setMinWidth(0);
         HBox.setHgrow(streamDetails, Priority.ALWAYS);
 
-        Label dateLabel = new Label(stream.getDate().format(STREAM_DATE));
-        Label timeLabel = new Label(stream.getTimeText());
+        Label dateLabel = new Label(stream.getScheduledAt().toInstant().atZone(ZoneOffset.UTC).format(STREAM_DATE));
+        Label timeLabel = new Label(formatTimeRange(stream));
         timeLabel.getStyleClass().add("muted-text");
 
         VBox dateAndTime = new VBox(4, dateLabel, timeLabel);
@@ -272,15 +313,6 @@ public class Manager_Stream_scheduleController implements Initializable {
     private void handleOpenManageVtubers(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(
             getClass().getResource("/fxml/Manager_Manage_vtuber.fxml")
-        );
-        Node clickedButton = (Node) event.getSource();
-        Scene currentScene = clickedButton.getScene();
-        currentScene.setRoot(root);
-    }
-    @FXML 
-    private void handleOpenDashboard(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(
-            getClass().getResource("/fxml/manager-dashboard.fxml")
         );
         Node clickedButton = (Node) event.getSource();
         Scene currentScene = clickedButton.getScene();

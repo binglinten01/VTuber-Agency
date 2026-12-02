@@ -512,3 +512,9 @@
     -fx-background-radius: 999;
     -fx-padding: 0;
 }
+
+/* Align creator proposal action text with the compact Delete button. */
+.creator-proposals .button.link-action {
+    -fx-alignment: center-left;
+    -fx-padding: 6 0;
+}

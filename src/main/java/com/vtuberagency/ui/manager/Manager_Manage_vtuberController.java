@@ -359,16 +359,6 @@ public class Manager_Manage_vtuberController implements Initializable {
     }
 
     @FXML
-    private void handleOpenDashboard(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(
-            getClass().getResource("/fxml/manager-dashboard.fxml")
-        );
-        Node clickedButton = (Node) event.getSource();
-        Scene currentScene = clickedButton.getScene();
-        currentScene.setRoot(root);
-    }
-
-    @FXML
     private void handleOpenProposals(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(
             getClass().getResource("/fxml/Manager-Review-proposals.fxml")
