@@ -4,9 +4,9 @@ import java.sql.*;
 
 public class VTuberFunction {
 
-    // Get a VTuber's own profile (includes follower_count)
+    // Get a VTuber's own profile (includes follower_count and manager_id)
     public static ResultSet getVTuberProfile(int vtuberId) {
-        String sql = "SELECT u.username, v.stage_name, v.bio, v.talent_status, v.debut_date, v.follower_count " +
+        String sql = "SELECT u.username, v.stage_name, v.bio, v.talent_status, v.debut_date, v.follower_count, v.managed_by AS manager_id " +
                      "FROM vtubers v JOIN users u ON v.user_id = u.user_id " +
                      "WHERE v.user_id = ?";
         try {
@@ -16,6 +16,38 @@ public class VTuberFunction {
         } catch (SQLException e) {
             e.printStackTrace();
             return null;
+        }
+    }
+
+    // Get the manager ID assigned to a VTuber (-1 if none)
+    public static int getManagerId(int vtuberId) {
+        String sql = "SELECT managed_by FROM vtubers WHERE user_id = ?";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setInt(1, vtuberId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                int managerId = rs.getInt("managed_by");
+                if (!rs.wasNull()) return managerId;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return -1;
+    }
+
+    // Set/update the manager ID for a VTuber
+    public static boolean setManagerId(int vtuberId, int managerId) {
+        String sql = "UPDATE vtubers SET managed_by = ? WHERE user_id = ?";
+        try {
+            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
+            ps.setInt(1, managerId);
+            ps.setInt(2, vtuberId);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
         }
     }
 
@@ -94,8 +126,6 @@ public class VTuberFunction {
             e.printStackTrace();
             return false;
         }
-    }
-        return submitProposal(vtuberId, title, "General", description);
     }
 
     // Add a stream schedule

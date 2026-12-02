@@ -17,19 +17,6 @@ public class UtilityFunction {
         }
     }
 
-    // Deactivate a user account
-    public static boolean deactivateUser(int userId) {
-        String sql = "UPDATE users SET is_active = FALSE WHERE user_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setInt(1, userId);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
 
     // Get follower count of a VTuber
     public static int getFollowerCount(int vtuberId) {

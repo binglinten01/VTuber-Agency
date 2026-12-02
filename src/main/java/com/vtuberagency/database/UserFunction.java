@@ -4,7 +4,6 @@ import java.sql.*;
 
 public class UserFunction {
 
-    // Register a new user (without email)
     public static boolean registerUser(String username, String passwordHash, String role) {
         String sql = "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)";
         try {
