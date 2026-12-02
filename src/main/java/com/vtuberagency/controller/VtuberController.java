@@ -15,7 +15,7 @@ public class VtuberController {
     if (rows == null)
       throw new IllegalStateException("Failed to load VTuber profile.");
 
-    try (rows) {
+    try {
       if (!rows.next())
         throw new IllegalStateException("VTuber profile not found.");
 

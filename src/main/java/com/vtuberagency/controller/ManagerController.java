@@ -18,14 +18,14 @@ public class ManagerController {
     if (rows == null)
       throw new IllegalStateException("Failed to load managed VTubers.");
 
-    try (rows) {
+    try {
       while (rows.next()) {
         int userId = rows.getInt("user_id");
         String username = rows.getString("username");
         String stageName = rows.getString("stage_name");
         String bio = rows.getString("bio");
         String statusValue = rows.getString("talent_status");
-        TalentStatus status = statusValue == null ? null : TalentStatus.valueOf(statusValue);
+        TalentStatus status = TalentStatus.valueOf(statusValue);
         Date debutDate = rows.getDate("debut_date");
         Integer followerCount = rows.getInt("follower_count");
 
@@ -55,7 +55,7 @@ public class ManagerController {
     if (rows == null)
       throw new IllegalStateException("Failed to load manager profile.");
 
-    try (rows) {
+    try {
       if (!rows.next())
         throw new IllegalStateException("Manager profile not found.");
 

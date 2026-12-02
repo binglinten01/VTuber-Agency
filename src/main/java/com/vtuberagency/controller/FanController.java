@@ -1,6 +1,7 @@
 package com.vtuberagency.controller;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import com.vtuberagency.database.*;
@@ -8,6 +9,39 @@ import com.vtuberagency.model.*;
 import com.vtuberagency.session.*;
 
 public class FanController {
+  public static ArrayList<Vtuber> getFollowedVTubers() {
+    User user = SessionContext.requireFan();
+    ArrayList<Vtuber> vtubers = new ArrayList<>();
+    // The query also needs user_id, bio, debut_date, managed_by, and follower_count.
+    ResultSet rows = FanFunction.getFollowedVTubers(user.getUserId());
+    if (rows == null)
+      throw new IllegalStateException("Failed to load followed VTubers.");
+
+    try {
+      while (rows.next()) {
+        int userId = rows.getInt("user_id");
+        String username = rows.getString("username");
+        String stageName = rows.getString("stage_name");
+        String bio = rows.getString("bio");
+        String statusValue = rows.getString("talent_status");
+        TalentStatus status = TalentStatus.valueOf(statusValue);
+        Date debutDate = rows.getDate("debut_date");
+        Integer managerId = rows.getInt("managed_by");
+        if (rows.wasNull())
+          managerId = null;
+        Integer followerCount = rows.getInt("follower_count");
+
+        Vtuber vtuber = new Vtuber(userId, username, stageName, bio, status,
+            debutDate, managerId, followerCount);
+        vtubers.add(vtuber);
+      }
+
+      return vtubers;
+    } catch (SQLException e) {
+      throw new IllegalStateException("Failed to load followed VTubers.", e);
+    }
+  }
+
   public static boolean followVTuber(int vtuberId) {
     User user = SessionContext.requireFan();
 
@@ -30,7 +64,7 @@ public class FanController {
     if (rows == null)
       throw new IllegalStateException("Failed to load fan profile.");
 
-    try (rows) {
+    try {
       if (!rows.next())
         throw new IllegalStateException("Fan profile not found.");
 
