@@ -1,6 +1,7 @@
 package com.vtuberagency.ui;
 
 import com.vtuberagency.controller.AuthController;
+import com.vtuberagency.model.UserRole;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
@@ -10,6 +11,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -19,6 +21,7 @@ import javafx.scene.control.TextField;
 public class RegisterController implements Initializable {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
+    @FXML private ComboBox<UserRole> roleComboBox;
     @FXML private Label errorLabel;
     @FXML private Label successLabel;
     @FXML private Button registerButton;
@@ -29,6 +32,8 @@ public class RegisterController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        roleComboBox.getItems().setAll(UserRole.values());
+        roleComboBox.setValue(UserRole.FAN);
         registered = false;
         errorLabel.setText("");
         successLabel.setText("");
@@ -44,8 +49,13 @@ public class RegisterController implements Initializable {
         }
         String username = usernameField.getText();
         String password = passwordField.getText();
+        UserRole role = roleComboBox.getValue();
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
             showRegistrationError("Enter a username and password.");
+            return;
+        }
+        if (role == null) {
+            showRegistrationError("Choose an account role.");
             return;
         }
         if (usernameField.getScene() == null) {
@@ -55,7 +65,7 @@ public class RegisterController implements Initializable {
         errorLabel.setText("");
         setSubmitting(true);
         try {
-            String message = requestRegistration(username, password);
+            String message = requestRegistration(username, password, role);
             showRegistrationResult(message);
         } catch (RuntimeException ex) {
             showRegistrationError("Could not confirm registration. Try logging in before registering again.");
@@ -66,8 +76,8 @@ public class RegisterController implements Initializable {
     }
 
     /** Delegates account creation to the backend; tests may override this boundary. */
-    protected String requestRegistration(String username, String password) {
-        return AuthController.register(username, password);
+    protected String requestRegistration(String username, String password, UserRole role) {
+        return AuthController.register(username, password, role);
     }
 
     private void showRegistrationResult(String message) {
@@ -87,6 +97,7 @@ public class RegisterController implements Initializable {
         submitting = value;
         usernameField.setDisable(value || registered);
         passwordField.setDisable(value || registered);
+        roleComboBox.setDisable(value || registered);
         registerButton.setDisable(value || registered);
         loginLink.setDisable(value);
     }
