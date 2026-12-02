@@ -494,6 +494,23 @@
     -fx-border-radius: 1;
 }
 
+.manager-page .fan-poll-progress {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+.manager-page .fan-poll-progress > .track {
+    -fx-background-color: -app-border-strong;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+}
+.manager-page .fan-poll-progress > .bar {
+    -fx-background-color: -app-blue;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999;
+    -fx-padding: 0;
+}
+
 .creator-dashboard .poll-progress {
     -fx-background-color: transparent;
     -fx-background-insets: 0;

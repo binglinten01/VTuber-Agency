@@ -202,16 +202,22 @@ mvn javafx:run
 
 Maven downloads the required Java dependencies automatically.
 
-To preview the current UI entry, the fan Stream schedule, without a database connection:
+To preview the current UI entry, Discover VTubers, without a database connection:
 
 ```bash
 mvn compile javafx:run -Djavafx.args=--ui-preview
 ```
 
 In NetBeans, use **Run Maven > Goals...** and enter `compile javafx:run -Djavafx.args=--ui-preview`.
-The manager workspace has three pages: **Content proposals**, **Stream schedule**, and **Manage VTubers**. The creator workspace has **Content proposals**, **My streams**, and **Fan polls**. Both overview dashboards have been removed; each workspace's pages link directly to its other two pages. The current startup entry is the fan Stream schedule; authenticated role-based navigation is not implemented.
-Select **Discover VTubers** in the fan sidebar to try the supplied-data preview. Following a creator changes the button to **Following** and places their row above non-followed creators; clicking it again unfollows. Each group preserves the supplied creator order. The page supports supplied fan identity, creator lists and followed IDs, plus loading/empty/error states. Follow changes are local to that page instance and reset on navigation; they do not write to PostgreSQL or update the schedule/polls pages.
+The manager workspace has three pages: **Content proposals**, **Stream schedule**, and **Manage VTubers**. The creator workspace has **Content proposals**, **My streams**, and **Fan polls**. Both overview dashboards have been removed; each workspace's pages link directly to its other two pages. The current startup entry is Discover VTubers; authenticated role-based navigation is not implemented.
+On **Discover VTubers**, following a creator changes the button to **Following** and places their row above non-followed creators; clicking it again unfollows. Each group preserves the supplied creator order. The page supports supplied fan identity, creator lists and followed IDs, plus loading/empty/error states. Follow changes are local to that page instance and reset on navigation; they do not write to PostgreSQL or update the schedule/polls pages. Select **Stream schedule** in the sidebar to try its display and Refresh behavior.
 The preview window is titled **VTuber Agency · UI preview**. This option skips database initialization and database cleanup; it does not authenticate a user or provide database operations. Running without `--ui-preview` keeps the normal database startup path and requires a configured `.env` file and PostgreSQL.
+
+The fan Stream schedule now renders supplied `Schedule` objects with titles, creator names, platforms, UTC dates, optional end times, statuses and a stream count. Opening the page and pressing **Refresh** both request results through the same background loading path, with loading, empty, success and retryable error states. The default FXML controller reads two local Luna samples created in `initialize`; Refresh rereads that preview input. It does not query saved follows or observe Discover's local buttons.
+
+The fan **Fan polls** page renders supplied `FanPollView` objects with creator, UTC deadline, option counts, percentages, and Vote buttons. Opening and **Refresh** use a background read; voting uses a background write. The default controller creates two local Luna samples, and a confirmed local vote remains visible after Refresh on the same page. Navigation creates a new page and resets that preview. `Fan_pollsController.PollOperations` is the read/vote handoff for an authenticated business adapter; saved voting and followed-only reads are not connected yet. `FanPollView` and `PollOptionView` are additive shared result classes; the creator poll preview classes remain available. All three fan FXML controller names now match their `com.vtuberagency.ui` classes.
+
+For schedule integration, configure `Stream_scheduleController(Callable<List<Schedule>>)` through an `FXMLLoader` controller factory before `load()`. The callable runs on a background thread and must return fresh, already-filtered, ordered schedules for its captured authenticated fan, or throw on failure. It must own/close its JDBC resources and avoid JavaFX controls. Supply the fan display name through `showFanProfile` after loading. The controller now resides in `com.vtuberagency.ui`; the business read and database mapping remain separate teammate work.
 
 Database connection settings will be configured separately. Do not commit database passwords or other credentials.
 
