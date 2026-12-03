@@ -33,47 +33,64 @@ public class FanFunction {
         }
     }
 
-    // Follow a VTuber
+    // Follow a VTuber (transactional)
     public static boolean followVTuber(int fanId, int vtuberId) {
         String sql = "INSERT INTO follows (fan_id, vtuber_id) VALUES (?, ?)";
-        String updateCountSql = "UPDATE vtubers SET follower_count = follower_count + 1 WHERE user_id = ?";
-        try {
-            Connection conn = connect.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setInt(1, fanId);
-            ps.setInt(2, vtuberId);
-            ps.executeUpdate();
-
-            PreparedStatement psCount = conn.prepareStatement(updateCountSql);
-            psCount.setInt(1, vtuberId);
-            psCount.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+        String updateCountSql = "UPDATE vtubers SET follower_count = COALESCE(follower_count, 0) + 1 WHERE user_id = ?";
+        return executeFollowTransaction(sql, updateCountSql, fanId, vtuberId, true);
     }
 
-    // Unfollow a VTuber
+    // Unfollow a VTuber (transactional)
     public static boolean unfollowVTuber(int fanId, int vtuberId) {
         String sql = "DELETE FROM follows WHERE fan_id = ? AND vtuber_id = ?";
-        String updateCountSql = "UPDATE vtubers SET follower_count = GREATEST(0, follower_count - 1) WHERE user_id = ?";
+        String updateCountSql = "UPDATE vtubers SET follower_count = GREATEST(0, COALESCE(follower_count, 0) - 1) WHERE user_id = ?";
+        return executeFollowTransaction(sql, updateCountSql, fanId, vtuberId, false);
+    }
+
+    // Executes a follow/unfollow mutation and follower_count update in a single transaction
+    private static boolean executeFollowTransaction(String followSql, String countSql, int fanId, int vtuberId, boolean requireAffectedRow) {
+        Connection conn = null;
         try {
-            Connection conn = connect.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setInt(1, fanId);
-            ps.setInt(2, vtuberId);
-            int rows = ps.executeUpdate();
+            conn = connect.getConnection();
+            conn.setAutoCommit(false);
+
+            int rows;
+            try (PreparedStatement ps = conn.prepareStatement(followSql)) {
+                ps.setInt(1, fanId);
+                ps.setInt(2, vtuberId);
+                rows = ps.executeUpdate();
+            }
 
             if (rows > 0) {
-                PreparedStatement psCount = conn.prepareStatement(updateCountSql);
-                psCount.setInt(1, vtuberId);
-                psCount.executeUpdate();
+                try (PreparedStatement psCount = conn.prepareStatement(countSql)) {
+                    psCount.setInt(1, vtuberId);
+                    psCount.executeUpdate();
+                }
+            } else if (requireAffectedRow) {
+                conn.rollback();
+                return false;
             }
+
+            conn.commit();
             return true;
         } catch (SQLException e) {
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ex) {
+                    ex.printStackTrace();
+                }
+            }
             e.printStackTrace();
             return false;
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true);
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 
