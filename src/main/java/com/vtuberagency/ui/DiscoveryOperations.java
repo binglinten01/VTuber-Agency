@@ -13,7 +13,7 @@ public interface DiscoveryOperations {
         }
     }
 
-    Snapshot load(String stageName) throws Exception;
+    Snapshot load() throws Exception;
 
     /** A false result can include a partially saved change; always reread before retrying. */
     boolean setFollowing(int vtuberId, boolean following) throws Exception;

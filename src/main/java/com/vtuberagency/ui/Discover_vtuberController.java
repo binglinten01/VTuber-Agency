@@ -23,7 +23,6 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -38,9 +37,6 @@ public class Discover_vtuberController implements Initializable {
     @FXML private VBox creatorsStatusBox;
     @FXML private Label creatorsStatusLabel;
     @FXML private ProgressIndicator creatorsProgress;
-    @FXML private TextField creatorSearchField;
-    @FXML private Button searchButton;
-    @FXML private Button clearSearchButton;
     @FXML private Button refreshButton;
     @FXML private Label discoveryFeedbackLabel;
 
@@ -50,7 +46,6 @@ public class Discover_vtuberController implements Initializable {
     private List<Vtuber> allVtubers = new ArrayList<>();
     private Set<Integer> followedVtuberIds = new HashSet<>();
     private Task<?> activeTask;
-    private String loadedQuery = "";
     private boolean requiresReload = true;
     private boolean closed;
 
@@ -64,11 +59,6 @@ public class Discover_vtuberController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         showFanProfile(null);
-        creatorSearchField.textProperty().addListener((observable, oldText, newText) -> {
-            if (newText.isBlank() && oldText != null && !oldText.isBlank() && activeTask == null) {
-                refreshVtubers();
-            }
-        });
         try {
             pageUser = SessionContext.requireFan();
             showFanProfile(pageUser.getUsername());
@@ -106,13 +96,11 @@ public class Discover_vtuberController implements Initializable {
         }
         int count = allVtubers.size();
         creatorSummaryLabel.setText(count + (count == 1 ? " creator" : " creators")
-                + (loadedQuery.isBlank() ? "" : " matching your search")
                 + " · " + followedVtuberIds.size() + " following in total");
         boolean empty = count == 0;
         setShown(creatorRows, !empty);
         creatorsStatusLabel.getStyleClass().remove("error-text");
-        creatorsStatusLabel.setText(empty ? loadedQuery.isBlank()
-                ? "No VTubers to discover yet." : "No VTubers match this stage name. Try another search." : "");
+        creatorsStatusLabel.setText(empty ? "No VTubers to discover yet." : "");
         setShown(creatorsProgress, false);
         setShown(creatorsStatusBox, empty);
         updateControls();
@@ -172,10 +160,9 @@ public class Discover_vtuberController implements Initializable {
 
     public void refreshVtubers() {
         if (activeTask != null || !hasCurrentSession() || operations == null) return;
-        String query = creatorSearchField.getText().trim();
         showFeedback(null, false);
         showVtubersLoading();
-        start(new LoadTask(query));
+        start(new LoadTask());
     }
 
     private void changeFollowing(int vtuberId) {
@@ -186,8 +173,7 @@ public class Discover_vtuberController implements Initializable {
         creatorsStatusLabel.setText(following ? "Saving follow…" : "Saving unfollow…");
         setShown(creatorsProgress, true);
         setShown(creatorsStatusBox, true);
-        // Read back the same search, even if the input contains an unsubmitted edit.
-        start(new FollowTask(vtuberId, following, loadedQuery));
+        start(new FollowTask(vtuberId, following));
     }
 
     public void showVtubersLoading() {
@@ -223,9 +209,6 @@ public class Discover_vtuberController implements Initializable {
 
     private void updateControls() {
         boolean disabled = operations == null || activeTask != null || !hasCurrentSession();
-        creatorSearchField.setDisable(disabled);
-        searchButton.setDisable(disabled);
-        clearSearchButton.setDisable(disabled);
         refreshButton.setDisable(disabled);
         for (Node row : creatorRows.getChildren()) row.setDisable(disabled || requiresReload);
     }
@@ -249,8 +232,7 @@ public class Discover_vtuberController implements Initializable {
         FanRequestQueue.execute(task);
     }
 
-    private void applySnapshot(Snapshot snapshot, String query) {
-        loadedQuery = query;
+    private void applySnapshot(Snapshot snapshot) {
         requiresReload = false;
         showFanProfile(snapshot.fanName());
         showVtubers(snapshot.creators(), new ArrayList<>(snapshot.followedIds()));
@@ -273,16 +255,14 @@ public class Discover_vtuberController implements Initializable {
     }
 
     private class LoadTask extends Task<Snapshot> {
-        private final String query;
-        LoadTask(String query) { this.query = query; }
         @Override protected Snapshot call() throws Exception {
             if (isCancelled()) return null;
-            return operations.load(query);
+            return operations.load();
         }
         @Override protected void succeeded() {
             if (!canComplete(this)) return;
             activeTask = null;
-            applySnapshot(getValue(), query);
+            applySnapshot(getValue());
         }
         @Override protected void failed() {
             if (!canComplete(this)) return;
@@ -296,25 +276,23 @@ public class Discover_vtuberController implements Initializable {
     private class FollowTask extends Task<FollowResult> {
         private final int vtuberId;
         private final boolean following;
-        private final String query;
-        FollowTask(int vtuberId, boolean following, String query) {
+        FollowTask(int vtuberId, boolean following) {
             this.vtuberId = vtuberId;
             this.following = following;
-            this.query = query;
         }
         @Override protected FollowResult call() throws Exception {
             if (isCancelled()) return null;
             boolean saved = operations.setFollowing(vtuberId, following);
             if (isCancelled()) return null;
             Snapshot snapshot = null;
-            try { snapshot = operations.load(query); } catch (Exception ex) { /* Keep the action outcome. */ }
+            try { snapshot = operations.load(); } catch (Exception ex) { /* Keep the action outcome. */ }
             return new FollowResult(saved, snapshot);
         }
         @Override protected void succeeded() {
             if (!canComplete(this)) return;
             activeTask = null;
             FollowResult result = getValue();
-            if (result.snapshot() != null) applySnapshot(result.snapshot(), query);
+            if (result.snapshot() != null) applySnapshot(result.snapshot());
             else {
                 requiresReload = true;
                 setShown(creatorsProgress, false);
@@ -343,12 +321,7 @@ public class Discover_vtuberController implements Initializable {
         }
     }
 
-    @FXML private void handleSearch() { refreshVtubers(); }
     @FXML private void handleRefresh() { refreshVtubers(); }
-    @FXML private void handleClearSearch() {
-        creatorSearchField.clear();
-        refreshVtubers();
-    }
 
     @FXML
     private void handleOpenSchedule(ActionEvent event) throws IOException {
