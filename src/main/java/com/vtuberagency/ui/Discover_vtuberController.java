@@ -1,5 +1,6 @@
 package com.vtuberagency.ui;
 
+import com.vtuberagency.controller.FanController;
 import com.vtuberagency.model.User;
 import com.vtuberagency.model.Vtuber;
 import com.vtuberagency.session.SessionContext;
@@ -24,7 +25,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/** Read-only creator list; typed backend loading is tracked in FAN-BACKEND-TODO.md. */
+/** Read-only creator list using the existing all-VTubers business method. */
 public class Discover_vtuberController implements Initializable {
     @FXML private Label fanNameLabel;
     @FXML private Label fanProfileNameLabel;
@@ -55,10 +56,6 @@ public class Discover_vtuberController implements Initializable {
         try {
             pageUser = SessionContext.requireFan();
             showFanProfile(pageUser.getUsername());
-            if (suppliedOperations == null) {
-                showVtubersError("The creator list is not available yet.");
-                return;
-            }
             refreshVtubers();
         } catch (SecurityException ex) {
             showVtubersError("Sign in as a fan to view creators.");
@@ -147,16 +144,21 @@ public class Discover_vtuberController implements Initializable {
         return initials.toUpperCase(Locale.ROOT);
     }
 
-    /** Requests one read only; normal production loading awaits the typed backend method. */
+    /** Reload all creators through the business controller, or a supplied UI-check source. */
     public void refreshVtubers() {
-        if (busy || !hasCurrentSession() || suppliedOperations == null) {
+        if (busy || !canApplyResponse()) {
             return;
         }
         busy = true;
         showVtubersLoading();
         try {
             requirePageSession();
-            ArrayList<Vtuber> creators = suppliedOperations.load();
+            ArrayList<Vtuber> creators;
+            if (suppliedOperations == null) {
+                creators = FanController.getAllVTubers();
+            } else {
+                creators = suppliedOperations.load();
+            }
             if (canApplyResponse()) {
                 showFanProfile(pageUser.getUsername());
                 showVtubers(creators);
@@ -194,7 +196,7 @@ public class Discover_vtuberController implements Initializable {
     }
 
     private void updateControls() {
-        refreshButton.setDisable(suppliedOperations == null || busy || !hasCurrentSession());
+        refreshButton.setDisable(busy || !hasCurrentSession());
     }
 
     private boolean hasCurrentSession() {
