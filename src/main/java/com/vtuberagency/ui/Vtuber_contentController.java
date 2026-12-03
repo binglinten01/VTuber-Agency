@@ -2,6 +2,10 @@ package com.vtuberagency.ui;
 
 import com.vtuberagency.controller.ScheduleController;
 import com.vtuberagency.model.Schedule;
+import com.vtuberagency.model.User;
+import com.vtuberagency.session.SessionContext;
+import com.vtuberagency.ui.ExistingCreatorStreamOperations.Result;
+import com.vtuberagency.ui.ExistingCreatorStreamOperations.ChangeResult;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.Timestamp;
@@ -16,7 +20,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -25,6 +31,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
@@ -36,10 +45,16 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
-/** My streams display and local scheduling preview. No database operations. */
+/** Creator stream display and saved scheduling through existing backend operations. */
 public class Vtuber_contentController implements Initializable {
-    private static final int PREVIEW_VTUBER_ID = 1;
-    private static final String PREVIEW_VTUBER_NAME = "Luna Vale";
+    public interface StreamOperations {
+        Result load() throws Exception;
+        boolean add(String title, Timestamp start, String platform) throws Exception;
+        boolean reschedule(int scheduleId, Timestamp start) throws Exception;
+        boolean cancel(int scheduleId) throws Exception;
+    }
+
+    private enum StreamAction { CREATE, RESCHEDULE, CANCEL }
     private static final DateTimeFormatter DATE_INPUT = DateTimeFormatter
             .ofPattern("MM/dd/uuuu", Locale.ENGLISH).withResolverStyle(ResolverStyle.STRICT);
     private static final DateTimeFormatter DATE_DISPLAY = DateTimeFormatter
@@ -57,29 +72,47 @@ public class Vtuber_contentController implements Initializable {
     @FXML private ComboBox<String> platformComboBox;
     @FXML private DatePicker streamDatePicker;
     @FXML private TextField startTimeField;
-    @FXML private TextField endTimeField;
     @FXML private Button scheduleStreamButton;
     @FXML private Label formFeedbackLabel;
+    @FXML private Button refreshButton;
+    @FXML private Button cancelEditingButton;
+    @FXML private Label formTitleLabel;
+    @FXML private Label creatorNameLabel;
+    @FXML private Label creatorHeadingLabel;
+    @FXML private Label creatorAvatarLabel;
 
     private List<Schedule> displayedStreams = new ArrayList<Schedule>();
-    private int nextPreviewId = -1;
+    private final StreamOperations suppliedOperations;
+    private StreamOperations operations;
+    private User pageUser;
+    private Task<?> activeTask;
+    private Integer editingScheduleId;
+    private boolean requiresRefresh = true;
+    private boolean closed;
+
+    public Vtuber_contentController() { this(null); }
+
+    public Vtuber_contentController(StreamOperations operations) {
+        suppliedOperations = operations;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         streamDatePicker.setConverter(new StreamDateConverter());
         platformComboBox.getItems().addAll("YouTube", "Twitch");
-        LocalDate firstDate = LocalDate.now(ZoneOffset.UTC).plusDays(1);
-        List<Schedule> streams = new ArrayList<Schedule>();
-        streams.add(new Schedule(1, PREVIEW_VTUBER_ID, "Cozy co-op night",
-                toTimestamp(firstDate, LocalTime.of(19, 0)), "YouTube", PREVIEW_VTUBER_NAME,
-                toTimestamp(firstDate, LocalTime.of(21, 0))));
-        streams.add(new Schedule(2, PREVIEW_VTUBER_ID, "Pixel quest: chapter two",
-                toTimestamp(firstDate.plusDays(1), LocalTime.of(20, 0)), "Twitch", PREVIEW_VTUBER_NAME,
-                toTimestamp(firstDate.plusDays(1), LocalTime.of(22, 0))));
-        streams.add(new Schedule(3, PREVIEW_VTUBER_ID, "Sunday sketchbook",
-                toTimestamp(firstDate.plusDays(2), LocalTime.of(16, 0)), "YouTube", PREVIEW_VTUBER_NAME,
-                toTimestamp(firstDate.plusDays(2), LocalTime.of(18, 0))));
-        showStreams(streams);
+        showCreatorName(null);
+        try {
+            pageUser = SessionContext.requireVtuber();
+            showCreatorName(pageUser.getUsername());
+            if (suppliedOperations == null) {
+                operations = new ExistingCreatorStreamOperations(pageUser.getUserId(), pageUser.getUsername());
+            } else {
+                operations = suppliedOperations;
+            }
+            refreshStreams();
+        } catch (SecurityException ex) {
+            showStreamsError("Sign in as a VTuber to manage your streams.");
+        }
     }
 
     /**
@@ -87,7 +120,7 @@ public class Vtuber_contentController implements Initializable {
      * Call on the JavaFX thread after FXML loading. Supply non-null list/objects/title/platform/start
      * and unique schedule IDs. End timestamps and creator names may be null.
      * The caller selects this creator's streams.
-     * Form additions remain local preview changes, even when actual results are displayed.
+     * Rendering does not mutate the supplied models or save changes.
      */
     public void showStreams(List<Schedule> streams) {
         displayedStreams = new ArrayList<Schedule>(streams);
@@ -105,7 +138,7 @@ public class Vtuber_contentController implements Initializable {
         streamHeader.setManaged(true);
         streamRows.setVisible(true);
         streamRows.setManaged(true);
-        setFormDisabled(false);
+        updateControls();
         String streamWord = " streams";
         if (displayedStreams.size() == 1) {
             streamWord = " stream";
@@ -131,7 +164,7 @@ public class Vtuber_contentController implements Initializable {
         row.setHgap(8);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPadding(new Insets(16, 8, 16, 8));
-        for (double width : new double[] {56, 44}) {
+        for (double width : new double[] {43, 32, 25}) {
             ColumnConstraints column = new ColumnConstraints();
             column.setMinWidth(0);
             column.setPercentWidth(width);
@@ -157,6 +190,23 @@ public class Vtuber_contentController implements Initializable {
         schedule.setMinWidth(0);
         row.add(schedule, 1, 0);
 
+        Button reschedule = new Button("Reschedule");
+        reschedule.setId("rescheduleStream-" + stream.getScheduleId());
+        reschedule.setWrapText(true);
+        reschedule.setMinWidth(0);
+        reschedule.setAccessibleText("Reschedule " + stream.getTitle());
+        reschedule.setOnAction(new RescheduleHandler(stream.getScheduleId()));
+        Button cancel = new Button("Cancel stream");
+        cancel.setId("cancelStream-" + stream.getScheduleId());
+        cancel.setWrapText(true);
+        cancel.setMinWidth(0);
+        cancel.getStyleClass().add("reject");
+        cancel.setAccessibleText("Cancel stream " + stream.getTitle());
+        cancel.setOnAction(new CancelStreamHandler(stream.getScheduleId()));
+        VBox actions = new VBox(6, reschedule, cancel);
+        actions.setMinWidth(0);
+        row.add(actions, 2, 0);
+
         return row;
     }
 
@@ -164,20 +214,17 @@ public class Vtuber_contentController implements Initializable {
         return Timestamp.from(LocalDateTime.of(date, time).toInstant(ZoneOffset.UTC));
     }
 
-    private boolean hasScheduleId(int id) {
+    private Schedule findStream(int id) {
         for (Schedule stream : displayedStreams) {
             if (stream.getScheduleId() == id) {
-                return true;
+                return stream;
             }
         }
-        return false;
+        return null;
     }
 
     private String formatTimeRange(Schedule stream) {
         String text = stream.getScheduledAt().toInstant().atZone(ZoneOffset.UTC).format(TIME_FORMAT);
-        if (stream.getEndsAt() != null) {
-            text = text + "–" + stream.getEndsAt().toInstant().atZone(ZoneOffset.UTC).format(TIME_FORMAT);
-        }
         return text + " UTC";
     }
 
@@ -190,6 +237,9 @@ public class Vtuber_contentController implements Initializable {
     }
 
     private void showStreamStatus(String message, boolean loading, boolean error) {
+        if (loading || error) {
+            requiresRefresh = true;
+        }
         displayedStreams = new ArrayList<Schedule>();
         streamRows.getChildren().clear();
         streamSummaryLabel.setText("");
@@ -207,21 +257,20 @@ public class Vtuber_contentController implements Initializable {
         streamsProgress.setManaged(loading);
         streamsStatusBox.setVisible(true);
         streamsStatusBox.setManaged(true);
-        setFormDisabled(loading || error);
+        updateControls();
     }
 
     private void setFormDisabled(boolean disabled) {
-        streamTitleField.setDisable(disabled);
-        platformComboBox.setDisable(disabled);
+        streamTitleField.setDisable(disabled || editingScheduleId != null);
+        platformComboBox.setDisable(disabled || editingScheduleId != null);
         streamDatePicker.setDisable(disabled);
         startTimeField.setDisable(disabled);
-        endTimeField.setDisable(disabled);
         scheduleStreamButton.setDisable(disabled);
     }
 
     @FXML
     private void handleScheduleStream() {
-        if (scheduleStreamButton.isDisabled()) {
+        if (scheduleStreamButton.isDisabled() || !canWrite()) {
             return;
         }
         String title = streamTitleField.getText().trim();
@@ -240,16 +289,14 @@ public class Vtuber_contentController implements Initializable {
             return;
         }
         LocalTime startTime;
-        LocalTime endTime;
         try {
             startTime = LocalTime.parse(startTimeField.getText().trim(), TIME_FORMAT);
-            endTime = LocalTime.parse(endTimeField.getText().trim(), TIME_FORMAT);
         } catch (DateTimeParseException exception) {
-            showFormFeedback("Enter both times in 24-hour HH:mm, from 00:00 to 23:59 (UTC).", true);
+            showFormFeedback("Enter a start time in 24-hour HH:mm, from 00:00 to 23:59 (UTC).", true);
             return;
         }
         LocalDateTime startsAt = LocalDateTime.of(date, startTime);
-        Timestamp scheduledAt = Timestamp.from(startsAt.toInstant(ZoneOffset.UTC));
+        Timestamp scheduledAt = toTimestamp(date, startTime);
         List<String> errors = ScheduleController.validateScheduleInput(title, scheduledAt, platform);
         if (!errors.isEmpty()) {
             showFormFeedback(String.join("\n", errors), true);
@@ -259,34 +306,32 @@ public class Vtuber_contentController implements Initializable {
             showFormFeedback("Choose a platform from the list.", true);
             return;
         }
-        if (!endTime.isAfter(startTime)) {
-            showFormFeedback("End time must be later than start time on the same day.", true);
-            return;
-        }
         if (!startsAt.isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
             showFormFeedback("Choose a future start date and time (UTC).", true);
             return;
         }
-        while (hasScheduleId(nextPreviewId)) {
-            nextPreviewId--;
+        StreamAction action = StreamAction.CREATE;
+        int scheduleId = 0;
+        if (editingScheduleId != null) {
+            action = StreamAction.RESCHEDULE;
+            scheduleId = editingScheduleId;
         }
-        Schedule stream = new Schedule(nextPreviewId, PREVIEW_VTUBER_ID, title,
-                scheduledAt, platform, PREVIEW_VTUBER_NAME, toTimestamp(date, endTime));
-        nextPreviewId--;
-        displayedStreams.add(stream);
-        showStreams(displayedStreams);
-        clearForm();
-        showFormFeedback("Added to this preview. The stream has not been saved to your calendar.", false);
+        showFormFeedback("Saving stream…", false);
+        start(new ChangeTask(operations, action, scheduleId, title, scheduledAt, platform));
     }
 
     private void clearForm() {
+        editingScheduleId = null;
+        formTitleLabel.setText("Schedule a stream");
+        scheduleStreamButton.setText("+  Schedule stream");
         streamTitleField.clear();
         platformComboBox.setValue(null);
+        platformComboBox.getItems().setAll("YouTube", "Twitch");
         streamDatePicker.setValue(null);
         streamDatePicker.getEditor().clear();
         startTimeField.clear();
-        endTimeField.clear();
         clearFormFeedback();
+        updateControls();
     }
 
     private void showFormFeedback(String message, boolean error) {
@@ -304,6 +349,274 @@ public class Vtuber_contentController implements Initializable {
         formFeedbackLabel.getStyleClass().remove("error-text");
         formFeedbackLabel.setVisible(false);
         formFeedbackLabel.setManaged(false);
+    }
+
+    private void showCreatorName(String name) {
+        if (name == null || name.isBlank()) {
+            name = "Creator";
+        }
+        name = name.trim();
+        creatorNameLabel.setText(name);
+        creatorHeadingLabel.setText(name);
+        String[] words = name.split("\\s+");
+        String initials = words[0].substring(0, words[0].offsetByCodePoints(0, 1));
+        if (words.length > 1) {
+            String last = words[words.length - 1];
+            initials += last.substring(0, last.offsetByCodePoints(0, 1));
+        }
+        creatorAvatarLabel.setText(initials.toUpperCase(Locale.ROOT));
+    }
+
+    private boolean hasCurrentSession() {
+        return !closed && pageUser != null && SessionContext.getUser() == pageUser;
+    }
+
+    private boolean canWrite() {
+        return hasCurrentSession() && operations != null && activeTask == null && !requiresRefresh;
+    }
+
+    private void updateControls() {
+        boolean unavailable = activeTask != null || !hasCurrentSession();
+        refreshButton.setDisable(unavailable);
+        streamRows.setDisable(unavailable || requiresRefresh);
+        setFormDisabled(unavailable || requiresRefresh);
+        cancelEditingButton.setDisable(unavailable);
+        cancelEditingButton.setVisible(editingScheduleId != null);
+        cancelEditingButton.setManaged(editingScheduleId != null);
+    }
+
+    public void refreshStreams() {
+        if (!hasCurrentSession() || operations == null || activeTask != null) {
+            return;
+        }
+        showStreamsLoading();
+        start(new LoadTask(operations));
+    }
+
+    @FXML private void handleRefresh() { refreshStreams(); }
+    @FXML private void handleCancelEditing() { clearForm(); }
+
+    private void beginReschedule(int scheduleId) {
+        if (!canWrite()) {
+            return;
+        }
+        Schedule stream = findStream(scheduleId);
+        if (stream == null) {
+            return;
+        }
+        clearForm();
+        editingScheduleId = scheduleId;
+        formTitleLabel.setText("Reschedule stream");
+        scheduleStreamButton.setText("Save new time");
+        streamTitleField.setText(stream.getTitle());
+        if (!platformComboBox.getItems().contains(stream.getPlatform())) {
+            platformComboBox.getItems().add(stream.getPlatform());
+        }
+        platformComboBox.setValue(stream.getPlatform());
+        LocalDateTime start = LocalDateTime.ofInstant(stream.getScheduledAt().toInstant(), ZoneOffset.UTC);
+        streamDatePicker.setValue(start.toLocalDate());
+        startTimeField.setText(start.toLocalTime().format(TIME_FORMAT));
+        updateControls();
+    }
+
+    private void cancelStream(int scheduleId) {
+        if (!canWrite()) {
+            return;
+        }
+        Schedule stream = findStream(scheduleId);
+        if (stream == null || !confirmCancellation(stream) || !canWrite()) {
+            return;
+        }
+        showFormFeedback("Cancelling stream…", false);
+        start(new ChangeTask(operations, StreamAction.CANCEL, scheduleId, null, null, null));
+    }
+
+    protected boolean confirmCancellation(Schedule stream) {
+        ButtonType confirm = new ButtonType("Cancel stream", ButtonBar.ButtonData.OK_DONE);
+        Alert dialog = new Alert(Alert.AlertType.CONFIRMATION,
+                "Remove this stream from your saved schedule?", confirm, ButtonType.CANCEL);
+        dialog.setTitle("Cancel stream");
+        dialog.setHeaderText(stream.getTitle());
+        if (streamRows.getScene() != null && streamRows.getScene().getWindow() != null) {
+            dialog.initOwner(streamRows.getScene().getWindow());
+        }
+        return dialog.showAndWait().orElse(ButtonType.CANCEL) == confirm;
+    }
+
+    private void start(Task<?> task) {
+        activeTask = task;
+        updateControls();
+        FanRequestQueue.execute(task);
+    }
+
+    private boolean canComplete(Task<?> task) {
+        if (closed || activeTask != task) {
+            return false;
+        }
+        if (!hasCurrentSession()) {
+            deactivate();
+            showCreatorName(null);
+            showStreamsError("Your session changed. Sign in as a VTuber to manage streams.");
+            return false;
+        }
+        return true;
+    }
+
+    private void applyResult(Result result) {
+        requiresRefresh = false;
+        showCreatorName(result.getCreatorName());
+        showStreams(result.getStreams());
+        if (editingScheduleId != null) {
+            Schedule editing = findStream(editingScheduleId);
+            if (editing == null) {
+                clearForm();
+                showFormFeedback("The selected stream is no longer in your upcoming schedule.", false);
+            } else {
+                streamTitleField.setText(editing.getTitle());
+                if (!platformComboBox.getItems().contains(editing.getPlatform())) {
+                    platformComboBox.getItems().add(editing.getPlatform());
+                }
+                platformComboBox.setValue(editing.getPlatform());
+            }
+        }
+    }
+
+    private void deactivate() {
+        closed = true;
+        if (activeTask != null) {
+            Task<?> task = activeTask;
+            activeTask = null;
+            task.cancel(false);
+        }
+        updateControls();
+    }
+
+    private class LoadTask extends Task<Result> {
+        private final StreamOperations requestOperations;
+        LoadTask(StreamOperations operations) { requestOperations = operations; }
+
+        @Override protected Result call() throws Exception {
+            if (isCancelled()) {
+                return null;
+            }
+            Result result = requestOperations.load();
+            if (result == null) {
+                throw new IllegalStateException("Stream results must not be null.");
+            }
+            return result;
+        }
+        @Override protected void succeeded() {
+            if (canComplete(this)) {
+                activeTask = null;
+                applyResult(getValue());
+            }
+        }
+        @Override protected void failed() {
+            if (canComplete(this)) {
+                activeTask = null;
+                showStreamsError("Could not load your streams. Try Refresh.");
+            }
+        }
+    }
+
+    private class ChangeTask extends Task<ChangeResult> {
+        private final StreamOperations requestOperations;
+        private final StreamAction action;
+        private final int scheduleId;
+        private final String title;
+        private final Timestamp start;
+        private final String platform;
+
+        ChangeTask(StreamOperations operations, StreamAction action, int scheduleId,
+                String title, Timestamp start, String platform) {
+            requestOperations = operations;
+            this.action = action;
+            this.scheduleId = scheduleId;
+            this.title = title;
+            this.start = start == null ? null : Timestamp.from(start.toInstant());
+            this.platform = platform;
+        }
+
+        @Override protected ChangeResult call() throws Exception {
+            if (isCancelled()) {
+                return null;
+            }
+            boolean confirmed;
+            switch (action) {
+                case CREATE:
+                    confirmed = requestOperations.add(title, start, platform);
+                    break;
+                case RESCHEDULE:
+                    confirmed = requestOperations.reschedule(scheduleId, start);
+                    break;
+                case CANCEL:
+                    confirmed = requestOperations.cancel(scheduleId);
+                    break;
+                default:
+                    throw new IllegalStateException("Unknown stream action.");
+            }
+            if (!confirmed || isCancelled()) {
+                return new ChangeResult(confirmed, null);
+            }
+            try {
+                return new ChangeResult(true, requestOperations.load());
+            } catch (Exception ex) {
+                return new ChangeResult(true, null);
+            }
+        }
+
+        @Override protected void succeeded() {
+            if (!canComplete(this)) {
+                return;
+            }
+            activeTask = null;
+            ChangeResult change = getValue();
+            if (!change.isConfirmed()) {
+                showUnconfirmedChange();
+                return;
+            }
+            if (action != StreamAction.CANCEL || (editingScheduleId != null && editingScheduleId == scheduleId)) {
+                clearForm();
+            }
+            String saved = "Stream saved.";
+            if (action == StreamAction.RESCHEDULE) {
+                saved = "Stream rescheduled.";
+            } else if (action == StreamAction.CANCEL) {
+                saved = "Stream cancelled.";
+            }
+            if (change.getResult() == null) {
+                showStreamsError("Could not reload your streams. Try Refresh.");
+                showFormFeedback(saved + " The list could not be refreshed. Refresh before making another change.", true);
+            } else {
+                applyResult(change.getResult());
+                showFormFeedback(saved, false);
+            }
+        }
+
+        @Override protected void failed() {
+            if (canComplete(this)) {
+                activeTask = null;
+                showUnconfirmedChange();
+            }
+        }
+    }
+
+    private void showUnconfirmedChange() {
+        requiresRefresh = true;
+        updateControls();
+        showFormFeedback("Change not confirmed. Your draft is kept. Refresh and check your saved streams before trying again.", true);
+    }
+
+    private class RescheduleHandler implements EventHandler<ActionEvent> {
+        private final int scheduleId;
+        RescheduleHandler(int scheduleId) { this.scheduleId = scheduleId; }
+        @Override public void handle(ActionEvent event) { beginReschedule(scheduleId); }
+    }
+
+    private class CancelStreamHandler implements EventHandler<ActionEvent> {
+        private final int scheduleId;
+        CancelStreamHandler(int scheduleId) { this.scheduleId = scheduleId; }
+        @Override public void handle(ActionEvent event) { cancelStream(scheduleId); }
     }
 
     /** Strict calendar text conversion shared by the editor and submit handler. */
@@ -328,6 +641,7 @@ public class Vtuber_contentController implements Initializable {
     @FXML
     private void handleOpenPolls(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/vtuber_polls.fxml"));
+        deactivate();
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }
@@ -335,12 +649,17 @@ public class Vtuber_contentController implements Initializable {
     @FXML
     private void handleOpenProposals(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/vtuber_proposal.fxml"));
+        deactivate();
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }
 
     @FXML
     private void handleLogout(ActionEvent event) {
-        LogoutNavigation.logout(event);
+        LogoutNavigation.logout(event, new StreamLogoutAction());
+    }
+
+    private class StreamLogoutAction implements Runnable {
+        @Override public void run() { deactivate(); }
     }
 }

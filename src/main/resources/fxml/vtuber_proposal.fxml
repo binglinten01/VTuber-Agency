@@ -36,7 +36,7 @@
           </padding>
           <children>
             <Label styleClass="sidebar-caption" text="CREATOR STUDIO" />
-            <Label styleClass="sidebar-name" text="Vtuber agency" />
+            <Label fx:id="creatorHeadingLabel" styleClass="sidebar-name" text="Creator" />
           </children>
         </VBox>
         <!-- Navigation menu -->
@@ -78,9 +78,9 @@
           </graphic>
         </Button>
         <HBox alignment="CENTER_LEFT" spacing="10" styleClass="manager-profile">
-          <Label styleClass="avatar, violet" text="LV" />
+          <Label fx:id="creatorAvatarLabel" styleClass="avatar, violet" text="C" />
           <VBox spacing="1">
-            <Label fx:id="managerNameLabel" styleClass="sidebar-name" text="Luna  Vale" />
+            <Label fx:id="creatorNameLabel" styleClass="sidebar-name" text="Creator" />
             <Label styleClass="muted-text" text="Creator" />
           </VBox>
         </HBox>
@@ -111,7 +111,11 @@
                 <!-- Proposal list -->
                 <VBox maxHeight="-Infinity" minWidth="0.0" spacing="20.0" styleClass="card" GridPane.columnIndex="0">
                   <children>
-                    <Label styleClass="section-title" text="My proposals" />
+                    <HBox alignment="CENTER_LEFT" spacing="12.0">
+                      <Label styleClass="section-title" text="My proposals" />
+                      <Region HBox.hgrow="ALWAYS" />
+                      <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload your saved proposals and review decisions." />
+                    </HBox>
                     <Label fx:id="listSummaryLabel" styleClass="muted-text" wrapText="true" />
                     <VBox minWidth="0.0">
                       <children>
@@ -158,7 +162,7 @@
                 <VBox maxHeight="-Infinity" minWidth="0.0" spacing="20.0" styleClass="card" GridPane.columnIndex="1">
                   <children>
                     <Label styleClass="section-title" text="New proposal" />
-                    <Label minWidth="0.0" styleClass="muted-text" text="Preview only: proposals are not sent for review. Changes last until you leave this page." wrapText="true" />
+                    <Label minWidth="0.0" styleClass="muted-text" text="Submit your idea for review. Refresh your proposals to see saved decisions and feedback." wrapText="true" />
                     <VBox spacing="8.0">
                       <children>
                         <Label text="Proposal title" />
