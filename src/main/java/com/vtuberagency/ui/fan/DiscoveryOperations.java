@@ -1,4 +1,4 @@
-package com.vtuberagency.ui;
+package com.vtuberagency.ui.fan;
 
 import com.vtuberagency.model.Vtuber;
 import java.util.ArrayList;

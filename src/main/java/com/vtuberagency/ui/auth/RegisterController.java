@@ -1,4 +1,4 @@
-package com.vtuberagency.ui;
+package com.vtuberagency.ui.auth;
 
 import com.vtuberagency.controller.AuthController;
 import com.vtuberagency.model.UserRole;

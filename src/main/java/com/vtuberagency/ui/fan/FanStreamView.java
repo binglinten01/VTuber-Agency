@@ -1,4 +1,4 @@
-package com.vtuberagency.ui;
+package com.vtuberagency.ui.fan;
 
 import java.sql.Timestamp;
 

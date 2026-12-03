@@ -1,6 +1,7 @@
 package com.vtuberagency.ui.manager;
 
-import com.vtuberagency.ui.LogoutNavigation;
+import com.vtuberagency.ui.shared.LogoutNavigation;
+import com.vtuberagency.ui.shared.ProfileController;
 import com.vtuberagency.controller.ProposalController;
 import com.vtuberagency.controller.ProposalController.ReviewOperations;
 import com.vtuberagency.model.ContentProposal;
@@ -85,6 +86,7 @@ public class Manager_Review_proposalsController implements Initializable {
     private Button rejectButton;
 
     @FXML private Button refreshButton;
+    @FXML private Button viewProfileButton;
     @FXML private Label proposalsStatusLabel;
     @FXML private ProgressIndicator proposalsProgress;
     @FXML private Label pageFeedbackLabel;
@@ -396,6 +398,7 @@ public class Manager_Review_proposalsController implements Initializable {
 
     private void setBusy(boolean busy) {
         this.busy = busy;
+        viewProfileButton.setDisable(busy || !hasCurrentSession());
         refreshButton.setDisable(busy);
         proposalRows.setDisable(busy);
         reviewNoteArea.setDisable(busy);
@@ -536,7 +539,23 @@ public class Manager_Review_proposalsController implements Initializable {
     }
 
     @FXML
-    private void handleLogout(ActionEvent event) {
-        LogoutNavigation.logout(event, this::deactivate);
+    private void handleOpenProfile(ActionEvent event) throws IOException {
+        if (busy || !hasCurrentSession()) {
+            return;
+        }
+        ProfileController.open(event, "/fxml/Manager-Review-proposals.fxml", new PageExitAction());
     }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event, new PageExitAction());
+    }
+
+    private class PageExitAction implements Runnable {
+        @Override
+        public void run() {
+            deactivate();
+        }
+    }
+
 }

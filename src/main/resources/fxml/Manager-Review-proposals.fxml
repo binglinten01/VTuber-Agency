@@ -68,6 +68,9 @@
       </VBox>
 
       <Region VBox.vgrow="ALWAYS" />
+      <Button fx:id="viewProfileButton" accessibleHelp="View your saved account profile." graphicTextGap="12" maxWidth="Infinity" minHeight="44" onAction="#handleOpenProfile" styleClass="nav-button" text="View profile">
+        <graphic><SVGPath content="M9 8a3 3 0 1 0 0-6a3 3 0 0 0 0 6 M3 17v-2a6 6 0 0 1 12 0v2" styleClass="line-icon" /></graphic>
+      </Button>
       <Button fx:id="logoutButton" accessibleHelp="Sign out and return to Login." graphicTextGap="12.0" maxWidth="Infinity" minHeight="44.0" onAction="#handleLogout" styleClass="nav-button" text="Log out">
         <graphic>
           <SVGPath content="M7 3H2v12h5 M10 5l4 4-4 4 M5 9h9" styleClass="line-icon" />

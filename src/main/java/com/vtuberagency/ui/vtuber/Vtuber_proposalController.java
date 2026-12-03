@@ -1,10 +1,12 @@
-package com.vtuberagency.ui;
+package com.vtuberagency.ui.vtuber;
 
 import com.vtuberagency.controller.ProposalController;
 import com.vtuberagency.model.ContentProposal;
 import com.vtuberagency.model.ProposalStatus;
 import com.vtuberagency.model.User;
 import com.vtuberagency.session.SessionContext;
+import com.vtuberagency.ui.shared.LogoutNavigation;
+import com.vtuberagency.ui.shared.ProfileController;
 import java.io.IOException;
 import java.net.URL;
 import java.time.ZoneOffset;
@@ -63,6 +65,7 @@ public class Vtuber_proposalController implements Initializable {
     @FXML private Button submitProposalButton;
     @FXML private Label formFeedbackLabel;
     @FXML private Button refreshButton;
+    @FXML private Button viewProfileButton;
     @FXML private Label creatorNameLabel;
     @FXML private Label creatorHeadingLabel;
     @FXML private Label creatorAvatarLabel;
@@ -432,6 +435,7 @@ public class Vtuber_proposalController implements Initializable {
     private void updateControls() {
         boolean unavailable = busy || !hasCurrentSession();
         refreshButton.setDisable(unavailable);
+        viewProfileButton.setDisable(unavailable);
         proposalRows.setDisable(unavailable);
         setFormDisabled(unavailable || requiresRefresh);
     }
@@ -477,11 +481,19 @@ public class Vtuber_proposalController implements Initializable {
     }
 
     @FXML
-    private void handleLogout(ActionEvent event) {
-        LogoutNavigation.logout(event, new ProposalLogoutAction());
+    private void handleOpenProfile(ActionEvent event) throws IOException {
+        if (busy || !hasCurrentSession()) {
+            return;
+        }
+        ProfileController.open(event, "/fxml/vtuber_proposal.fxml", new PageExitAction());
     }
 
-    private class ProposalLogoutAction implements Runnable {
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event, new PageExitAction());
+    }
+
+    private class PageExitAction implements Runnable {
         @Override public void run() { deactivate(); }
     }
 

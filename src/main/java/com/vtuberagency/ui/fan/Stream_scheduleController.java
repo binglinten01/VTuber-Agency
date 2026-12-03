@@ -1,5 +1,8 @@
-package com.vtuberagency.ui;
+package com.vtuberagency.ui.fan;
 
+import com.vtuberagency.ui.shared.ProfileController;
+import com.vtuberagency.ui.shared.LogoutNavigation;
+import com.vtuberagency.ui.fan.FanStreamView;
 import com.vtuberagency.controller.FanController;
 import com.vtuberagency.controller.ScheduleController;
 import com.vtuberagency.model.Schedule;
@@ -51,6 +54,7 @@ public class Stream_scheduleController implements Initializable {
     @FXML private Label streamsStatusLabel;
     @FXML private ProgressIndicator streamsProgress;
     @FXML private Button refreshButton;
+    @FXML private Button viewProfileButton;
     @FXML private ComboBox<Vtuber> creatorComboBox;
     @FXML private Label selectedCreatorLabel;
 
@@ -313,6 +317,7 @@ public class Stream_scheduleController implements Initializable {
     private void updateControls() {
         boolean unavailable = busy || !hasCurrentSession();
         refreshButton.setDisable(unavailable);
+        viewProfileButton.setDisable(unavailable);
         creatorComboBox.setDisable(unavailable || creatorComboBox.getItems().isEmpty());
     }
 
@@ -382,11 +387,19 @@ public class Stream_scheduleController implements Initializable {
     }
 
     @FXML
-    private void handleLogout(ActionEvent event) {
-        LogoutNavigation.logout(event, new ScheduleLogoutAction());
+    private void handleOpenProfile(ActionEvent event) throws IOException {
+        if (busy || !hasCurrentSession()) {
+            return;
+        }
+        ProfileController.open(event, "/fxml/fan_stream_schedule.fxml", new PageExitAction());
     }
 
-    private class ScheduleLogoutAction implements Runnable {
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event, new PageExitAction());
+    }
+
+    private class PageExitAction implements Runnable {
         @Override
         public void run() {
             deactivate();

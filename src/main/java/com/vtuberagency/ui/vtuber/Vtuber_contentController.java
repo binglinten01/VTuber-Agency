@@ -1,9 +1,11 @@
-package com.vtuberagency.ui;
+package com.vtuberagency.ui.vtuber;
 
 import com.vtuberagency.controller.ScheduleController;
 import com.vtuberagency.model.Schedule;
 import com.vtuberagency.model.User;
 import com.vtuberagency.session.SessionContext;
+import com.vtuberagency.ui.shared.LogoutNavigation;
+import com.vtuberagency.ui.shared.ProfileController;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.Timestamp;
@@ -68,6 +70,7 @@ public class Vtuber_contentController implements Initializable {
     @FXML private Button scheduleStreamButton;
     @FXML private Label formFeedbackLabel;
     @FXML private Button refreshButton;
+    @FXML private Button viewProfileButton;
     @FXML private Label creatorNameLabel;
     @FXML private Label creatorHeadingLabel;
     @FXML private Label creatorAvatarLabel;
@@ -365,6 +368,7 @@ public class Vtuber_contentController implements Initializable {
     private void updateControls() {
         boolean unavailable = busy || !hasCurrentSession();
         refreshButton.setDisable(unavailable);
+        viewProfileButton.setDisable(unavailable);
         setFormDisabled(unavailable || requiresRefresh);
     }
 
@@ -484,11 +488,19 @@ public class Vtuber_contentController implements Initializable {
     }
 
     @FXML
-    private void handleLogout(ActionEvent event) {
-        LogoutNavigation.logout(event, new StreamLogoutAction());
+    private void handleOpenProfile(ActionEvent event) throws IOException {
+        if (busy || !hasCurrentSession()) {
+            return;
+        }
+        ProfileController.open(event, "/fxml/vtuber_content.fxml", new PageExitAction());
     }
 
-    private class StreamLogoutAction implements Runnable {
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event, new PageExitAction());
+    }
+
+    private class PageExitAction implements Runnable {
         @Override public void run() { deactivate(); }
     }
 
