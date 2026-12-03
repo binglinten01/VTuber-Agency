@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.ScrollPane?>
@@ -82,7 +83,7 @@
               <children>
                 <Label styleClass="footnote, muted-text" text="FAN WORKSPACE" />
                 <Label styleClass="page-title" text="Stream schedule" />
-                <Label minWidth="0.0" styleClass="muted-text" text="See upcoming streams from creators you follow. Dates and times are shown in UTC." wrapText="true" />
+                <Label minWidth="0.0" styleClass="muted-text" text="Choose one VTuber you follow to view their upcoming streams. Dates and times are shown in UTC." wrapText="true" />
               </children>
             </VBox>
 
@@ -96,9 +97,16 @@
                         <Label fx:id="streamCountLabel" styleClass="muted-text" />
                       </children>
                     </VBox>
-                    <Button fx:id="refreshButton" minHeight="36.0" minWidth="-Infinity" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload saved upcoming streams from creators you follow." />
+                    <Button fx:id="refreshButton" minHeight="36.0" minWidth="-Infinity" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload followed VTubers and the selected VTuber's upcoming streams." />
                   </children>
                 </HBox>
+                <VBox minWidth="0.0" spacing="8.0">
+                  <children>
+                    <Label styleClass="bold-label" text="VTuber you follow" />
+                    <ComboBox fx:id="creatorComboBox" accessibleText="Choose a followed VTuber" editable="false" maxWidth="420.0" minHeight="44.0" minWidth="0.0" onAction="#handleCreatorChanged" promptText="Choose a VTuber" />
+                  </children>
+                </VBox>
+                <Label fx:id="selectedCreatorLabel" minWidth="0.0" styleClass="bold-label" text="Upcoming streams" wrapText="true" />
                 <VBox fx:id="streamRows" minWidth="0.0" />
                 <VBox fx:id="streamsStatusBox" alignment="CENTER" managed="false" minWidth="0.0" spacing="12.0" visible="false">
                   <padding><Insets bottom="20.0" top="20.0" /></padding>

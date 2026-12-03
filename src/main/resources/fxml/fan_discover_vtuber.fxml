@@ -82,7 +82,7 @@
               <children>
                 <Label styleClass="footnote, muted-text" text="FAN WORKSPACE" />
                 <Label styleClass="page-title" text="Discover VTubers" />
-                <Label minWidth="0.0" styleClass="muted-text" text="Find creators to follow and keep up with their streams." wrapText="true" />
+                <Label minWidth="0.0" styleClass="muted-text" text="Browse all VTuber creators." wrapText="true" />
               </children>
             </VBox>
 
@@ -91,10 +91,9 @@
                 <HBox alignment="CENTER_LEFT" spacing="12.0">
                   <Label styleClass="section-title" text="Discover VTubers" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload creators and your saved follows." />
+                  <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload the creator list." />
                 </HBox>
                 <Label fx:id="creatorSummaryLabel" styleClass="muted-text" wrapText="true" />
-                <Label fx:id="discoveryFeedbackLabel" managed="false" visible="false" wrapText="true" minWidth="0.0" styleClass="muted-text" />
                 <VBox fx:id="creatorRows" minWidth="0.0" />
                 <VBox fx:id="creatorsStatusBox" managed="false" minWidth="0.0" spacing="8.0" visible="false">
                   <children>

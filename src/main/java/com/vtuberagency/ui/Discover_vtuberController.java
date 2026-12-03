@@ -3,16 +3,13 @@ package com.vtuberagency.ui;
 import com.vtuberagency.model.User;
 import com.vtuberagency.model.Vtuber;
 import com.vtuberagency.session.SessionContext;
-import com.vtuberagency.ui.DiscoveryOperations.Snapshot;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import java.util.Set;
-import javafx.concurrent.Task;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -27,7 +24,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/** Frontend discovery view; saved follows await FAN-BACKEND-TODO.md. */
+/** Read-only creator list; typed backend loading is tracked in FAN-BACKEND-TODO.md. */
 public class Discover_vtuberController implements Initializable {
     @FXML private Label fanNameLabel;
     @FXML private Label fanProfileNameLabel;
@@ -38,15 +35,11 @@ public class Discover_vtuberController implements Initializable {
     @FXML private Label creatorsStatusLabel;
     @FXML private ProgressIndicator creatorsProgress;
     @FXML private Button refreshButton;
-    @FXML private Label discoveryFeedbackLabel;
 
     private final DiscoveryOperations suppliedOperations;
-    private DiscoveryOperations operations;
     private User pageUser;
-    private List<Vtuber> allVtubers = new ArrayList<>();
-    private Set<Integer> followedVtuberIds = new HashSet<>();
-    private Task<?> activeTask;
-    private boolean requiresReload = true;
+    private List<Vtuber> allVtubers = new ArrayList<Vtuber>();
+    private boolean busy;
     private boolean closed;
 
     public Discover_vtuberController() { this(null); }
@@ -62,14 +55,13 @@ public class Discover_vtuberController implements Initializable {
         try {
             pageUser = SessionContext.requireFan();
             showFanProfile(pageUser.getUsername());
-            operations = suppliedOperations;
-            if (operations == null) {
-                showVtubersError("Discovery and saved follows are not available yet.");
+            if (suppliedOperations == null) {
+                showVtubersError("The creator list is not available yet.");
                 return;
             }
             refreshVtubers();
         } catch (SecurityException ex) {
-            showVtubersError("Sign in as a fan to discover and follow VTubers.");
+            showVtubersError("Sign in as a fan to view creators.");
         }
     }
 
@@ -80,23 +72,29 @@ public class Discover_vtuberController implements Initializable {
         fanAvatarLabel.setText(getInitials(name));
     }
 
-    /** Display only; requests supply the authenticated fan's saved follow IDs. */
-    public void showVtubers(List<Vtuber> vtubers, List<Integer> followedIds) {
-        allVtubers = new ArrayList<>(vtubers);
-        followedVtuberIds = new HashSet<>(followedIds);
+    /** Display only; a read source supplies all creators in display order. */
+    public void showVtubers(List<Vtuber> vtubers) {
+        if (vtubers == null) {
+            throw new IllegalArgumentException("Creator results must not be null.");
+        }
+        ArrayList<Vtuber> copy = new ArrayList<Vtuber>();
+        for (Vtuber vtuber : vtubers) {
+            if (vtuber == null) {
+                throw new IllegalArgumentException("Creator results must not contain null.");
+            }
+            copy.add(vtuber);
+        }
+        allVtubers = copy;
         renderVtubers();
     }
 
     private void renderVtubers() {
         creatorRows.getChildren().clear();
-        for (boolean following : new boolean[] {true, false}) {
-            for (Vtuber vtuber : allVtubers) {
-                if (followedVtuberIds.contains(vtuber.getUserId()) == following) addCreatorRow(vtuber);
-            }
+        for (Vtuber vtuber : allVtubers) {
+            addCreatorRow(vtuber);
         }
         int count = allVtubers.size();
-        creatorSummaryLabel.setText(count + (count == 1 ? " creator" : " creators")
-                + " · " + followedVtuberIds.size() + " following in total");
+        creatorSummaryLabel.setText(count + (count == 1 ? " creator" : " creators"));
         boolean empty = count == 0;
         setShown(creatorRows, !empty);
         creatorsStatusLabel.getStyleClass().remove("error-text");
@@ -124,16 +122,7 @@ public class Discover_vtuberController implements Initializable {
         details.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(details, Priority.ALWAYS);
 
-        boolean following = followedVtuberIds.contains(vtuber.getUserId());
-        Button followButton = new Button(following ? "Following" : "Follow");
-        followButton.setId("followVtuber-" + vtuber.getUserId());
-        followButton.setMinHeight(36);
-        followButton.setMinWidth(100);
-        followButton.setAccessibleText((following ? "Unfollow " : "Follow ") + name);
-        followButton.setAccessibleHelp(following ? "Stop following this creator." : "Save this creator to your follows.");
-        if (following) followButton.getStyleClass().add("soft-action");
-        followButton.setOnAction(event -> changeFollowing(vtuber.getUserId()));
-        HBox row = new HBox(12, avatar, details, followButton);
+        HBox row = new HBox(12, avatar, details);
         row.setUserData(vtuber.getUserId());
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMinHeight(76);
@@ -158,22 +147,28 @@ public class Discover_vtuberController implements Initializable {
         return initials.toUpperCase(Locale.ROOT);
     }
 
+    /** Requests one read only; normal production loading awaits the typed backend method. */
     public void refreshVtubers() {
-        if (activeTask != null || !hasCurrentSession() || operations == null) return;
-        showFeedback(null, false);
+        if (busy || !hasCurrentSession() || suppliedOperations == null) {
+            return;
+        }
+        busy = true;
         showVtubersLoading();
-        start(new LoadTask());
-    }
-
-    private void changeFollowing(int vtuberId) {
-        if (operations == null || activeTask != null || requiresReload || !hasCurrentSession()) return;
-        boolean following = !followedVtuberIds.contains(vtuberId);
-        showFeedback(null, false);
-        creatorsStatusLabel.getStyleClass().remove("error-text");
-        creatorsStatusLabel.setText(following ? "Saving follow…" : "Saving unfollow…");
-        setShown(creatorsProgress, true);
-        setShown(creatorsStatusBox, true);
-        start(new FollowTask(vtuberId, following));
+        try {
+            requirePageSession();
+            ArrayList<Vtuber> creators = suppliedOperations.load();
+            if (canApplyResponse()) {
+                showFanProfile(pageUser.getUsername());
+                showVtubers(creators);
+            }
+        } catch (Exception ex) {
+            if (canApplyResponse()) {
+                showVtubersError("Could not load creators. Try Refresh.");
+            }
+        } finally {
+            busy = false;
+            updateControls();
+        }
     }
 
     public void showVtubersLoading() {
@@ -186,9 +181,7 @@ public class Discover_vtuberController implements Initializable {
     }
 
     private void showVtubersStatus(String message, boolean loading, boolean error) {
-        requiresReload = true;
         allVtubers.clear();
-        followedVtuberIds.clear();
         creatorRows.getChildren().clear();
         setShown(creatorRows, false);
         creatorSummaryLabel.setText("");
@@ -200,125 +193,44 @@ public class Discover_vtuberController implements Initializable {
         updateControls();
     }
 
-    private void showFeedback(String message, boolean error) {
-        discoveryFeedbackLabel.setText(message);
-        discoveryFeedbackLabel.getStyleClass().remove("error-text");
-        if (error) discoveryFeedbackLabel.getStyleClass().add("error-text");
-        setShown(discoveryFeedbackLabel, message != null && !message.isBlank());
-    }
-
     private void updateControls() {
-        boolean disabled = operations == null || activeTask != null || !hasCurrentSession();
-        refreshButton.setDisable(disabled);
-        for (Node row : creatorRows.getChildren()) row.setDisable(disabled || requiresReload);
+        refreshButton.setDisable(suppliedOperations == null || busy || !hasCurrentSession());
     }
 
     private boolean hasCurrentSession() {
         return !closed && pageUser != null && SessionContext.getUser() == pageUser;
     }
 
-    private boolean canComplete(Task<?> task) {
-        if (activeTask != task || closed) return false;
+    private void requirePageSession() {
+        if (!Platform.isFxApplicationThread()) {
+            throw new IllegalStateException("Creator requests must run on the JavaFX thread.");
+        }
+        if (!hasCurrentSession()) {
+            throw new SecurityException("The fan session changed.");
+        }
+    }
+
+    private boolean canApplyResponse() {
+        if (closed) {
+            return false;
+        }
         if (!hasCurrentSession()) {
             deactivate();
+            showFanProfile(null);
+            showVtubersError("Your session changed. Sign in as a fan to view creators.");
             return false;
         }
         return true;
     }
 
-    private void start(Task<?> task) {
-        activeTask = task;
-        updateControls();
-        FanRequestQueue.execute(task);
-    }
-
-    private void applySnapshot(Snapshot snapshot) {
-        requiresReload = false;
-        showFanProfile(snapshot.fanName());
-        showVtubers(snapshot.creators(), new ArrayList<>(snapshot.followedIds()));
-    }
-
     private void deactivate() {
         closed = true;
-        if (activeTask != null) {
-            Task<?> task = activeTask;
-            activeTask = null;
-            // A running operation may still finish; cancellation discards this page's result.
-            task.cancel(false);
-        }
         updateControls();
     }
 
     private static void setShown(Node node, boolean shown) {
         node.setVisible(shown);
         node.setManaged(shown);
-    }
-
-    private class LoadTask extends Task<Snapshot> {
-        @Override protected Snapshot call() throws Exception {
-            if (isCancelled()) return null;
-            return operations.load();
-        }
-        @Override protected void succeeded() {
-            if (!canComplete(this)) return;
-            activeTask = null;
-            applySnapshot(getValue());
-        }
-        @Override protected void failed() {
-            if (!canComplete(this)) return;
-            activeTask = null;
-            showVtubersError("Could not load VTubers and saved follows. Try Refresh.");
-        }
-    }
-
-    private record FollowResult(boolean confirmed, Snapshot snapshot) {}
-
-    private class FollowTask extends Task<FollowResult> {
-        private final int vtuberId;
-        private final boolean following;
-        FollowTask(int vtuberId, boolean following) {
-            this.vtuberId = vtuberId;
-            this.following = following;
-        }
-        @Override protected FollowResult call() throws Exception {
-            if (isCancelled()) return null;
-            boolean saved = operations.setFollowing(vtuberId, following);
-            if (isCancelled()) return null;
-            Snapshot snapshot = null;
-            try { snapshot = operations.load(); } catch (Exception ex) { /* Keep the action outcome. */ }
-            return new FollowResult(saved, snapshot);
-        }
-        @Override protected void succeeded() {
-            if (!canComplete(this)) return;
-            activeTask = null;
-            FollowResult result = getValue();
-            if (result.snapshot() != null) applySnapshot(result.snapshot());
-            else {
-                requiresReload = true;
-                setShown(creatorsProgress, false);
-                setShown(creatorsStatusBox, false);
-            }
-            if (result.confirmed()) {
-                String message = following ? "Follow saved." : "Unfollow saved.";
-                if (result.snapshot() == null) message += " The list could not refresh. Refresh before another change.";
-                showFeedback(message, result.snapshot() == null);
-            } else {
-                requiresReload = true;
-                showFeedback("Change not confirmed. Refresh before trying again.", true);
-            }
-            updateControls();
-            Node button = creatorRows.lookup("#followVtuber-" + vtuberId);
-            if (button != null && !requiresReload) button.requestFocus();
-        }
-        @Override protected void failed() {
-            if (!canComplete(this)) return;
-            activeTask = null;
-            requiresReload = true;
-            setShown(creatorsProgress, false);
-            setShown(creatorsStatusBox, false);
-            showFeedback("The change may have been saved, but its result could not be loaded. Refresh before trying again.", true);
-            updateControls();
-        }
     }
 
     @FXML private void handleRefresh() { refreshVtubers(); }
@@ -330,5 +242,15 @@ public class Discover_vtuberController implements Initializable {
         ((Node) event.getSource()).getScene().setRoot(root);
     }
 
-    @FXML private void handleLogout(ActionEvent event) { LogoutNavigation.logout(event, this::deactivate); }
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event, new DiscoveryLogoutAction());
+    }
+
+    private class DiscoveryLogoutAction implements Runnable {
+        @Override
+        public void run() {
+            deactivate();
+        }
+    }
 }

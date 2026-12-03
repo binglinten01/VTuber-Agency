@@ -1,20 +1,9 @@
 package com.vtuberagency.ui;
 
 import com.vtuberagency.model.Vtuber;
-import java.util.List;
-import java.util.Set;
+import java.util.ArrayList;
 
-/** Data needed by Discover, detached from JDBC and bound to one authenticated fan. */
+/** Read-only UI dependency; returns already mapped creators, without JDBC or follow actions. */
 public interface DiscoveryOperations {
-    record Snapshot(String fanName, List<Vtuber> creators, Set<Integer> followedIds) {
-        public Snapshot {
-            creators = List.copyOf(creators);
-            followedIds = Set.copyOf(followedIds);
-        }
-    }
-
-    Snapshot load() throws Exception;
-
-    /** A false result can include a partially saved change; always reread before retrying. */
-    boolean setFollowing(int vtuberId, boolean following) throws Exception;
+    ArrayList<Vtuber> load() throws Exception;
 }
