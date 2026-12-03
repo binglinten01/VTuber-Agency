@@ -39,63 +39,65 @@ public class ProposalController {
     }
   }
 
-  public static ArrayList<ContentProposal> getProposals() {
-    User user = SessionContext.requireManager();
+  /** Operations bound to the manager authenticated when this object is created. */
+  public interface ReviewOperations {
+    java.util.List<ContentProposal> loadPending();
+    boolean approve(int proposalId, String note);
+    boolean reject(int proposalId, String note);
+  }
 
-    ArrayList<ContentProposal> proposals = new ArrayList<>();
-    ResultSet rows = ManagerFunction.getPendingProposals();
+  /** Capture on the UI thread before dispatching background work. */
+  public static ReviewOperations forCurrentManager() {
+    return new ManagerReview(SessionContext.requireManager().getUserId());
+  }
 
-    if (rows == null) {
-      throw new IllegalStateException("Failed to load proposals.");
+  private static final class ManagerReview implements ReviewOperations {
+    private final int managerId;
+
+    private ManagerReview(int managerId) {
+      this.managerId = managerId;
     }
 
-    try {
-      while (rows.next()) {
-        int id = rows.getInt("proposal_id");
-        String title = rows.getString("title");
-        String description = rows.getString("description");
-        String vtuber = rows.getString("username");
-        Date submittedAt = rows.getTimestamp("submitted_at");
-
-        proposals.add(new ContentProposal(id, title, description, vtuber, submittedAt));
+    @Override
+    public ArrayList<ContentProposal> loadPending() {
+      try {
+        return ManagerFunction.loadPendingProposals();
+      } catch (SQLException e) {
+        throw new IllegalStateException("Failed to load proposals.", e);
       }
+    }
 
-      return proposals;
-    } catch (SQLException e) {
-      throw new IllegalStateException("Failed to load proposals.", e);
+    @Override
+    public boolean approve(int proposalId, String note) {
+      return proposalId > 0 && ManagerFunction.approveProposal(proposalId, managerId,
+          note == null || note.isBlank() ? null : note.trim());
+    }
+
+    @Override
+    public boolean reject(int proposalId, String note) {
+      return proposalId > 0 && note != null && !note.isBlank()
+          && ManagerFunction.rejectProposal(proposalId, managerId, note.trim());
     }
   }
-  
+
+  public static ArrayList<ContentProposal> getProposals() {
+    return new ArrayList<>(forCurrentManager().loadPending());
+  }
+
   public static boolean acceptProposal(int proposalId) {
-    User user = SessionContext.requireManager();
-
-    boolean res = ManagerFunction.approveProposal(proposalId, user.getUserId());
-
-    return res;
+    return acceptProposal(proposalId, null);
   }
 
   public static boolean acceptProposal(int proposalId, String note) {
-    User user = SessionContext.requireManager();
-
-    boolean res = ManagerFunction.approveProposal(proposalId, user.getUserId(), note);
-
-    return res;
+    return forCurrentManager().approve(proposalId, note);
   }
 
   public static boolean rejectProposal(int proposalId) {
-    User user = SessionContext.requireManager();
-
-    boolean res = ManagerFunction.rejectProposal(proposalId, user.getUserId());
-
-    return res;
+    return rejectProposal(proposalId, null);
   }
 
   public static boolean rejectProposal(int proposalId, String note) {
-    User user = SessionContext.requireManager();
-
-    boolean res = ManagerFunction.rejectProposal(proposalId, user.getUserId(), note);
-
-    return res;
+    return forCurrentManager().reject(proposalId, note);
   }
 
   public static ArrayList<String> validateProposalInput(String title, String description) {

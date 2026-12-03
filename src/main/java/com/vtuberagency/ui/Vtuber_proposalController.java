@@ -374,4 +374,9 @@ public class Vtuber_proposalController implements Initializable {
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event);
+    }
 }

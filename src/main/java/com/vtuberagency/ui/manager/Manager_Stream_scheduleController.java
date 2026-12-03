@@ -1,8 +1,8 @@
 package com.vtuberagency.ui.manager;
 
+import com.vtuberagency.ui.LogoutNavigation;
 import com.vtuberagency.controller.ScheduleController;
 import com.vtuberagency.model.Schedule;
-import com.vtuberagency.model.ScheduleStatus;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.Timestamp;
@@ -83,13 +83,13 @@ public class Manager_Stream_scheduleController implements Initializable {
         List<Schedule> streams = new ArrayList<Schedule>();
         streams.add(new Schedule(1, 2, "Pixel quest: chapter two",
                 toTimestamp(firstDate, LocalTime.of(20, 0)), "Twitch", "Kai Ren",
-                toTimestamp(firstDate, LocalTime.of(22, 0)), ScheduleStatus.UPCOMING));
+                toTimestamp(firstDate, LocalTime.of(22, 0))));
         streams.add(new Schedule(2, 1, "Cozy co-op night",
                 toTimestamp(firstDate.plusDays(1), LocalTime.of(19, 0)), "YouTube", "Luna Vale",
-                toTimestamp(firstDate.plusDays(1), LocalTime.of(21, 0)), ScheduleStatus.UPCOMING));
+                toTimestamp(firstDate.plusDays(1), LocalTime.of(21, 0))));
         streams.add(new Schedule(3, 3, "Sunday sketchbook",
                 toTimestamp(firstDate.plusDays(2), LocalTime.of(16, 0)), "YouTube", "Miko Bloom",
-                toTimestamp(firstDate.plusDays(2), LocalTime.of(18, 0)), ScheduleStatus.UPCOMING));
+                toTimestamp(firstDate.plusDays(2), LocalTime.of(18, 0))));
         showStreams(streams);
         List<ScheduleCreator> creators = new ArrayList<ScheduleCreator>();
         creators.add(new ScheduleCreator(1, "Luna Vale", "YouTube"));
@@ -103,7 +103,7 @@ public class Manager_Stream_scheduleController implements Initializable {
      * Replaces the schedule with the supplied streams, in caller order.
      * The caller chooses which upcoming/published streams to supply.
      * Call on the JavaFX application thread after FXML loading.
-     * Supply non-null streams with unique IDs and non-null title/platform/start/status.
+     * Supply non-null streams with unique IDs and non-null title/platform/start.
      * Creator names and end timestamps may be null. Additions remain local preview changes.
      */
     public void showStreams(List<Schedule> streams) {
@@ -215,7 +215,7 @@ public class Manager_Stream_scheduleController implements Initializable {
             nextPreviewId--;
         }
         Schedule stream = new Schedule(nextPreviewId, creator.getVtuberId(), title,
-                scheduledAt, creator.getPlatform(), creator.getDisplayName(), endsAt, ScheduleStatus.UPCOMING);
+                scheduledAt, creator.getPlatform(), creator.getDisplayName(), endsAt);
         nextPreviewId--;
         // Display the new local entry, then reset the form and show confirmation.
         allStreams.add(stream);
@@ -326,5 +326,10 @@ public class Manager_Stream_scheduleController implements Initializable {
         Node clickedButton = (Node) event.getSource();
         Scene currentScene = clickedButton.getScene();
         currentScene.setRoot(root);
+    }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event);
     }
 }

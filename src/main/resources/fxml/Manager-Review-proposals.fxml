@@ -4,6 +4,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextArea?>
@@ -73,11 +74,16 @@
       </VBox>
 
       <Region VBox.vgrow="ALWAYS" />
+      <Button fx:id="logoutButton" accessibleHelp="Sign out and return to Login." graphicTextGap="12.0" maxWidth="Infinity" minHeight="44.0" onAction="#handleLogout" styleClass="nav-button" text="Log out">
+        <graphic>
+          <SVGPath content="M7 3H2v12h5 M10 5l4 4-4 4 M5 9h9" styleClass="line-icon" />
+        </graphic>
+      </Button>
    
       <HBox alignment="CENTER_LEFT" spacing="10" styleClass="manager-profile">
-        <Label styleClass="avatar, violet" text="AC" />
+        <Label styleClass="avatar, violet" text="M" />
         <VBox spacing="1">
-          <Label fx:id="managerNameLabel" styleClass="sidebar-name" text="Avery Chen" />
+          <Label fx:id="managerNameLabel" styleClass="sidebar-name" text="Manager" />
           <Label styleClass="muted-text" text="Manager" />
         </VBox>
       </HBox>
@@ -95,7 +101,10 @@
             <VBox spacing="4">
               <Label styleClass="sidebar-caption" text="MANAGER WORKSPACE / CONTENT PROPOSALS" />
               <Label styleClass="page-title" text="Review content proposals" />
+               <Label styleClass="muted-text" text="Review pending submissions. Saved decisions leave this queue." wrapText="true" />
             </VBox>
+
+             <Label fx:id="pageFeedbackLabel" managed="false" visible="false" styleClass="muted-text" wrapText="true" />
 
             <GridPane hgap="16">
 
@@ -108,11 +117,17 @@
 
               <VBox maxHeight="-Infinity" spacing="10" styleClass="card" GridPane.columnIndex="0" GridPane.valignment="TOP">
 
-                <Label styleClass="section-title" text="Content proposals" />
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                  <Label styleClass="section-title" text="Pending proposals" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload pending proposals from the database." />
+                </HBox>
                 <Label fx:id="listSummaryLabel" styleClass="muted-text" />
+                <ProgressIndicator fx:id="proposalsProgress" managed="false" visible="false" prefWidth="24" prefHeight="24" />
+                <Label fx:id="proposalsStatusLabel" managed="false" visible="false" styleClass="muted-text" wrapText="true" />
 
                 <!-- Show this label when there are no proposals. -->
-                <Label fx:id="emptyListLabel" managed="false" styleClass="muted-text" text="No proposals yet." visible="false" />
+                <Label fx:id="emptyListLabel" managed="false" styleClass="muted-text" text="No pending proposals." visible="false" />
 
                 <!-- The controller creates one row for each supplied proposal. -->
                 <VBox fx:id="proposalRows" spacing="2" />
@@ -148,14 +163,8 @@
 
                   <!-- Pending: the manager can enter a note and make a decision. -->
                   <!--
-                      Controller handoff for backend:
-                      Approve and Reject update the selected UI snapshot in memory.
-
-                      When rejecting, require text in reviewNoteArea and show
-                      reviewErrorLabel if the note is empty.
-
-                      The controller replaces the selected entry and renders again.
-                      Business-layer persistence remains a future integration step.
+                      Approve and Reject save through the business layer.
+                      Rejection requires a reason. Reload the pending queue after saving.
                   -->
                   <VBox fx:id="pendingReviewBox" spacing="8">
 
@@ -180,7 +189,6 @@
                   </VBox>
 
                   <Label fx:id="reviewFeedbackLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />
-                  <Label styleClass="muted-text" text="Changes are kept while this screen is open." wrapText="true" />
 
                 </VBox>
               </VBox>

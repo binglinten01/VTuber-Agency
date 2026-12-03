@@ -54,5 +54,4 @@ public class Schedule {
   public Timestamp getEndsAt() {
     return endsAt;
   }
-
 }
