@@ -357,12 +357,5 @@ public class Discover_vtuberController implements Initializable {
         ((Node) event.getSource()).getScene().setRoot(root);
     }
 
-    @FXML
-    private void handleOpenPolls(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/fxml/fan_polls.fxml"));
-        deactivate();
-        ((Node) event.getSource()).getScene().setRoot(root);
-    }
-
     @FXML private void handleLogout(ActionEvent event) { LogoutNavigation.logout(event, this::deactivate); }
 }

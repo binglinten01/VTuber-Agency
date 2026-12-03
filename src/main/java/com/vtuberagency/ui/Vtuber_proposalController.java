@@ -521,14 +521,6 @@ public class Vtuber_proposalController implements Initializable {
     }
 
     @FXML
-    private void handleOpenPolls(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/fxml/vtuber_polls.fxml"));
-        deactivate();
-        Node clickedButton = (Node) event.getSource();
-        clickedButton.getScene().setRoot(root);
-    }
-
-    @FXML
     private void handleOpenSchedule(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/vtuber_content.fxml"));
         deactivate();

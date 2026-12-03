@@ -319,14 +319,6 @@ public class Stream_scheduleController implements Initializable {
     }
 
     @FXML
-    private void handleOpenPolls(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/fxml/fan_polls.fxml"));
-        deactivate();
-        Node clickedButton = (Node) event.getSource();
-        clickedButton.getScene().setRoot(root);
-    }
-
-    @FXML
     private void handleLogout(ActionEvent event) {
         LogoutNavigation.logout(event, new ScheduleLogoutAction());
     }

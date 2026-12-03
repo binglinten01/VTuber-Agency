@@ -60,11 +60,6 @@
                 <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
               </graphic>
             </Button>
-            <Button fx:id="fanPollsButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenPolls" styleClass="nav-button" text="Fan polls">
-              <graphic>
-                <SVGPath content="M4 16V22 M12 2V22 M20 9V22" styleClass="line-icon" />
-              </graphic>
-            </Button>
           </children>
         </VBox>
         <Region VBox.vgrow="ALWAYS" />
