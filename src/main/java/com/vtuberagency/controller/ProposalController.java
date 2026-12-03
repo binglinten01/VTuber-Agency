@@ -1,12 +1,44 @@
 package com.vtuberagency.controller;
 
 import java.util.ArrayList;
+import java.util.Date;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import com.vtuberagency.model.*;
 import com.vtuberagency.session.*;
 import com.vtuberagency.database.*;
 
 public class ProposalController {
+  public static ArrayList<ContentProposal> getProposalHistory() {
+    User user = SessionContext.requireVtuber();
+    ArrayList<ContentProposal> proposals = new ArrayList<>();
+    ResultSet rows = VTuberFunction.getProposalsByVTuber(user.getUserId());
+    if (rows == null)
+      throw new IllegalStateException("Failed to load proposal history.");
+
+    try {
+      while (rows.next()) {
+        int id = rows.getInt("proposal_id");
+        String title = rows.getString("title");
+        String description = rows.getString("description");
+        String vtuber = user.getUsername();
+        Date submittedAt = rows.getTimestamp("submitted_at");
+        String statusValue = rows.getString("status");
+        ProposalStatus status = ProposalStatus.valueOf(statusValue);
+        String managerNote = rows.getString("manager_note");
+        Date reviewedAt = rows.getTimestamp("reviewed_at");
+
+        ContentProposal proposal = new ContentProposal(id, title, description, vtuber,
+            submittedAt, status, managerNote, reviewedAt);
+        proposals.add(proposal);
+      }
+
+      return proposals;
+    } catch (SQLException e) {
+      throw new IllegalStateException("Failed to load proposal history.", e);
+    }
+  }
+
   /** Operations bound to the manager authenticated when this object is created. */
   public interface ReviewOperations {
     java.util.List<ContentProposal> loadPending();

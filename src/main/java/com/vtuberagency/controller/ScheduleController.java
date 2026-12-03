@@ -65,22 +65,4 @@ public class ScheduleController {
     return res;
   }
 
-  public static boolean updateSchedule(int scheduleId, Timestamp scheduledAt) {
-    User user = SessionContext.requireVtuber();
-
-    if (scheduledAt == null)
-      return false;
-
-    boolean res = VTuberFunction.updateSchedule(scheduleId, user.getUserId(), scheduledAt);
-
-    return res;
-  }
-
-  public static boolean deleteSchedule(int scheduleId) {
-    User user = SessionContext.requireVtuber();
-
-    boolean res = VTuberFunction.cancelSchedule(scheduleId, user.getUserId());
-
-    return res;
-  }
 }

@@ -9,43 +9,6 @@ import com.vtuberagency.session.*;
 import com.vtuberagency.database.*;
 
 public class ManagerController {
-  public static ArrayList<Vtuber> getManagedVTubers() {
-    User user = SessionContext.requireManager();
-    int managerId = user.getUserId();
-    ArrayList<Vtuber> vtubers = new ArrayList<>();
-    ResultSet rows = ManagerFunction.getVTubersByManager(managerId);
-    if (rows == null)
-      throw new IllegalStateException("Failed to load managed VTubers.");
-
-    try {
-      while (rows.next()) {
-        int userId = rows.getInt("user_id");
-        String username = rows.getString("username");
-        String stageName = rows.getString("stage_name");
-        String statusValue = rows.getString("talent_status");
-        TalentStatus status = TalentStatus.valueOf(statusValue);
-        Date debutDate = rows.getDate("debut_date");
-        Integer followerCount = rows.getInt("follower_count");
-
-        Vtuber vtuber = new Vtuber(userId, username, stageName, status,
-            debutDate, managerId, followerCount);
-        vtubers.add(vtuber);
-      }
-
-      return vtubers;
-    } catch (SQLException e) {
-      throw new IllegalStateException("Failed to load managed VTubers.", e);
-    }
-  }
-
-  public static boolean assignVTuber(int vtuberId) {
-    User user = SessionContext.requireManager();
-
-    boolean res = ManagerFunction.assignVTuber(vtuberId, user.getUserId());
-
-    return res;
-  }
-
   public static Manager getProfile() {
     User user = SessionContext.requireManager();
 
