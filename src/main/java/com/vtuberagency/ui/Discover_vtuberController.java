@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -25,7 +26,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/** Read-only creator list using the existing all-VTubers business method. */
+/** Creator discovery and Follow actions using the existing fan business methods. */
 public class Discover_vtuberController implements Initializable {
     @FXML private Label fanNameLabel;
     @FXML private Label fanProfileNameLabel;
@@ -36,10 +37,14 @@ public class Discover_vtuberController implements Initializable {
     @FXML private Label creatorsStatusLabel;
     @FXML private ProgressIndicator creatorsProgress;
     @FXML private Button refreshButton;
+    @FXML private Label followFeedbackLabel;
 
     private final DiscoveryOperations suppliedOperations;
     private User pageUser;
     private List<Vtuber> allVtubers = new ArrayList<Vtuber>();
+    private List<Integer> followedVtuberIds = new ArrayList<Integer>();
+    private boolean followStateLoaded;
+    private boolean requiresRefresh;
     private boolean busy;
     private boolean closed;
 
@@ -119,7 +124,13 @@ public class Discover_vtuberController implements Initializable {
         details.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(details, Priority.ALWAYS);
 
-        HBox row = new HBox(12, avatar, details);
+        Button followButton = new Button("Follow");
+        followButton.setUserData(vtuber.getUserId());
+        followButton.setAccessibleHelp("Creator: " + name + ". Follow to include this creator in Stream schedule.");
+        followButton.setMinWidth(90);
+        followButton.setOnAction(new FollowAction());
+
+        HBox row = new HBox(12, avatar, details, followButton);
         row.setUserData(vtuber.getUserId());
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMinHeight(76);
@@ -144,28 +155,43 @@ public class Discover_vtuberController implements Initializable {
         return initials.toUpperCase(Locale.ROOT);
     }
 
-    /** Reload all creators through the business controller, or a supplied UI-check source. */
+    /** Reload creators and saved following status through the existing business methods. */
     public void refreshVtubers() {
         if (busy || !canApplyResponse()) {
             return;
         }
         busy = true;
+        followStateLoaded = false;
+        followedVtuberIds.clear();
+        setShown(followFeedbackLabel, false);
         showVtubersLoading();
         try {
             requirePageSession();
             ArrayList<Vtuber> creators;
+            ArrayList<Vtuber> followed = new ArrayList<Vtuber>();
             if (suppliedOperations == null) {
                 creators = FanController.getAllVTubers();
+                if (!canApplyResponse()) {
+                    return;
+                }
+                followed = FanController.getFollowedVTubers();
             } else {
+                // Alternate list-only sources do not enable real Follow writes.
                 creators = suppliedOperations.load();
             }
             if (canApplyResponse()) {
+                for (Vtuber creator : followed) {
+                    followedVtuberIds.add(creator.getUserId());
+                }
+                followStateLoaded = suppliedOperations == null;
+                requiresRefresh = false;
                 showFanProfile(pageUser.getUsername());
                 showVtubers(creators);
             }
         } catch (Exception ex) {
             if (canApplyResponse()) {
-                showVtubersError("Could not load creators. Try Refresh.");
+                followStateLoaded = false;
+                showVtubersError("Could not load creators and following status. Try Refresh.");
             }
         } finally {
             busy = false;
@@ -196,7 +222,77 @@ public class Discover_vtuberController implements Initializable {
     }
 
     private void updateControls() {
-        refreshButton.setDisable(busy || !hasCurrentSession());
+        boolean unavailable = busy || !hasCurrentSession();
+        refreshButton.setDisable(unavailable);
+        for (Node node : creatorRows.getChildren()) {
+            HBox row = (HBox) node;
+            for (Node child : row.getChildren()) {
+                if (child instanceof Button) {
+                    Button button = (Button) child;
+                    int creatorId = (Integer) button.getUserData();
+                    boolean following = followedVtuberIds.contains(creatorId);
+                    button.setText(following ? "Following" : "Follow");
+                    button.setDisable(unavailable || !followStateLoaded || requiresRefresh || following);
+                }
+            }
+        }
+    }
+
+    private void followVtuber(int vtuberId) {
+        if (busy || !canApplyResponse() || !followStateLoaded || requiresRefresh
+                || followedVtuberIds.contains(vtuberId)) {
+            return;
+        }
+        Vtuber selected = null;
+        for (Vtuber creator : allVtubers) {
+            if (creator.getUserId() == vtuberId) {
+                selected = creator;
+                break;
+            }
+        }
+        if (selected == null) {
+            return;
+        }
+        busy = true;
+        setShown(followFeedbackLabel, false);
+        updateControls();
+        try {
+            requirePageSession();
+            boolean saved = FanController.followVTuber(vtuberId);
+            if (!canApplyResponse()) {
+                return;
+            }
+            if (saved) {
+                followedVtuberIds.add(vtuberId);
+                showFollowFeedback("You are now following " + getDisplayName(selected)
+                        + ". Open Stream schedule to view their upcoming streams.", false);
+            } else {
+                showUnconfirmedFollow();
+            }
+        } catch (Exception ex) {
+            if (canApplyResponse()) {
+                showUnconfirmedFollow();
+            }
+        } finally {
+            busy = false;
+            updateControls();
+        }
+    }
+
+    private void showUnconfirmedFollow() {
+        // The existing backend can return false after part of its work was saved.
+        // Require a fresh read before allowing another attempt; never repeat the write automatically.
+        requiresRefresh = true;
+        showFollowFeedback("Follow could not be confirmed. Refresh to check your following list before trying again.", true);
+    }
+
+    private void showFollowFeedback(String message, boolean error) {
+        followFeedbackLabel.setText(message);
+        followFeedbackLabel.getStyleClass().remove("error-text");
+        if (error) {
+            followFeedbackLabel.getStyleClass().add("error-text");
+        }
+        setShown(followFeedbackLabel, true);
     }
 
     private boolean hasCurrentSession() {
@@ -218,6 +314,9 @@ public class Discover_vtuberController implements Initializable {
         }
         if (!hasCurrentSession()) {
             deactivate();
+            followStateLoaded = false;
+            followedVtuberIds.clear();
+            setShown(followFeedbackLabel, false);
             showFanProfile(null);
             showVtubersError("Your session changed. Sign in as a fan to view creators.");
             return false;
@@ -253,6 +352,15 @@ public class Discover_vtuberController implements Initializable {
         @Override
         public void run() {
             deactivate();
+        }
+    }
+
+    private class FollowAction implements EventHandler<ActionEvent> {
+        @Override
+        public void handle(ActionEvent event) {
+            Button clickedButton = (Button) event.getSource();
+            int vtuberId = (Integer) clickedButton.getUserData();
+            followVtuber(vtuberId);
         }
     }
 }
