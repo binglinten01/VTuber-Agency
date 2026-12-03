@@ -86,8 +86,8 @@
           <children>
             <VBox minWidth="0.0" spacing="8.0">
               <children>
-                <Label styleClass="sidebar-caption" text="Fan polls" />
-                <Label minWidth="0.0" styleClass="muted-text" text="Have your say in open creator polls." wrapText="true" />
+                <Label styleClass="page-title" text="Fan polls" />
+                <Label minWidth="0.0" styleClass="muted-text" text="Have your say in open polls from creators you follow. Closing times are shown in UTC." wrapText="true" />
               </children>
             </VBox>
 
@@ -101,9 +101,10 @@
                         <Label fx:id="pollCountLabel" styleClass="muted-text" />
                       </children>
                     </VBox>
-                    <Button fx:id="refreshButton" minHeight="36.0" onAction="#handleRefresh" text="Refresh" />
+                    <Button fx:id="refreshButton" minHeight="36.0" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload saved polls, voting status, and results." />
                   </children>
                 </HBox>
+                <Label fx:id="pollsFeedbackLabel" minWidth="0.0" wrapText="true" managed="false" visible="false" styleClass="muted-text" />
                 <VBox fx:id="pollRows" minWidth="0.0" spacing="12.0" />
                 <VBox fx:id="pollsStatusBox" alignment="CENTER" managed="false" spacing="12.0" visible="false">
                   <padding><Insets bottom="20.0" top="20.0" /></padding>

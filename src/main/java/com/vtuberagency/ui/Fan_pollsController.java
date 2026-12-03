@@ -1,13 +1,15 @@
 package com.vtuberagency.ui;
 
-import com.vtuberagency.model.FanPollView;
-import com.vtuberagency.model.PollOptionView;
+import com.vtuberagency.model.User;
+import com.vtuberagency.session.SessionContext;
+import com.vtuberagency.ui.ExistingFanPollOperations.Option;
+import com.vtuberagency.ui.ExistingFanPollOperations.Poll;
+import com.vtuberagency.ui.ExistingFanPollOperations.Result;
+import com.vtuberagency.ui.ExistingFanPollOperations.VoteResult;
 import java.io.IOException;
 import java.net.URL;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -32,19 +34,18 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-/** Fan poll presentation and request coordination. Database policy belongs to PollOperations. */
+/** Displays saved followed-creator polls and coordinates existing backend requests. */
 public class Fan_pollsController implements Initializable {
     private static final DateTimeFormatter CLOSE_DISPLAY =
             DateTimeFormatter.ofPattern("MMM d, uuuu · HH:mm 'UTC'", Locale.ENGLISH)
                     .withZone(ZoneOffset.UTC);
 
-    /** Supply an authenticated, followed-only read and a validated vote operation. */
     public interface PollOperations {
-        List<FanPollView> load() throws Exception;
-        FanPollView vote(int pollId, int optionId) throws Exception;
+        Result load() throws Exception;
+        VoteResult vote(int pollId, int optionId) throws Exception;
     }
 
-    /** A definite refusal, such as a closed poll. Other failures may have an unknown outcome. */
+    /** A preflight refusal before the adapter attempts a vote write. */
     public static class VoteRejectedException extends Exception {
         public VoteRejectedException(String message) { super(message); }
     }
@@ -58,43 +59,47 @@ public class Fan_pollsController implements Initializable {
     @FXML private Label pollsStatusLabel;
     @FXML private ProgressIndicator pollsProgress;
     @FXML private Button refreshButton;
+    @FXML private Label pollsFeedbackLabel;
 
-    private final PollOperations operations;
-    private final List<FanPollView> previewPolls = new ArrayList<FanPollView>();
-    private List<FanPollView> displayedPolls = new ArrayList<FanPollView>();
+    private final PollOperations suppliedOperations;
+    private PollOperations operations;
+    private User pageUser;
+    private List<Poll> displayedPolls = new ArrayList<Poll>();
     private final Set<Integer> uncertainPollIds = new HashSet<Integer>();
     private Task<?> activeTask;
     private Integer submittingPollId;
+    private boolean closed;
 
-    /** FXML's no-argument path uses controller-local samples. */
     public Fan_pollsController() { this(null); }
 
-    /** Configure with FXMLLoader's controller factory before load() for saved data. */
-    public Fan_pollsController(PollOperations operations) { this.operations = operations; }
+    /** An alternate operations object supports controlled verification. */
+    public Fan_pollsController(PollOperations operations) {
+        this.suppliedOperations = operations;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        showFanProfile(operations == null ? "Jamie Lee" : null);
-        if (operations == null) {
-            // Temporary followed-creator preview; these IDs are examples, not saved IDs.
-            LocalDate tomorrow = LocalDate.now(ZoneOffset.UTC).plusDays(1);
-            previewPolls.add(new FanPollView(41, 1, "Luna Vale",
-                    "What should we play next?", tomorrow.atTime(18, 0).toInstant(ZoneOffset.UTC),
-                    true, List.of(new PollOptionView(101, "Cozy farming sim", 30),
-                            new PollOptionView(102, "Horror puzzle game", 20)), null));
-            previewPolls.add(new FanPollView(42, 1, "Luna Vale",
-                    "Which music stream would you like?",
-                    tomorrow.plusDays(2).atTime(18, 0).toInstant(ZoneOffset.UTC),
-                    true, List.of(new PollOptionView(201, "Acoustic covers", 8),
-                            new PollOptionView(202, "Original songs", 5),
-                            new PollOptionView(203, "Game soundtracks", 7)), null));
+        showFanProfile(null);
+        try {
+            pageUser = SessionContext.requireFan();
+            showFanProfile(pageUser.getUsername());
+            if (suppliedOperations == null) {
+                operations = new ExistingFanPollOperations(pageUser.getUserId(), pageUser.getUsername());
+            } else {
+                operations = suppliedOperations;
+            }
+            refreshPolls();
+        } catch (SecurityException ex) {
+            showPollsError("Sign in as a fan to view and vote in creator polls.");
         }
-        refreshPolls();
     }
 
-    /** UI methods run after FXML loading on the JavaFX application thread. */
     public void showFanProfile(String displayName) {
-        String name = displayName == null || displayName.isBlank() ? "Fan" : displayName.trim();
+        String name = displayName;
+        if (name == null || name.isBlank()) {
+            name = "Fan";
+        }
+        name = name.trim();
         fanNameLabel.setText(name);
         fanProfileNameLabel.setText(name);
         String[] words = name.split("\\s+");
@@ -106,31 +111,16 @@ public class Fan_pollsController implements Initializable {
         fanAvatarLabel.setText(initials.toUpperCase(Locale.ROOT));
     }
 
-    /** Replaces the view with an already selected, current-fan result. */
-    public void showPolls(List<FanPollView> polls) {
-        List<FanPollView> copy = copyPolls(polls);
-        cancelActiveTask();
-        displayedPolls = copy;
-        uncertainPollIds.clear();
+    private void applyResult(Result result) {
+        showFanProfile(result.getFanName());
+        displayedPolls = result.getPolls();
         submittingPollId = null;
         renderPolls();
     }
 
-    private List<FanPollView> copyPolls(List<FanPollView> polls) {
-        if (polls == null) throw new IllegalArgumentException("Poll results must not be null.");
-        List<FanPollView> copy = new ArrayList<FanPollView>(polls);
-        Set<Integer> ids = new HashSet<Integer>();
-        for (FanPollView poll : copy) {
-            if (poll == null || !ids.add(poll.getPollId())) {
-                throw new IllegalArgumentException("Poll results need non-null, distinct IDs.");
-            }
-        }
-        return copy;
-    }
-
     private void renderPolls() {
         pollRows.getChildren().clear();
-        for (FanPollView poll : displayedPolls) {
+        for (Poll poll : displayedPolls) {
             pollRows.getChildren().add(createPollCard(poll));
         }
         int count = displayedPolls.size();
@@ -141,32 +131,49 @@ public class Fan_pollsController implements Initializable {
         pollsStatusLabel.getStyleClass().remove("error-text");
         setShown(pollsProgress, false);
         setShown(pollsStatusBox, empty);
-        refreshButton.setDisable(activeTask != null);
+        updateControls();
     }
 
-    private VBox createPollCard(FanPollView poll) {
-        boolean closed = !poll.isActive() || !poll.getExpiresAt().isAfter(Instant.now());
-        boolean voted = poll.getVotedOptionId() != null;
+    private VBox createPollCard(Poll poll) {
+        boolean votingClosed = poll.isClosed();
         boolean uncertain = uncertainPollIds.contains(poll.getPollId());
-        boolean submitting = poll.getPollId() == (submittingPollId == null ? -1 : submittingPollId);
-        Label badge = new Label(closed ? "Closed" : voted ? "Voted" : "Active poll");
-        badge.getStyleClass().add(closed ? "red-chip" : voted ? "green-chip" : "youtube-chip");
+        Label badge = new Label(votingClosed ? "Closed" : poll.hasVoted() ? "Voted" : "Active poll");
+        badge.getStyleClass().add(votingClosed ? "red-chip" : poll.hasVoted() ? "green-chip" : "youtube-chip");
         Label question = rowLabel(poll.getQuestion(), "bold-label");
-        Label creator = rowLabel(poll.getCreatorName(), "muted-text");
-        long total = poll.getTotalVotes();
-        Label summary = rowLabel(total + (total == 1 ? " vote" : " votes")
-                + " · Closes " + CLOSE_DISPLAY.format(poll.getExpiresAt()), "muted-text");
+        String creatorName = poll.getCreatorName();
+        if (creatorName == null || creatorName.isBlank()) {
+            creatorName = "Creator";
+        }
+        Label creator = rowLabel(creatorName, "muted-text");
+        String deadline = "No closing date";
+        if (poll.getExpiresAt() != null) {
+            deadline = "Closes " + CLOSE_DISPLAY.format(poll.getExpiresAt());
+        }
+        String counts = "Detailed results unavailable";
+        if (poll.getTotalVotes() != null) {
+            long total = poll.getTotalVotes();
+            counts = total + (total == 1 ? " vote" : " votes");
+        }
+        Label summary = rowLabel(counts + " · " + deadline, "muted-text");
         VBox options = new VBox(10);
         options.setMinWidth(0);
-        for (PollOptionView option : poll.getOptions()) {
-            options.getChildren().add(createOptionRow(poll, option, total, closed, voted, uncertain));
+        for (Option option : poll.getOptions()) {
+            options.getChildren().add(createOptionRow(poll, option));
         }
-        String message = submitting ? "Submitting vote…" : uncertain
-                ? "Vote not confirmed. Refresh to check before trying again."
-                : closed ? "Voting closed." : voted ? "Your vote is recorded." : "";
+        String message = "";
+        if (submittingPollId != null && submittingPollId == poll.getPollId()) {
+            message = "Submitting vote…";
+        } else if (uncertain) {
+            message = "Refresh to check this poll before trying again.";
+        } else if (votingClosed) {
+            message = "Voting closed.";
+        } else if (poll.hasVoted()) {
+            message = "Your vote is recorded.";
+        } else if (poll.getOptions().size() < 2) {
+            message = "Voting is unavailable for this poll.";
+        }
         Label feedback = rowLabel(message, uncertain ? "error-text" : "muted-text");
         feedback.setId("voteFeedback-" + poll.getPollId());
-        feedback.setAccessibleText(message);
         feedback.setFocusTraversable(!message.isEmpty());
         setShown(feedback, !message.isEmpty());
         VBox card = new VBox(10, badge, question, creator, summary, options, feedback);
@@ -178,40 +185,43 @@ public class Fan_pollsController implements Initializable {
         return card;
     }
 
-    private VBox createOptionRow(FanPollView poll, PollOptionView option, long total,
-            boolean closed, boolean voted, boolean uncertain) {
-        boolean chosen = voted && poll.getVotedOptionId().intValue() == option.getOptionId();
-        Button button = new Button(chosen ? "Voted" : "Vote");
+    private VBox createOptionRow(Poll poll, Option option) {
+        Button button = new Button("Vote");
         button.setId("vote-" + poll.getPollId() + "-" + option.getOptionId());
         button.setMinWidth(72);
         button.setMinHeight(36);
-        button.setAccessibleText((chosen ? "Voted for " : "Vote for ") + option.getText()
-                + " in " + poll.getQuestion());
-        button.setDisable(closed || voted || uncertain || activeTask != null || poll.getOptions().size() < 2);
+        button.setAccessibleText("Vote for " + option.getText() + " in " + poll.getQuestion());
+        button.setDisable(!hasCurrentSession() || poll.isClosed() || poll.hasVoted()
+                || uncertainPollIds.contains(poll.getPollId()) || activeTask != null
+                || poll.getOptions().size() < 2);
         button.setOnAction(new VoteHandler(poll.getPollId(), option.getOptionId()));
         Label text = rowLabel(option.getText(), "muted-text");
-        Label count = new Label(option.getVotes() + (option.getVotes() == 1 ? " vote" : " votes"));
-        count.getStyleClass().add("muted-text");
-        double share = voteShare(option.getVotes(), total);
-        Label percentage = new Label(Math.round(share * 100) + "%");
-        percentage.getStyleClass().add("bold-label");
-        HBox top = new HBox(8, text, count, percentage, button);
+        HBox top = new HBox(8, text);
         top.setAlignment(Pos.CENTER_LEFT);
         top.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
-        ProgressBar bar = new ProgressBar(share);
-        bar.setMaxWidth(Double.MAX_VALUE);
-        bar.setMinWidth(0);
-        bar.setPrefHeight(6);
-        bar.getStyleClass().add("fan-poll-progress");
-        bar.setAccessibleText(option.getText() + ": " + option.getVotes() + " of " + total + " votes");
-        VBox row = new VBox(5, top, bar);
+        VBox row = new VBox(5, top);
         row.setMinWidth(0);
+        if (poll.getTotalVotes() != null && option.getVotes() != null) {
+            long votes = option.getVotes();
+            long total = poll.getTotalVotes();
+            double share = 0.0;
+            if (total != 0) {
+                share = (double) votes / total;
+            }
+            Label count = rowLabel(votes + (votes == 1 ? " vote" : " votes"), "muted-text");
+            Label percentage = rowLabel(Math.round(share * 100) + "%", "bold-label");
+            top.getChildren().addAll(count, percentage);
+            ProgressBar bar = new ProgressBar(share);
+            bar.setMaxWidth(Double.MAX_VALUE);
+            bar.setMinWidth(0);
+            bar.setPrefHeight(6);
+            bar.getStyleClass().add("fan-poll-progress");
+            bar.setAccessibleText(option.getText() + ": " + votes + " of " + total + " votes");
+            row.getChildren().add(bar);
+        }
+        top.getChildren().add(button);
         return row;
-    }
-
-    private double voteShare(long votes, long total) {
-        return total == 0 ? 0.0 : (double) votes / total;
     }
 
     private Label rowLabel(String value, String style) {
@@ -223,26 +233,38 @@ public class Fan_pollsController implements Initializable {
         return label;
     }
 
-    public void showPollsLoading() { showPollStatus("Loading polls…", true, false); }
+    private void showPollsLoading() { showPollStatus("Loading polls…", true, false); }
 
-    public void showPollsError(String message) {
-        showPollStatus(message == null || message.isBlank()
-                ? "Could not load polls. Please try Refresh." : message, false, true);
+    private void showPollsError(String message) {
+        if (message == null || message.isBlank()) {
+            message = "Could not load polls. Please try Refresh.";
+        }
+        showPollStatus(message, false, true);
     }
 
     private void showPollStatus(String message, boolean loading, boolean error) {
-        cancelActiveTask();
-        displayedPolls = new ArrayList<FanPollView>();
+        displayedPolls = new ArrayList<Poll>();
         submittingPollId = null;
         pollRows.getChildren().clear();
         pollCountLabel.setText("");
         setShown(pollRows, false);
         pollsStatusLabel.setText(message);
         pollsStatusLabel.getStyleClass().remove("error-text");
-        if (error) pollsStatusLabel.getStyleClass().add("error-text");
+        if (error) {
+            pollsStatusLabel.getStyleClass().add("error-text");
+        }
         setShown(pollsProgress, loading);
         setShown(pollsStatusBox, true);
-        refreshButton.setDisable(loading);
+        refreshButton.setDisable(loading || !hasCurrentSession());
+    }
+
+    private void showFeedback(String message, boolean error) {
+        pollsFeedbackLabel.setText(message);
+        pollsFeedbackLabel.getStyleClass().remove("error-text");
+        if (error) {
+            pollsFeedbackLabel.getStyleClass().add("error-text");
+        }
+        setShown(pollsFeedbackLabel, message != null && !message.isBlank());
     }
 
     private void setShown(Node node, boolean shown) {
@@ -250,171 +272,169 @@ public class Fan_pollsController implements Initializable {
         node.setManaged(shown);
     }
 
-    /** One load path for page opening and Refresh. */
     public void refreshPolls() {
-        if (activeTask != null) return;
+        if (activeTask != null || !hasCurrentSession() || operations == null) {
+            return;
+        }
+        showFeedback(null, false);
         showPollsLoading();
-        PollLoadTask task = new PollLoadTask();
-        activeTask = task;
-        start(task, "fan-polls-load");
+        start(new PollLoadTask(operations));
     }
 
     @FXML private void handleRefresh(ActionEvent event) { refreshPolls(); }
 
     private void submitVote(int pollId, int optionId) {
-        if (activeTask != null || uncertainPollIds.contains(pollId)) return;
-        FanPollView poll = findPoll(pollId);
-        if (poll == null || !poll.isActive() || !poll.getExpiresAt().isAfter(Instant.now())
-                || poll.getVotedOptionId() != null || poll.getOptions().size() < 2
-                || poll.getOptions().stream().noneMatch(o -> o.getOptionId() == optionId)) return;
-        submittingPollId = pollId;
-        PollVoteTask task = new PollVoteTask(pollId, optionId);
-        activeTask = task;
-        renderPolls();
-        start(task, "fan-polls-vote");
-    }
-
-    private FanPollView findPoll(int pollId) {
-        for (FanPollView poll : displayedPolls) {
-            if (poll.getPollId() == pollId) return poll;
+        if (activeTask != null || !hasCurrentSession() || uncertainPollIds.contains(pollId)) {
+            return;
         }
-        return null;
-    }
-
-    private void replacePoll(FanPollView replacement) {
-        if (replacement == null || replacement.getVotedOptionId() == null) {
-            throw new IllegalArgumentException("A confirmed vote needs the chosen option.");
-        }
-        List<FanPollView> updated = new ArrayList<FanPollView>(displayedPolls);
-        for (int i = 0; i < updated.size(); i++) {
-            if (updated.get(i).getPollId() == replacement.getPollId()) {
-                updated.set(i, replacement);
-                displayedPolls = updated;
-                submittingPollId = null;
+        for (Poll poll : displayedPolls) {
+            if (poll.getPollId() == pollId && poll.isClosed()) {
                 renderPolls();
-                focusFeedback(replacement.getPollId());
+                showFeedback("Voting has closed for this poll. Refresh to see the latest polls.", true);
                 return;
             }
+            if (poll.getPollId() == pollId && !poll.isClosed() && !poll.hasVoted()
+                    && poll.getOptions().size() >= 2) {
+                for (Option option : poll.getOptions()) {
+                    if (option.getOptionId() == optionId) {
+                        submittingPollId = pollId;
+                        showFeedback(null, false);
+                        PollVoteTask task = new PollVoteTask(operations, pollId, optionId);
+                        activeTask = task;
+                        renderPolls();
+                        FanRequestQueue.execute(task);
+                        return;
+                    }
+                }
+            }
         }
-        throw new IllegalArgumentException("Vote result has a different poll ID.");
     }
 
-    private void start(Task<?> task, String name) {
-        Thread thread = new Thread(task, name);
-        thread.setDaemon(true);
-        thread.start();
+    private void start(Task<?> task) {
+        activeTask = task;
+        updateControls();
+        FanRequestQueue.execute(task);
     }
 
-    private void cancelActiveTask() {
+    private void updateControls() {
+        refreshButton.setDisable(activeTask != null || !hasCurrentSession());
+    }
+
+    private boolean hasCurrentSession() {
+        return !closed && pageUser != null && SessionContext.getUser() == pageUser;
+    }
+
+    private boolean canComplete(Task<?> task) {
+        if (activeTask != task || closed) {
+            return false;
+        }
+        if (!hasCurrentSession()) {
+            deactivate();
+            showFanProfile(null);
+            showPollsError("Your session changed. Sign in as a fan to view your polls.");
+            return false;
+        }
+        return true;
+    }
+
+    private void deactivate() {
+        closed = true;
         if (activeTask != null) {
             Task<?> previous = activeTask;
             activeTask = null;
-            previous.cancel();
+            previous.cancel(false);
         }
+        updateControls();
     }
 
-    private class PollLoadTask extends Task<List<FanPollView>> {
-        @Override protected List<FanPollView> call() throws Exception {
-            if (operations != null) return copyPolls(operations.load());
-            synchronized (previewPolls) { return copyPolls(previewPolls); }
+    private class PollLoadTask extends Task<Result> {
+        private final PollOperations requestOperations;
+        PollLoadTask(PollOperations requestOperations) { this.requestOperations = requestOperations; }
+
+        @Override protected Result call() throws Exception {
+            if (isCancelled()) {
+                return null;
+            }
+            Result result = requestOperations.load();
+            if (result == null) {
+                throw new IllegalStateException("Poll results must not be null.");
+            }
+            return result;
         }
         @Override protected void succeeded() {
-            if (activeTask == this) {
+            if (canComplete(this)) {
                 activeTask = null;
-                showPolls(getValue());
+                uncertainPollIds.clear();
+                applyResult(getValue());
             }
         }
         @Override protected void failed() {
-            if (activeTask == this) {
+            if (canComplete(this)) {
                 activeTask = null;
                 showPollsError(null);
             }
         }
-        @Override protected void cancelled() {
-            if (activeTask == this) {
-                activeTask = null;
-                showPollsError("Loading was cancelled. Please try Refresh.");
-            }
-        }
     }
 
-    private class PollVoteTask extends Task<FanPollView> {
+    private class PollVoteTask extends Task<VoteResult> {
+        private final PollOperations requestOperations;
         private final int pollId;
         private final int optionId;
-        PollVoteTask(int pollId, int optionId) { this.pollId = pollId; this.optionId = optionId; }
-        @Override protected FanPollView call() throws Exception {
-            return operations == null ? previewVote(pollId, optionId) : operations.vote(pollId, optionId);
+
+        PollVoteTask(PollOperations requestOperations, int pollId, int optionId) {
+            this.requestOperations = requestOperations;
+            this.pollId = pollId;
+            this.optionId = optionId;
+        }
+        @Override protected VoteResult call() throws Exception {
+            if (isCancelled()) {
+                return null;
+            }
+            VoteResult result = requestOperations.vote(pollId, optionId);
+            if (result == null) {
+                throw new IllegalStateException("Vote result must not be null.");
+            }
+            return result;
         }
         @Override protected void succeeded() {
-            if (activeTask == this) {
-                activeTask = null;
-                FanPollView result = getValue();
-                if (result == null || result.getPollId() != pollId
-                        || result.getVotedOptionId() == null
-                        || result.getVotedOptionId().intValue() != optionId) {
-                    uncertainVote(pollId);
-                } else {
-                    replacePoll(result);
-                }
+            if (!canComplete(this)) {
+                return;
             }
+            activeTask = null;
+            VoteResult result = getValue();
+            if (result.isConfirmed()) {
+                uncertainPollIds.remove(pollId);
+            } else {
+                uncertainPollIds.add(pollId);
+            }
+            applyResult(result.getResult());
+            showFeedback(result.isConfirmed() ? "Vote saved."
+                    : "Vote not confirmed. Saved polls were reloaded. Refresh before trying again.",
+                    !result.isConfirmed());
+            focusFeedback(pollId);
         }
         @Override protected void failed() {
-            if (activeTask == this) {
-                activeTask = null;
-                if (getException() instanceof VoteRejectedException) {
-                    showPollsError("Vote rejected. Refresh to see the latest poll state.");
-                } else {
-                    uncertainVote(pollId);
-                }
+            if (!canComplete(this)) {
+                return;
             }
-        }
-        @Override protected void cancelled() {
-            if (activeTask == this) {
-                activeTask = null;
-                uncertainVote(pollId);
+            activeTask = null;
+            uncertainPollIds.add(pollId);
+            submittingPollId = null;
+            renderPolls();
+            if (getException() instanceof VoteRejectedException) {
+                showFeedback(getException().getMessage() + " Refresh to see the latest polls.", true);
+            } else {
+                showFeedback("The vote may have been saved, but its result could not be confirmed. Refresh before trying again.", true);
             }
+            focusFeedback(pollId);
         }
-    }
-
-    private FanPollView previewVote(int pollId, int optionId) throws VoteRejectedException {
-        synchronized (previewPolls) {
-            for (int i = 0; i < previewPolls.size(); i++) {
-                FanPollView poll = previewPolls.get(i);
-                if (poll.getPollId() != pollId) continue;
-                if (!poll.isActive() || !poll.getExpiresAt().isAfter(Instant.now())
-                        || poll.getVotedOptionId() != null) {
-                    throw new VoteRejectedException("Poll closed or already voted.");
-                }
-                List<PollOptionView> updated = new ArrayList<PollOptionView>();
-                boolean found = false;
-                for (PollOptionView option : poll.getOptions()) {
-                    if (option.getOptionId() == optionId) {
-                        updated.add(new PollOptionView(optionId, option.getText(),
-                                Math.addExact(option.getVotes(), 1)));
-                        found = true;
-                    } else updated.add(option);
-                }
-                if (!found) throw new VoteRejectedException("Option does not belong to poll.");
-                FanPollView result = new FanPollView(poll.getPollId(), poll.getVtuberId(),
-                        poll.getCreatorName(), poll.getQuestion(), poll.getExpiresAt(),
-                        poll.isActive(), updated, optionId);
-                previewPolls.set(i, result);
-                return result;
-            }
-            throw new VoteRejectedException("Poll no longer exists.");
-        }
-    }
-
-    private void uncertainVote(int pollId) {
-        uncertainPollIds.add(pollId);
-        submittingPollId = null;
-        renderPolls();
-        focusFeedback(pollId);
     }
 
     private void focusFeedback(int pollId) {
         Node feedback = pollRows.lookup("#voteFeedback-" + pollId);
-        if (feedback != null) feedback.requestFocus();
+        if (feedback != null) {
+            feedback.requestFocus();
+        }
     }
 
     private class VoteHandler implements EventHandler<ActionEvent> {
@@ -426,18 +446,21 @@ public class Fan_pollsController implements Initializable {
 
     @FXML private void handleOpenDiscover(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/fan_discover_vtuber.fxml"));
-        cancelActiveTask();
+        deactivate();
         ((Node) event.getSource()).getScene().setRoot(root);
     }
 
     @FXML private void handleOpenSchedule(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/fan_stream_schedule.fxml"));
-        cancelActiveTask();
+        deactivate();
         ((Node) event.getSource()).getScene().setRoot(root);
     }
 
-    @FXML
-    private void handleLogout(ActionEvent event) {
-        LogoutNavigation.logout(event, this::cancelActiveTask);
+    @FXML private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event, new PollLogoutAction());
+    }
+
+    private class PollLogoutAction implements Runnable {
+        @Override public void run() { deactivate(); }
     }
 }

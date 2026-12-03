@@ -5,6 +5,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -93,12 +94,21 @@
 
             <VBox fx:id="discoverCard" minWidth="0.0" spacing="16.0" styleClass="card">
               <children>
-                <Label styleClass="section-title" text="Discover VTubers">
-                  <VBox.margin>
-                    <Insets top="16.0" />
-                  </VBox.margin>
-                </Label>
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                  <Label styleClass="section-title" text="Discover VTubers" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload creators and your saved follows." />
+                </HBox>
+                <VBox spacing="8.0">
+                  <Label text="Search by stage name" labelFor="${creatorSearchField}" styleClass="muted-text" />
+                  <HBox spacing="8.0" alignment="CENTER_LEFT">
+                    <TextField fx:id="creatorSearchField" minWidth="0.0" HBox.hgrow="ALWAYS" onAction="#handleSearch" promptText="Enter a stage name" accessibleHelp="Press Enter or Search to find creators by stage name." />
+                    <Button fx:id="searchButton" onAction="#handleSearch" text="Search" />
+                    <Button fx:id="clearSearchButton" onAction="#handleClearSearch" text="Clear" accessibleHelp="Clear the search and show all creators." />
+                  </HBox>
+                </VBox>
                 <Label fx:id="creatorSummaryLabel" styleClass="muted-text" wrapText="true" />
+                <Label fx:id="discoveryFeedbackLabel" managed="false" visible="false" wrapText="true" minWidth="0.0" styleClass="muted-text" />
                 <VBox fx:id="creatorRows" minWidth="0.0" />
                 <VBox fx:id="creatorsStatusBox" managed="false" minWidth="0.0" spacing="8.0" visible="false">
                   <children>

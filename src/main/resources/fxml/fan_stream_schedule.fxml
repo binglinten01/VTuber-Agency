@@ -87,7 +87,7 @@
               <children>
                 <Label styleClass="footnote, muted-text" text="FAN WORKSPACE" />
                 <Label styleClass="page-title" text="Stream schedule" />
-                <Label minWidth="0.0" styleClass="muted-text" text="See upcoming streams from creators you follow." wrapText="true" />
+                <Label minWidth="0.0" styleClass="muted-text" text="See upcoming streams from creators you follow. Dates and times are shown in UTC." wrapText="true" />
               </children>
             </VBox>
 
@@ -101,7 +101,7 @@
                         <Label fx:id="streamCountLabel" styleClass="muted-text" />
                       </children>
                     </VBox>
-                    <Button fx:id="refreshButton" minHeight="36.0" minWidth="-Infinity" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload streams from the current schedule source." />
+                    <Button fx:id="refreshButton" minHeight="36.0" minWidth="-Infinity" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload saved upcoming streams from creators you follow." />
                   </children>
                 </HBox>
                 <VBox fx:id="streamRows" minWidth="0.0" />

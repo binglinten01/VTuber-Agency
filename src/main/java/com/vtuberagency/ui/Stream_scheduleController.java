@@ -1,17 +1,16 @@
 package com.vtuberagency.ui;
 
-import com.vtuberagency.model.Schedule;
+import com.vtuberagency.model.User;
+import com.vtuberagency.session.SessionContext;
+import com.vtuberagency.ui.ExistingFanScheduleOperations.Result;
 import java.io.IOException;
 import java.net.URL;
-import java.sql.Timestamp;
-import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.concurrent.Callable;
 import javafx.concurrent.Task;
@@ -47,44 +46,41 @@ public class Stream_scheduleController implements Initializable {
     @FXML private ProgressIndicator streamsProgress;
     @FXML private Button refreshButton;
 
-    private List<Schedule> displayedStreams = new ArrayList<Schedule>();
-    private final List<Schedule> previewStreams = new ArrayList<Schedule>();
-    private final Callable<List<Schedule>> streamLoader;
+    private List<FanStreamView> displayedStreams = new ArrayList<FanStreamView>();
+    private final Callable<Result> suppliedLoader;
+    private Callable<Result> scheduleLoader;
+    private User pageUser;
     private ScheduleLoadTask activeLoad;
+    private boolean closed;
 
-    /** Used by the existing FXML navigation for the local sample preview. */
+    /** Normal FXML navigation uses the existing backend for the authenticated fan. */
     public Stream_scheduleController() {
         this(null);
     }
 
     /**
-     * Configure through FXMLLoader's controller factory BEFORE load().
-     * A non-null loader is invoked once per opening/Refresh, on a background thread.
-     * It must return a non-null list of non-null Schedule objects, already filtered
-     * for the captured authenticated fan and ordered by the business layer.
-     * Throw on failure; an empty list means a successful read with no matches.
-     * The loader must own/close its resources and never access JavaFX controls.
-     * Null selects the local preview. Supply the fan name after FXML loading.
+     * An alternate read source can be supplied through an FXMLLoader controller factory.
+     * It must return detached, ordered upcoming streams for the captured fan or throw.
      */
-    public Stream_scheduleController(Callable<List<Schedule>> streamLoader) {
-        this.streamLoader = streamLoader;
+    public Stream_scheduleController(Callable<Result> scheduleLoader) {
+        this.suppliedLoader = scheduleLoader;
     }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        showFanProfile(streamLoader == null ? "Jamie Lee" : null);
-        if (streamLoader == null) {
-            // Temporary, already-filtered UI input: Luna is the sample followed creator.
-            LocalDate tomorrow = LocalDate.now(ZoneOffset.UTC).plusDays(1);
-            previewStreams.add(new Schedule(1, 1, "Moonlight acoustic session",
-                    Timestamp.from(tomorrow.atTime(19, 0).toInstant(ZoneOffset.UTC)),
-                    "YouTube", "Luna Vale",
-                    Timestamp.from(tomorrow.atTime(20, 30).toInstant(ZoneOffset.UTC))));
-            previewStreams.add(new Schedule(2, 1, "Cozy games and community chat",
-                    Timestamp.from(tomorrow.plusDays(2).atTime(18, 0).toInstant(ZoneOffset.UTC)),
-                    "Twitch", "Luna Vale", null));
+        showFanProfile(null);
+        try {
+            pageUser = SessionContext.requireFan();
+            showFanProfile(pageUser.getUsername());
+            if (suppliedLoader == null) {
+                scheduleLoader = new ExistingFanScheduleOperations(pageUser.getUserId(), pageUser.getUsername());
+            } else {
+                scheduleLoader = suppliedLoader;
+            }
+            refreshStreams();
+        } catch (SecurityException ex) {
+            showStreamsError("Sign in as a fan to view streams from creators you follow.");
         }
-        refreshStreams();
     }
 
     /** All public display/refresh methods are called on the JavaFX application thread. */
@@ -103,15 +99,15 @@ public class Stream_scheduleController implements Initializable {
 
     /**
      * Replaces rows in supplied order, without filtering follows or dates.
-     * Copies the list container, not Schedule objects or their mutable Timestamps.
+     * Copies the list container; FanStreamView protects its timestamp with copies.
      * A direct supplied result supersedes any pending read for this page.
      */
-    public void showStreams(List<Schedule> streams) {
-        List<Schedule> copy = copyStreams(streams);
+    public void showStreams(List<FanStreamView> streams) {
+        List<FanStreamView> copy = copyStreams(streams);
         cancelPendingLoad();
         displayedStreams = copy;
         streamRows.getChildren().clear();
-        for (Schedule stream : displayedStreams) {
+        for (FanStreamView stream : displayedStreams) {
             addStreamRow(stream);
         }
         int count = displayedStreams.size();
@@ -122,16 +118,14 @@ public class Stream_scheduleController implements Initializable {
         streamsStatusLabel.getStyleClass().remove("error-text");
         setShown(streamsProgress, false);
         setShown(streamsStatusBox, empty);
-        refreshButton.setDisable(false);
+        updateControls();
     }
 
-    private void addStreamRow(Schedule stream) {
-        ZonedDateTime start = stream.getScheduledAt() == null
-                ? null : stream.getScheduledAt().toInstant().atZone(ZoneOffset.UTC);
-        Label month = new Label(start == null ? "TBC"
-                : start.format(TILE_MONTH).toUpperCase(Locale.ROOT));
+    private void addStreamRow(FanStreamView stream) {
+        ZonedDateTime start = stream.getScheduledAt().toInstant().atZone(ZoneOffset.UTC);
+        Label month = new Label(start.format(TILE_MONTH).toUpperCase(Locale.ROOT));
         month.getStyleClass().add("day-month");
-        Label day = new Label(start == null ? "—" : Integer.toString(start.getDayOfMonth()));
+        Label day = new Label(Integer.toString(start.getDayOfMonth()));
         day.getStyleClass().add("day-number");
         VBox tile = new VBox(month, day);
         tile.setAlignment(Pos.CENTER);
@@ -140,7 +134,7 @@ public class Stream_scheduleController implements Initializable {
         tile.getStyleClass().addAll("day-tile", "soft-action");
 
         Label title = rowLabel(textOr(stream.getTitle(), "Untitled stream"), "bold-label");
-        Label creator = rowLabel(textOr(stream.getVtuberName(), "VTuber " + stream.getVtuberId())
+        Label creator = rowLabel(textOr(stream.getCreatorName(), "Creator")
                 + " · " + textOr(stream.getPlatform(), "Platform to be confirmed"), "muted-text");
         Label date = rowLabel(formatStreamTime(stream), "muted-text");
         VBox details = new VBox(4, title, creator, date);
@@ -150,7 +144,7 @@ public class Stream_scheduleController implements Initializable {
         HBox.setHgrow(details, Priority.ALWAYS);
 
         HBox row = new HBox(12, tile, details);
-        row.setUserData(stream.getScheduleId());
+        row.setUserData(stream);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMinHeight(88);
         row.setMinWidth(0);
@@ -167,20 +161,9 @@ public class Stream_scheduleController implements Initializable {
         return label;
     }
 
-    private String formatStreamTime(Schedule stream) {
-        if (stream.getScheduledAt() == null) {
-            return "Time to be confirmed";
-        }
+    private String formatStreamTime(FanStreamView stream) {
         ZonedDateTime start = stream.getScheduledAt().toInstant().atZone(ZoneOffset.UTC);
         String text = start.format(STREAM_DATE) + " · " + start.format(STREAM_TIME);
-        if (stream.getEndsAt() != null) {
-            ZonedDateTime end = stream.getEndsAt().toInstant().atZone(ZoneOffset.UTC);
-            text += " – ";
-            if (!start.toLocalDate().equals(end.toLocalDate())) {
-                text += end.format(STREAM_DATE) + " · ";
-            }
-            text += end.format(STREAM_TIME);
-        }
         return text + " UTC";
     }
 
@@ -188,10 +171,16 @@ public class Stream_scheduleController implements Initializable {
         return value == null || value.isBlank() ? fallback : value.trim();
     }
 
-    private List<Schedule> copyStreams(List<Schedule> streams) {
-        List<Schedule> copy = new ArrayList<Schedule>(Objects.requireNonNull(streams));
-        for (Schedule stream : copy) {
-            Objects.requireNonNull(stream, "Schedule results must not contain null.");
+    private List<FanStreamView> copyStreams(List<FanStreamView> streams) {
+        if (streams == null) {
+            throw new IllegalArgumentException("Stream results must not be null.");
+        }
+        List<FanStreamView> copy = new ArrayList<FanStreamView>();
+        for (FanStreamView stream : streams) {
+            if (stream == null) {
+                throw new IllegalArgumentException("Stream results must not contain null.");
+            }
+            copy.add(stream);
         }
         return copy;
     }
@@ -206,7 +195,7 @@ public class Stream_scheduleController implements Initializable {
 
     private void showStreamsStatus(String message, boolean loading, boolean error) {
         cancelPendingLoad();
-        displayedStreams = new ArrayList<Schedule>();
+        displayedStreams = new ArrayList<FanStreamView>();
         streamRows.getChildren().clear();
         setShown(streamRows, false);
         streamCountLabel.setText("");
@@ -217,7 +206,7 @@ public class Stream_scheduleController implements Initializable {
         }
         setShown(streamsProgress, loading);
         setShown(streamsStatusBox, true);
-        refreshButton.setDisable(loading);
+        refreshButton.setDisable(loading || !hasCurrentSession());
     }
 
     private void setShown(Node node, boolean shown) {
@@ -227,14 +216,13 @@ public class Stream_scheduleController implements Initializable {
 
     /** Requests fresh results from the configured source; ignores overlapping requests. */
     public void refreshStreams() {
-        if (activeLoad != null) {
+        if (activeLoad != null || !hasCurrentSession() || scheduleLoader == null) {
             return;
         }
         showStreamsLoading();
-        activeLoad = new ScheduleLoadTask(new ArrayList<Schedule>(previewStreams));
-        Thread worker = new Thread(activeLoad, "fan-schedule-load");
-        worker.setDaemon(true);
-        worker.start();
+        activeLoad = new ScheduleLoadTask(scheduleLoader);
+        updateControls();
+        FanRequestQueue.execute(activeLoad);
     }
 
     @FXML
@@ -246,34 +234,69 @@ public class Stream_scheduleController implements Initializable {
         if (activeLoad != null) {
             ScheduleLoadTask previous = activeLoad;
             activeLoad = null;
-            previous.cancel();
+            previous.cancel(false);
         }
     }
 
-    private class ScheduleLoadTask extends Task<List<Schedule>> {
-        private final List<Schedule> previewSnapshot;
+    private void updateControls() {
+        refreshButton.setDisable(activeLoad != null || !hasCurrentSession());
+    }
 
-        private ScheduleLoadTask(List<Schedule> previewSnapshot) {
-            this.previewSnapshot = previewSnapshot;
+    private boolean hasCurrentSession() {
+        return !closed && pageUser != null && SessionContext.getUser() == pageUser;
+    }
+
+    private boolean canComplete(ScheduleLoadTask task) {
+        if (activeLoad != task || closed) {
+            return false;
+        }
+        if (!hasCurrentSession()) {
+            deactivate();
+            showFanProfile(null);
+            showStreamsError("Your session changed. Sign in as a fan to view your schedule.");
+            return false;
+        }
+        return true;
+    }
+
+    private void deactivate() {
+        closed = true;
+        cancelPendingLoad();
+        updateControls();
+    }
+
+    private class ScheduleLoadTask extends Task<Result> {
+        private final Callable<Result> requestLoader;
+
+        private ScheduleLoadTask(Callable<Result> requestLoader) {
+            this.requestLoader = requestLoader;
         }
 
         @Override
-        protected List<Schedule> call() throws Exception {
-            // No controls are touched here. A null/bad result is a failure, not empty success.
-            return copyStreams(streamLoader == null ? previewSnapshot : streamLoader.call());
+        protected Result call() throws Exception {
+            if (isCancelled()) {
+                return null;
+            }
+            Result result = requestLoader.call();
+            if (result == null) {
+                throw new IllegalStateException("Schedule results must not be null.");
+            }
+            return result;
         }
 
         @Override
         protected void succeeded() {
-            if (activeLoad == this) {
+            if (canComplete(this)) {
                 activeLoad = null;
-                showStreams(getValue());
+                Result result = getValue();
+                showFanProfile(result.getFanName());
+                showStreams(result.getStreams());
             }
         }
 
         @Override
         protected void failed() {
-            if (activeLoad == this) {
+            if (canComplete(this)) {
                 activeLoad = null;
                 showStreamsError(null);
             }
@@ -281,7 +304,7 @@ public class Stream_scheduleController implements Initializable {
 
         @Override
         protected void cancelled() {
-            if (activeLoad == this) {
+            if (canComplete(this)) {
                 activeLoad = null;
                 showStreamsError("Loading was cancelled. Please try Refresh.");
             }
@@ -291,7 +314,7 @@ public class Stream_scheduleController implements Initializable {
     @FXML
     private void handleOpenDiscover(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/fan_discover_vtuber.fxml"));
-        cancelPendingLoad();
+        deactivate();
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }
@@ -299,13 +322,20 @@ public class Stream_scheduleController implements Initializable {
     @FXML
     private void handleOpenPolls(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/fan_polls.fxml"));
-        cancelPendingLoad();
+        deactivate();
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }
 
     @FXML
     private void handleLogout(ActionEvent event) {
-        LogoutNavigation.logout(event, this::cancelPendingLoad);
+        LogoutNavigation.logout(event, new ScheduleLogoutAction());
+    }
+
+    private class ScheduleLogoutAction implements Runnable {
+        @Override
+        public void run() {
+            deactivate();
+        }
     }
 }

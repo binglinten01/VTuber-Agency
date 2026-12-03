@@ -2,10 +2,11 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -73,10 +74,10 @@
                 </Button>
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="manager-profile">
                     <children>
-                        <Label styleClass="avatar, blue" text="AC" />
+                        <Label fx:id="managerAvatarLabel" styleClass="avatar, blue" text="M" />
                         <VBox spacing="1.0">
                             <children>
-                                <Label fx:id="managerNameLabel" styleClass="sidebar-name" text="Avery Chen" />
+                                <Label fx:id="managerNameLabel" styleClass="sidebar-name" text="Manager" />
                                 <Label styleClass="muted-text" text="Manager" />
                             </children>
                         </VBox>
@@ -91,20 +92,24 @@
                     <content>
                         <VBox spacing="20.0" styleClass="manager-page, manage-vtubers-page">
                             <children>
-                                <!-- Page heading and Add VTuber button -->
+                                <!-- Page heading and roster actions -->
                                 <HBox alignment="CENTER_LEFT" spacing="20.0">
                                     <children>
                                         <VBox spacing="8.0" HBox.hgrow="ALWAYS">
                                             <children>
                                                 <Label styleClass="muted-text, footnote" text="MANAGER WORKSPACE" />
                                                 <Label styleClass="page-title" text="Manage VTubers" />
-                                                <Label styleClass="muted-text" text="Keep creator and channel details within easy reach." wrapText="true" />
+                                                <Label styleClass="muted-text" text="View the creators assigned to you and their account details." wrapText="true" />
                                             </children>
                                         </VBox>
-                                        <Button fx:id="addVtuberButton" graphicTextGap="10.0" minWidth="130.0" onAction="#handleOpenAddVtuber" text="Add VTuber">
+                                        <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload your assigned VTubers." />
+                                        <Button fx:id="addVtuberButton" disable="true" graphicTextGap="10.0" minWidth="130.0" text="Add VTuber">
                                             <graphic>
                                                 <SVGPath content="M5 0v10 M0 5h10" styleClass="line-icon" />
                                             </graphic>
+                                            <tooltip>
+                                                <Tooltip text="Adding creators to your roster is not available yet." />
+                                            </tooltip>
                                         </Button>
                                     </children>
                                 </HBox>
@@ -121,7 +126,7 @@
                                         <!-- Search input with an overlaid icon -->
                                         <StackPane minWidth="230.0" prefWidth="300.0">
                                             <children>
-                                                <TextField fx:id="vtuberSearchField" promptText="Search by name or channel" styleClass="roster-search" />
+                                                <TextField fx:id="vtuberSearchField" promptText="Search name, username, or status" styleClass="roster-search" />
                                                 <SVGPath content="M11 6a5 5 0 1 1-10 0a5 5 0 1 1 10 0 M10 10l4 4" mouseTransparent="true" styleClass="line-icon" StackPane.alignment="CENTER_LEFT">
                                                     <StackPane.margin>
                                                         <Insets left="14.0" />
@@ -132,29 +137,8 @@
                                         <Button fx:id="clearSearchButton" onAction="#handleClearSearch" text="Clear search" />
                                     </children>
                                 </HBox>
+                                <ProgressIndicator fx:id="rosterProgress" managed="false" visible="false" prefWidth="24" prefHeight="24" />
                                 <Label fx:id="rosterFeedbackLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />
-                                <VBox fx:id="addVtuberForm" managed="false" spacing="12" styleClass="card" visible="false">
-                                    <Label styleClass="section-title" text="Add a VTuber" />
-                                    <HBox spacing="12">
-                                        <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
-                                            <Label styleClass="bold-label" text="Display name *" />
-                                            <TextField fx:id="vtuberNameField" promptText="Enter a display name" />
-                                        </VBox>
-                                        <VBox minWidth="180" prefWidth="180" maxWidth="180" spacing="5">
-                                            <Label styleClass="bold-label" text="Platform *" />
-                                            <ComboBox fx:id="vtuberPlatformComboBox" maxWidth="Infinity" minHeight="41" prefHeight="41" maxHeight="41" promptText="Choose a platform" />
-                                        </VBox>
-                                        <VBox minWidth="0" spacing="5" HBox.hgrow="ALWAYS">
-                                            <Label styleClass="bold-label" text="Channel handle *" />
-                                            <TextField fx:id="vtuberChannelField" promptText="e.g. @lunavale" />
-                                        </VBox>
-                                    </HBox>
-                                    <Label fx:id="vtuberFormErrorLabel" managed="false" styleClass="error-text" visible="false" wrapText="true" />
-                                    <HBox spacing="8">
-                                        <Button fx:id="saveVtuberButton" onAction="#handleSaveVtuber" styleClass="soft-action" text="Add to roster" />
-                                        <Button fx:id="cancelAddVtuberButton" onAction="#handleCancelAddVtuber" text="Cancel" />
-                                    </HBox>
-                                </VBox>
                                 <!-- VTuber roster card -->
                                 <VBox spacing="20.0" styleClass="card">
                                     <children>
@@ -176,7 +160,7 @@
                                             <Label styleClass="column-title" text="VTUBER">
                                                 <GridPane.margin><Insets left="10" /></GridPane.margin>
                                             </Label>
-                                            <Label styleClass="column-title" text="CHANNEL" GridPane.columnIndex="1" />
+                                            <Label styleClass="column-title" text="ACCOUNT / STATUS" GridPane.columnIndex="1" />
                                             <Label styleClass="column-title" text="ACTIONS" GridPane.columnIndex="2" />
                                         </GridPane>
                                         <GridPane fx:id="vtuberRosterGrid" maxWidth="Infinity">
@@ -188,7 +172,7 @@
                                         </GridPane>
                                         <Label fx:id="emptyRosterLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />
                                         <!-- Roster footer -->
-                                        <Label styleClass="footnote, muted-text" text="Changes are kept while this screen is open." wrapText="true" />
+                                        <Label styleClass="footnote, muted-text" text="Adding and removing roster members is not available yet." wrapText="true" />
                                         <Label fx:id="rosterFooterLabel" styleClass="footnote, muted-text" wrapText="true" />
                                     </children>
                                 </VBox>
