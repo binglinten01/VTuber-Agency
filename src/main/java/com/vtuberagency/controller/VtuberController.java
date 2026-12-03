@@ -65,13 +65,8 @@ public class VtuberController {
 
     if (firstOption == null || firstOption.isBlank() || secondOption == null || secondOption.isBlank())
       errors.add("Both poll options are required.");
-    else if (firstOption.trim().equalsIgnoreCase(secondOption.trim()))
-      errors.add("Poll options must be different.");
-
     if (expiresAt == null)
       errors.add("Poll end time is required.");
-    else if (!expiresAt.after(new Timestamp(System.currentTimeMillis())))
-      errors.add("Poll end time must be in the future.");
 
     return errors;
   }
