@@ -2,13 +2,10 @@ package com.vtuberagency.ui;
 
 import com.vtuberagency.model.User;
 import com.vtuberagency.session.SessionContext;
-import com.vtuberagency.ui.ExistingFanPollOperations.Option;
-import com.vtuberagency.ui.ExistingFanPollOperations.Poll;
-import com.vtuberagency.ui.ExistingFanPollOperations.Result;
-import com.vtuberagency.ui.ExistingFanPollOperations.VoteResult;
 import java.io.IOException;
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
+import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -34,7 +31,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-/** Displays saved followed-creator polls and coordinates existing backend requests. */
+/** Frontend poll view; saved voting awaits the backend contract in FAN-BACKEND-TODO.md. */
 public class Fan_pollsController implements Initializable {
     private static final DateTimeFormatter CLOSE_DISPLAY =
             DateTimeFormatter.ofPattern("MMM d, uuuu · HH:mm 'UTC'", Locale.ENGLISH)
@@ -45,7 +42,7 @@ public class Fan_pollsController implements Initializable {
         VoteResult vote(int pollId, int optionId) throws Exception;
     }
 
-    /** A preflight refusal before the adapter attempts a vote write. */
+    /** A rejected operation reported by the supplied business dependency. */
     public static class VoteRejectedException extends Exception {
         public VoteRejectedException(String message) { super(message); }
     }
@@ -83,10 +80,10 @@ public class Fan_pollsController implements Initializable {
         try {
             pageUser = SessionContext.requireFan();
             showFanProfile(pageUser.getUsername());
-            if (suppliedOperations == null) {
-                operations = new ExistingFanPollOperations(pageUser.getUserId(), pageUser.getUsername());
-            } else {
-                operations = suppliedOperations;
+            operations = suppliedOperations;
+            if (operations == null) {
+                showPollsError("Saved fan polls are not available yet.");
+                return;
             }
             refreshPolls();
         } catch (SecurityException ex) {
@@ -191,7 +188,7 @@ public class Fan_pollsController implements Initializable {
         button.setMinWidth(72);
         button.setMinHeight(36);
         button.setAccessibleText("Vote for " + option.getText() + " in " + poll.getQuestion());
-        button.setDisable(!hasCurrentSession() || poll.isClosed() || poll.hasVoted()
+        button.setDisable(operations == null || !hasCurrentSession() || poll.isClosed() || poll.hasVoted()
                 || uncertainPollIds.contains(poll.getPollId()) || activeTask != null
                 || poll.getOptions().size() < 2);
         button.setOnAction(new VoteHandler(poll.getPollId(), option.getOptionId()));
@@ -255,7 +252,7 @@ public class Fan_pollsController implements Initializable {
         }
         setShown(pollsProgress, loading);
         setShown(pollsStatusBox, true);
-        refreshButton.setDisable(loading || !hasCurrentSession());
+        refreshButton.setDisable(operations == null || loading || !hasCurrentSession());
     }
 
     private void showFeedback(String message, boolean error) {
@@ -284,7 +281,7 @@ public class Fan_pollsController implements Initializable {
     @FXML private void handleRefresh(ActionEvent event) { refreshPolls(); }
 
     private void submitVote(int pollId, int optionId) {
-        if (activeTask != null || !hasCurrentSession() || uncertainPollIds.contains(pollId)) {
+        if (operations == null || activeTask != null || !hasCurrentSession() || uncertainPollIds.contains(pollId)) {
             return;
         }
         for (Poll poll : displayedPolls) {
@@ -317,7 +314,7 @@ public class Fan_pollsController implements Initializable {
     }
 
     private void updateControls() {
-        refreshButton.setDisable(activeTask != null || !hasCurrentSession());
+        refreshButton.setDisable(operations == null || activeTask != null || !hasCurrentSession());
     }
 
     private boolean hasCurrentSession() {
@@ -463,4 +460,117 @@ public class Fan_pollsController implements Initializable {
     private class PollLogoutAction implements Runnable {
         @Override public void run() { deactivate(); }
     }
+
+    // Presentation data only; JDBC mapping and voting rules belong in the backend.
+    /** Nullable counts mean that the existing result query cannot identify individual totals. */
+    public static class Option {
+        private final int optionId;
+        private final String text;
+        private final Long votes;
+
+        public Option(int optionId, String text, Long votes) {
+            if (optionId <= 0 || text == null || text.isBlank() || (votes != null && votes < 0)) {
+                throw new IllegalArgumentException("Invalid poll option.");
+            }
+            this.optionId = optionId;
+            this.text = text;
+            this.votes = votes;
+        }
+
+        public int getOptionId() { return optionId; }
+        public String getText() { return text; }
+        public Long getVotes() { return votes; }
+    }
+
+    /** Matches the available fields without inventing creator IDs, chosen options, or deadlines. */
+    public static class Poll {
+        private final int pollId;
+        private final String creatorName;
+        private final String question;
+        private final Instant expiresAt;
+        private final ArrayList<Option> options;
+        private final boolean voted;
+        private final Long totalVotes;
+
+        public Poll(int pollId, String creatorName, String question, Instant expiresAt,
+                List<Option> options, boolean voted) {
+            if (pollId <= 0 || question == null || question.isBlank() || options == null) {
+                throw new IllegalArgumentException("Invalid poll.");
+            }
+            this.pollId = pollId;
+            this.creatorName = creatorName;
+            this.question = question;
+            this.expiresAt = expiresAt;
+            this.options = new ArrayList<Option>();
+            this.voted = voted;
+            Set<Integer> ids = new HashSet<Integer>();
+            long sum = 0;
+            boolean countsKnown = true;
+            for (Option option : options) {
+                if (option == null || !ids.add(option.getOptionId())) {
+                    throw new IllegalArgumentException("Poll options need distinct IDs.");
+                }
+                this.options.add(option);
+                if (option.getVotes() == null) {
+                    countsKnown = false;
+                } else {
+                    sum = Math.addExact(sum, option.getVotes());
+                }
+            }
+            if (countsKnown) {
+                totalVotes = sum;
+            } else {
+                totalVotes = null;
+            }
+        }
+
+        public int getPollId() { return pollId; }
+        public String getCreatorName() { return creatorName; }
+        public String getQuestion() { return question; }
+        public Instant getExpiresAt() { return expiresAt; }
+        public ArrayList<Option> getOptions() { return new ArrayList<Option>(options); }
+        public boolean hasVoted() { return voted; }
+        public Long getTotalVotes() { return totalVotes; }
+        public boolean isClosed() { return expiresAt != null && !expiresAt.isAfter(Instant.now()); }
+    }
+
+    public static class Result {
+        private final String fanName;
+        private final ArrayList<Poll> polls;
+
+        public Result(String fanName, List<Poll> polls) {
+            if (polls == null) {
+                throw new IllegalArgumentException("Poll results must not be null.");
+            }
+            this.fanName = fanName;
+            this.polls = new ArrayList<Poll>();
+            Set<Integer> ids = new HashSet<Integer>();
+            for (Poll poll : polls) {
+                if (poll == null || !ids.add(poll.getPollId())) {
+                    throw new IllegalArgumentException("Poll results need distinct IDs.");
+                }
+                this.polls.add(poll);
+            }
+        }
+
+        public String getFanName() { return fanName; }
+        public ArrayList<Poll> getPolls() { return new ArrayList<Poll>(polls); }
+    }
+
+    public static class VoteResult {
+        private final boolean confirmed;
+        private final Result result;
+
+        public VoteResult(boolean confirmed, Result result) {
+            if (result == null) {
+                throw new IllegalArgumentException("A vote needs refreshed poll results.");
+            }
+            this.confirmed = confirmed;
+            this.result = result;
+        }
+
+        public boolean isConfirmed() { return confirmed; }
+        public Result getResult() { return result; }
+    }
+
 }

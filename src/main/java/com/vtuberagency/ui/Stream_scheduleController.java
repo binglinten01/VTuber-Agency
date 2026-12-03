@@ -2,7 +2,6 @@ package com.vtuberagency.ui;
 
 import com.vtuberagency.model.User;
 import com.vtuberagency.session.SessionContext;
-import com.vtuberagency.ui.ExistingFanScheduleOperations.Result;
 import java.io.IOException;
 import java.net.URL;
 import java.time.ZoneOffset;
@@ -53,7 +52,7 @@ public class Stream_scheduleController implements Initializable {
     private ScheduleLoadTask activeLoad;
     private boolean closed;
 
-    /** Normal FXML navigation uses the existing backend for the authenticated fan. */
+    /** Normal FXML navigation awaits a typed backend read dependency. */
     public Stream_scheduleController() {
         this(null);
     }
@@ -72,10 +71,10 @@ public class Stream_scheduleController implements Initializable {
         try {
             pageUser = SessionContext.requireFan();
             showFanProfile(pageUser.getUsername());
-            if (suppliedLoader == null) {
-                scheduleLoader = new ExistingFanScheduleOperations(pageUser.getUserId(), pageUser.getUsername());
-            } else {
-                scheduleLoader = suppliedLoader;
+            scheduleLoader = suppliedLoader;
+            if (scheduleLoader == null) {
+                showStreamsError("Saved followed streams are not available yet.");
+                return;
             }
             refreshStreams();
         } catch (SecurityException ex) {
@@ -206,7 +205,7 @@ public class Stream_scheduleController implements Initializable {
         }
         setShown(streamsProgress, loading);
         setShown(streamsStatusBox, true);
-        refreshButton.setDisable(loading || !hasCurrentSession());
+        refreshButton.setDisable(scheduleLoader == null || loading || !hasCurrentSession());
     }
 
     private void setShown(Node node, boolean shown) {
@@ -239,7 +238,7 @@ public class Stream_scheduleController implements Initializable {
     }
 
     private void updateControls() {
-        refreshButton.setDisable(activeLoad != null || !hasCurrentSession());
+        refreshButton.setDisable(scheduleLoader == null || activeLoad != null || !hasCurrentSession());
     }
 
     private boolean hasCurrentSession() {
@@ -338,4 +337,34 @@ public class Stream_scheduleController implements Initializable {
             deactivate();
         }
     }
+
+    // UI data container only; receives already mapped stream display objects.
+    /** Keeps the fan name and stream list together as one completed read. */
+    public static class Result {
+        private final String fanName;
+        private final ArrayList<FanStreamView> streams;
+
+        public Result(String fanName, List<FanStreamView> streams) {
+            if (streams == null) {
+                throw new IllegalArgumentException("Stream results must not be null.");
+            }
+            this.fanName = fanName;
+            this.streams = new ArrayList<FanStreamView>();
+            for (FanStreamView stream : streams) {
+                if (stream == null) {
+                    throw new IllegalArgumentException("Stream results must not contain null.");
+                }
+                this.streams.add(stream);
+            }
+        }
+
+        public String getFanName() {
+            return fanName;
+        }
+
+        public ArrayList<FanStreamView> getStreams() {
+            return new ArrayList<FanStreamView>(streams);
+        }
+    }
+
 }

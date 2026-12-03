@@ -36,7 +36,7 @@
           </padding>
           <children>
             <Label styleClass="sidebar-caption" text="CREATOR STUDIO" />
-            <Label styleClass="sidebar-name" text="Vtuber agency" />
+            <Label styleClass="sidebar-name" fx:id="creatorHeadingLabel" text="Creator" />
           </children>
         </VBox>
         <!-- Navigation menu -->
@@ -78,9 +78,9 @@
           </graphic>
         </Button>
         <HBox alignment="CENTER_LEFT" spacing="10" styleClass="manager-profile">
-          <Label styleClass="avatar, violet" text="LV" />
+          <Label fx:id="creatorAvatarLabel" styleClass="avatar, violet" text="C" />
           <VBox spacing="1">
-            <Label fx:id="managerNameLabel" styleClass="sidebar-name" text="Luna  Vale" />
+            <Label fx:id="creatorNameLabel" styleClass="sidebar-name" text="Creator" />
             <Label styleClass="muted-text" text="Creator" />
           </VBox>
         </HBox>
@@ -113,8 +113,9 @@
                   <children>
                     <HBox alignment="CENTER_LEFT" spacing="8.0">
                       <children>
-                        <Label styleClass="section-title" text="Active polls" />
+                        <Label styleClass="section-title" text="My polls" />
                         <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" />
                         <Label fx:id="pollCountLabel" styleClass="muted-text" />
                       </children>
                     </HBox>
@@ -128,11 +129,11 @@
                   </children>
                 </VBox>
 
-                <!-- Local creation preview; actual publishing belongs to the business layer. -->
+                <!-- Publish through existing backend operations. -->
                 <VBox fx:id="createPollCard" maxHeight="-Infinity" minWidth="0.0" spacing="20.0" styleClass="card" GridPane.columnIndex="1">
                   <children>
                     <Label styleClass="section-title" text="Create a poll" />
-                    <Label minWidth="0.0" styleClass="muted-text" text="Local preview. Polls are not published, and additions last until you leave this page." wrapText="true" />
+                    <Label minWidth="0.0" styleClass="muted-text" text="Publish a question with two different options and a future closing time in UTC." wrapText="true" />
                     <VBox spacing="8.0">
                       <children>
                         <Label styleClass="bold-label" text="Question" />

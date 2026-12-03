@@ -28,6 +28,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+/** Frontend discovery view; saved follows await FAN-BACKEND-TODO.md. */
 public class Discover_vtuberController implements Initializable {
     @FXML private Label fanNameLabel;
     @FXML private Label fanProfileNameLabel;
@@ -71,9 +72,11 @@ public class Discover_vtuberController implements Initializable {
         try {
             pageUser = SessionContext.requireFan();
             showFanProfile(pageUser.getUsername());
-            operations = suppliedOperations == null
-                    ? new ExistingDiscoveryOperations(pageUser.getUserId(), pageUser.getUsername())
-                    : suppliedOperations;
+            operations = suppliedOperations;
+            if (operations == null) {
+                showVtubersError("Discovery and saved follows are not available yet.");
+                return;
+            }
             refreshVtubers();
         } catch (SecurityException ex) {
             showVtubersError("Sign in as a fan to discover and follow VTubers.");
@@ -176,7 +179,7 @@ public class Discover_vtuberController implements Initializable {
     }
 
     private void changeFollowing(int vtuberId) {
-        if (activeTask != null || requiresReload || !hasCurrentSession()) return;
+        if (operations == null || activeTask != null || requiresReload || !hasCurrentSession()) return;
         boolean following = !followedVtuberIds.contains(vtuberId);
         showFeedback(null, false);
         creatorsStatusLabel.getStyleClass().remove("error-text");
@@ -219,7 +222,7 @@ public class Discover_vtuberController implements Initializable {
     }
 
     private void updateControls() {
-        boolean disabled = activeTask != null || !hasCurrentSession();
+        boolean disabled = operations == null || activeTask != null || !hasCurrentSession();
         creatorSearchField.setDisable(disabled);
         searchButton.setDisable(disabled);
         clearSearchButton.setDisable(disabled);
@@ -258,7 +261,7 @@ public class Discover_vtuberController implements Initializable {
         if (activeTask != null) {
             Task<?> task = activeTask;
             activeTask = null;
-            // A running JDBC write may still commit; cancellation only discards this page's result.
+            // A running operation may still finish; cancellation discards this page's result.
             task.cancel(false);
         }
         updateControls();
@@ -301,28 +304,31 @@ public class Discover_vtuberController implements Initializable {
         }
         @Override protected FollowResult call() throws Exception {
             if (isCancelled()) return null;
-            boolean saved;
-            try {
-                saved = operations.setFollowing(vtuberId, following);
-            } catch (Exception ex) {
-                saved = false; // A thrown write may also have reached the database.
-            }
+            boolean saved = operations.setFollowing(vtuberId, following);
             if (isCancelled()) return null;
-            Snapshot snapshot = operations.load(query);
-            return new FollowResult(saved && snapshot.followedIds().contains(vtuberId) == following, snapshot);
+            Snapshot snapshot = null;
+            try { snapshot = operations.load(query); } catch (Exception ex) { /* Keep the action outcome. */ }
+            return new FollowResult(saved, snapshot);
         }
         @Override protected void succeeded() {
             if (!canComplete(this)) return;
             activeTask = null;
             FollowResult result = getValue();
-            applySnapshot(result.snapshot(), query);
+            if (result.snapshot() != null) applySnapshot(result.snapshot(), query);
+            else {
+                requiresReload = true;
+                setShown(creatorsProgress, false);
+                setShown(creatorsStatusBox, false);
+            }
             if (result.confirmed()) {
-                showFeedback(following ? "Follow saved." : "Unfollow saved.", false);
+                String message = following ? "Follow saved." : "Unfollow saved.";
+                if (result.snapshot() == null) message += " The list could not refresh. Refresh before another change.";
+                showFeedback(message, result.snapshot() == null);
             } else {
                 requiresReload = true;
-                showFeedback("Could not confirm the full update. Saved follows are shown. Refresh before trying again.", true);
-                updateControls();
+                showFeedback("Change not confirmed. Refresh before trying again.", true);
             }
+            updateControls();
             Node button = creatorRows.lookup("#followVtuber-" + vtuberId);
             if (button != null && !requiresReload) button.requestFocus();
         }

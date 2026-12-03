@@ -5,8 +5,6 @@ import com.vtuberagency.model.ContentProposal;
 import com.vtuberagency.model.ProposalStatus;
 import com.vtuberagency.model.User;
 import com.vtuberagency.session.SessionContext;
-import com.vtuberagency.ui.ExistingCreatorProposalOperations.Result;
-import com.vtuberagency.ui.ExistingCreatorProposalOperations.Submission;
 import java.io.IOException;
 import java.net.URL;
 import java.time.ZoneOffset;
@@ -36,8 +34,9 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-/** Saved creator proposals, submission, and review details through existing backend operations. */
+/** Frontend proposal view; persistence awaits the backend contract in CREATOR-BACKEND-TODO.md. */
 public class Vtuber_proposalController implements Initializable {
+    /** UI dependency contract; no default backend implementation is supplied here. */
     public interface ProposalOperations {
         Result load() throws Exception;
         boolean submit(String title, String description) throws Exception;
@@ -89,10 +88,10 @@ public class Vtuber_proposalController implements Initializable {
         try {
             pageUser = SessionContext.requireVtuber();
             showCreatorName(pageUser.getUsername());
-            if (suppliedOperations == null) {
-                operations = new ExistingCreatorProposalOperations(pageUser.getUserId(), pageUser.getUsername());
-            } else {
-                operations = suppliedOperations;
+            operations = suppliedOperations;
+            if (operations == null) {
+                showProposalsError("Saved content proposals are not available yet.");
+                return;
             }
             refreshProposals();
         } catch (SecurityException ex) {
@@ -379,7 +378,7 @@ public class Vtuber_proposalController implements Initializable {
     }
 
     private void updateControls() {
-        boolean unavailable = activeTask != null || !hasCurrentSession();
+        boolean unavailable = operations == null || activeTask != null || !hasCurrentSession();
         refreshButton.setDisable(unavailable);
         proposalRows.setDisable(unavailable);
         setFormDisabled(unavailable || requiresRefresh);
@@ -545,4 +544,42 @@ public class Vtuber_proposalController implements Initializable {
     private class ProposalLogoutAction implements Runnable {
         @Override public void run() { deactivate(); }
     }
+
+    // UI data and presentation outcomes only. No JDBC, persistence, or business-rule implementation.
+    public static class Result {
+        private final String creatorName;
+        private final ArrayList<ContentProposal> proposals;
+
+        public Result(String creatorName, List<ContentProposal> proposals) {
+            if (proposals == null) {
+                throw new IllegalArgumentException("Proposal results must not be null.");
+            }
+            this.creatorName = creatorName;
+            this.proposals = new ArrayList<ContentProposal>();
+            for (ContentProposal proposal : proposals) {
+                if (proposal == null || proposal.getId() <= 0) {
+                    throw new IllegalArgumentException("A saved proposal ID is required.");
+                }
+                this.proposals.add(proposal);
+            }
+        }
+
+        public String getCreatorName() { return creatorName; }
+        public ArrayList<ContentProposal> getProposals() { return new ArrayList<ContentProposal>(proposals); }
+    }
+
+    /** A confirmed insert may be followed by an unavailable history read. */
+    public static class Submission {
+        private final boolean saved;
+        private final Result result;
+
+        public Submission(boolean saved, Result result) {
+            this.saved = saved;
+            this.result = result;
+        }
+
+        public boolean isSaved() { return saved; }
+        public Result getResult() { return result; }
+    }
+
 }

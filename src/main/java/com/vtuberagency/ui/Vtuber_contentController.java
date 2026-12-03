@@ -4,8 +4,6 @@ import com.vtuberagency.controller.ScheduleController;
 import com.vtuberagency.model.Schedule;
 import com.vtuberagency.model.User;
 import com.vtuberagency.session.SessionContext;
-import com.vtuberagency.ui.ExistingCreatorStreamOperations.Result;
-import com.vtuberagency.ui.ExistingCreatorStreamOperations.ChangeResult;
 import java.io.IOException;
 import java.net.URL;
 import java.sql.Timestamp;
@@ -45,8 +43,9 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
-/** Creator stream display and saved scheduling through existing backend operations. */
+/** Frontend stream view; persistence awaits the backend contract in CREATOR-BACKEND-TODO.md. */
 public class Vtuber_contentController implements Initializable {
+    /** UI dependency contract; no default backend implementation is supplied here. */
     public interface StreamOperations {
         Result load() throws Exception;
         boolean add(String title, Timestamp start, String platform) throws Exception;
@@ -104,10 +103,10 @@ public class Vtuber_contentController implements Initializable {
         try {
             pageUser = SessionContext.requireVtuber();
             showCreatorName(pageUser.getUsername());
-            if (suppliedOperations == null) {
-                operations = new ExistingCreatorStreamOperations(pageUser.getUserId(), pageUser.getUsername());
-            } else {
-                operations = suppliedOperations;
+            operations = suppliedOperations;
+            if (operations == null) {
+                showStreamsError("Saved streams are not available yet.");
+                return;
             }
             refreshStreams();
         } catch (SecurityException ex) {
@@ -376,7 +375,7 @@ public class Vtuber_contentController implements Initializable {
     }
 
     private void updateControls() {
-        boolean unavailable = activeTask != null || !hasCurrentSession();
+        boolean unavailable = operations == null || activeTask != null || !hasCurrentSession();
         refreshButton.setDisable(unavailable);
         streamRows.setDisable(unavailable || requiresRefresh);
         setFormDisabled(unavailable || requiresRefresh);
@@ -662,4 +661,41 @@ public class Vtuber_contentController implements Initializable {
     private class StreamLogoutAction implements Runnable {
         @Override public void run() { deactivate(); }
     }
+
+    // UI data and presentation outcomes only. No JDBC, persistence, or business-rule implementation.
+    public static class Result {
+        private final String creatorName;
+        private final ArrayList<Schedule> streams;
+
+        public Result(String creatorName, List<Schedule> streams) {
+            if (streams == null) {
+                throw new IllegalArgumentException("Stream results must not be null.");
+            }
+            this.creatorName = creatorName;
+            this.streams = new ArrayList<Schedule>();
+            for (Schedule stream : streams) {
+                if (stream == null || stream.getScheduleId() <= 0 || stream.getScheduledAt() == null) {
+                    throw new IllegalArgumentException("Saved stream IDs and start times are required.");
+                }
+                this.streams.add(stream);
+            }
+        }
+
+        public String getCreatorName() { return creatorName; }
+        public ArrayList<Schedule> getStreams() { return new ArrayList<Schedule>(streams); }
+    }
+
+    public static class ChangeResult {
+        private final boolean confirmed;
+        private final Result result;
+
+        public ChangeResult(boolean confirmed, Result result) {
+            this.confirmed = confirmed;
+            this.result = result;
+        }
+
+        public boolean isConfirmed() { return confirmed; }
+        public Result getResult() { return result; }
+    }
+
 }

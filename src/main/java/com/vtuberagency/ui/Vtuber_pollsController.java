@@ -1,8 +1,16 @@
 package com.vtuberagency.ui;
 
+import com.vtuberagency.model.User;
+import com.vtuberagency.session.SessionContext;
+import java.sql.Timestamp;
+import javafx.concurrent.Task;
+import javafx.event.EventHandler;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import java.io.IOException;
 import java.net.URL;
 import java.time.LocalDate;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
@@ -32,14 +40,12 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
-/** Supplied poll results and local creation preview. No database operations. */
+/** Frontend poll view; persistence awaits the backend contract in CREATOR-BACKEND-TODO.md. */
 public class Vtuber_pollsController implements Initializable {
     private static final DateTimeFormatter DATE_INPUT = DateTimeFormatter
             .ofPattern("MM/dd/uuuu", Locale.ENGLISH).withResolverStyle(ResolverStyle.STRICT);
     private static final DateTimeFormatter END_TIME_INPUT = DateTimeFormatter
             .ofPattern("HH:mm", Locale.ENGLISH).withResolverStyle(ResolverStyle.STRICT);
-    private static final DateTimeFormatter CLOSE_DISPLAY = DateTimeFormatter
-            .ofPattern("MMM d, uuuu, HH:mm 'UTC'", Locale.ENGLISH);
 
     @FXML private VBox pollCards;
     @FXML private Label pollCountLabel;
@@ -54,37 +60,51 @@ public class Vtuber_pollsController implements Initializable {
     @FXML private Button publishPollButton;
     @FXML private Label formFeedbackLabel;
 
-    private List<FanPollPreview> displayedPolls = new ArrayList<FanPollPreview>();
+    /** UI dependency contract; no default backend implementation is supplied here. */
+    public interface PollOperations {
+        Result load() throws Exception;
+        Change publish(String question, String first, String second, Timestamp deadline) throws Exception;
+        Change close(int pollId) throws Exception;
+    }
+    @FXML private Button refreshButton;
+    @FXML private Label creatorNameLabel;
+    @FXML private Label creatorHeadingLabel;
+    @FXML private Label creatorAvatarLabel;
+    private final PollOperations suppliedOperations;
+    private PollOperations operations;
+    private User pageUser;
+    private Task<?> activeTask;
+    private boolean closed;
+    private boolean requiresRefresh = true;
+    public Vtuber_pollsController() { this(null); }
+    public Vtuber_pollsController(PollOperations operations) { suppliedOperations = operations; }
+
+    private List<Poll> displayedPolls = new ArrayList<Poll>();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         pollDatePicker.setConverter(new PollDateConverter());
-        // Temporary single-choice snapshots, following the other creator pages.
-        LocalDate firstDate = LocalDate.now(ZoneOffset.UTC).plusDays(1);
-        List<FanPollPreview> polls = new ArrayList<FanPollPreview>();
-        List<PollOptionPreview> gameOptions = new ArrayList<PollOptionPreview>();
-        gameOptions.add(new PollOptionPreview("Cozy farming sim", 30));
-        gameOptions.add(new PollOptionPreview("Horror puzzle game", 20));
-        polls.add(new FanPollPreview("What should we play next?",
-                firstDate.atTime(18, 0).format(CLOSE_DISPLAY), gameOptions));
-
-        List<PollOptionPreview> musicOptions = new ArrayList<PollOptionPreview>();
-        musicOptions.add(new PollOptionPreview("Acoustic covers", 8));
-        musicOptions.add(new PollOptionPreview("Original songs", 5));
-        musicOptions.add(new PollOptionPreview("Game soundtracks", 7));
-        polls.add(new FanPollPreview("Which music stream would you like?",
-                firstDate.plusDays(2).atTime(18, 0).format(CLOSE_DISPLAY), musicOptions));
-        showPolls(polls);
+        try {
+            pageUser = SessionContext.requireVtuber();
+            operations = suppliedOperations;
+            if (operations == null) {
+                showPollsError("Saved fan polls are not available yet.");
+                return;
+            }
+            refreshPolls();
+        } catch (SecurityException ex) {
+            showPollsError("Sign in as a VTuber to manage fan polls.");
+        }
     }
 
     /**
      * Replaces single-choice snapshots in caller order, copying list entries.
      * Call on the JavaFX thread after FXML loading. Supply non-null list/objects/strings/options,
-     * with nonnegative option counts whose sum fits long. The caller selects active creator polls.
-     * Form additions remain local preview changes, even when actual results are supplied.
+     * with nonnegative option counts whose sum fits long. The caller supplies this creator's saved polls.
+     * Rendering does not save or change votes.
      */
-    public void showPolls(List<FanPollPreview> polls) {
-        displayedPolls = new ArrayList<FanPollPreview>(polls);
+    public void showPolls(List<Poll> polls) {
+        displayedPolls = new ArrayList<Poll>(polls);
         clearFormFeedback();
         renderPolls();
     }
@@ -92,7 +112,7 @@ public class Vtuber_pollsController implements Initializable {
     private void renderPolls() {
         pollCards.getChildren().clear();
         if (displayedPolls.isEmpty()) {
-            showPollStatus("No active fan polls.", false, false);
+            showPollStatus("No fan polls yet.", false, false);
             return;
         }
         pollsStatusBox.setVisible(false);
@@ -101,42 +121,56 @@ public class Vtuber_pollsController implements Initializable {
         pollsProgress.setManaged(false);
         pollCards.setVisible(true);
         pollCards.setManaged(true);
-        setFormDisabled(false);
+        updateControls();
         String pollWord = " polls";
         if (displayedPolls.size() == 1) {
             pollWord = " poll";
         }
         pollCountLabel.setText(displayedPolls.size() + pollWord);
-        for (FanPollPreview poll : displayedPolls) {
+        for (Poll poll : displayedPolls) {
             pollCards.getChildren().add(createPollCard(poll));
         }
     }
 
-    private VBox createPollCard(FanPollPreview poll) {
-        Label badge = new Label("Active poll");
+    private VBox createPollCard(Poll poll) {
+        Label badge = new Label(poll.getStatus());
         badge.getStyleClass().add("youtube-chip");
         Label question = new Label(poll.getQuestion());
         question.setMinWidth(0);
         question.setWrapText(true);
         question.getStyleClass().add("bold-label");
-        long totalVotes = poll.getTotalVotes();
+        long totalVotes = 0;
+        if (poll.getTotalVotes() != null) totalVotes = poll.getTotalVotes();
         String voteWord = " votes";
         if (totalVotes == 1) {
             voteWord = " vote";
         }
-        Label summary = new Label(totalVotes + voteWord + " · Closes " + poll.getClosesText());
+        Label summary = new Label(totalVotes + voteWord + " · " + poll.getClosesText());
         summary.setMinWidth(0);
         summary.setWrapText(true);
         summary.getStyleClass().add("muted-text");
+        if (poll.getTotalVotes() == null) summary.setText("Results unavailable · " + poll.getClosesText());
         VBox options = new VBox(12);
         options.setMinWidth(0);
-        for (PollOptionPreview option : poll.getOptions()) {
-            options.getChildren().add(createPollOptionRow(option, totalVotes));
+        for (Option option : poll.getOptions()) {
+            if (option.getVotes() == null) options.getChildren().add(new Label(option.getText()));
+            else options.getChildren().add(createPollOptionRow(option, totalVotes));
         }
         VBox card = new VBox(12, badge, question, summary, options);
         card.setMinWidth(0);
         card.setMaxHeight(Region.USE_PREF_SIZE);
         card.getStyleClass().add("card");
+        if (poll.getOptions().size() < 2) {
+            Label warning = new Label("Incomplete poll: fewer than two saved options.");
+            warning.setWrapText(true);
+            card.getChildren().add(warning);
+        }
+        if (poll.isOpen()) {
+            Button closeButton = new Button("Close poll");
+            closeButton.setId("closePoll-" + poll.getId());
+            closeButton.setOnAction(new CloseHandler(poll));
+            card.getChildren().add(closeButton);
+        }
         return card;
     }
 
@@ -147,7 +181,7 @@ public class Vtuber_pollsController implements Initializable {
         return (double) optionVotes / totalVotes;
     }
 
-    private VBox createPollOptionRow(PollOptionPreview option, long totalVotes) {
+    private VBox createPollOptionRow(Option option, long totalVotes) {
         double share = voteShare(option.getVotes(), totalVotes);
         String percentageText = Math.round(share * 100) + "%";
         Label text = new Label(option.getText());
@@ -184,7 +218,7 @@ public class Vtuber_pollsController implements Initializable {
     }
 
     private void showPollStatus(String message, boolean loading, boolean error) {
-        displayedPolls = new ArrayList<FanPollPreview>();
+        displayedPolls = new ArrayList<Poll>();
         pollCards.getChildren().clear();
         pollCards.setVisible(false);
         pollCards.setManaged(false);
@@ -199,7 +233,8 @@ public class Vtuber_pollsController implements Initializable {
         pollsProgress.setManaged(loading);
         pollsStatusBox.setVisible(true);
         pollsStatusBox.setManaged(true);
-        setFormDisabled(loading || error);
+        requiresRefresh = requiresRefresh || loading || error;
+        updateControls();
     }
 
     private void setFormDisabled(boolean disabled) {
@@ -213,7 +248,7 @@ public class Vtuber_pollsController implements Initializable {
 
     @FXML
     private void handlePublishPoll() {
-        if (publishPollButton.isDisabled()) {
+        if (publishPollButton.isDisabled() || !canWrite()) {
             return;
         }
         String question = pollQuestionField.getText().trim();
@@ -261,14 +296,8 @@ public class Vtuber_pollsController implements Initializable {
             showFormFeedback("Choose a future end date and time (UTC).", true);
             return;
         }
-        List<PollOptionPreview> options = new ArrayList<PollOptionPreview>();
-        options.add(new PollOptionPreview(firstOption, 0));
-        options.add(new PollOptionPreview(secondOption, 0));
-        FanPollPreview poll = new FanPollPreview(question, closesAt.format(CLOSE_DISPLAY), options);
-        displayedPolls.add(poll);
-        renderPolls();
-        clearForm();
-        showFormFeedback("Added to preview only; not published. Changes last until you leave this page.", false);
+        start(new ChangeTask(operations, question, firstOption, secondOption,
+                Timestamp.from(closesAt.toInstant(ZoneOffset.UTC)), 0));
     }
 
     private void clearForm() {
@@ -298,6 +327,131 @@ public class Vtuber_pollsController implements Initializable {
         formFeedbackLabel.setManaged(false);
     }
 
+    private boolean currentSession() {
+        return !closed && pageUser != null && SessionContext.getUser() == pageUser;
+    }
+    private boolean canWrite() { return operations != null && currentSession() && activeTask == null && !requiresRefresh; }
+    private void updateControls() {
+        boolean busy = operations == null || activeTask != null || !currentSession();
+        refreshButton.setDisable(busy);
+        setFormDisabled(busy || requiresRefresh);
+        pollCards.setDisable(busy || requiresRefresh);
+    }
+    @FXML private void handleRefresh() { refreshPolls(); }
+    public void refreshPolls() {
+        if (operations == null || !currentSession() || activeTask != null) return;
+        showPollsLoading();
+        start(new LoadTask(operations));
+    }
+    private void start(Task<?> task) {
+        activeTask = task;
+        updateControls();
+        FanRequestQueue.execute(task);
+    }
+    private boolean canComplete(Task<?> task) {
+        if (closed || activeTask != task) return false;
+        if (!currentSession()) {
+            deactivate();
+            creatorNameLabel.setText("Creator");
+            creatorHeadingLabel.setText("Creator");
+            creatorAvatarLabel.setText("C");
+            showPollsError("Your session changed. Sign in again.");
+            return false;
+        }
+        return true;
+    }
+    private void applyResult(Result result) {
+        requiresRefresh = false;
+        String name = result.getCreatorName();
+        if (name == null || name.isBlank()) name = "Creator";
+        creatorNameLabel.setText(name);
+        creatorHeadingLabel.setText(name);
+        creatorAvatarLabel.setText(name.substring(0, name.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT));
+        showPolls(result.getPolls());
+        updateControls();
+    }
+    private void deactivate() {
+        closed = true;
+        if (activeTask != null) { activeTask.cancel(false); activeTask = null; }
+        updateControls();
+    }
+    protected boolean confirmClose(Poll poll) {
+        Alert dialog = new Alert(Alert.AlertType.CONFIRMATION,
+                "Close this poll? Fans will no longer be able to vote.", ButtonType.OK, ButtonType.CANCEL);
+        dialog.setHeaderText(poll.getQuestion());
+        if (pollCards.getScene() != null && pollCards.getScene().getWindow() != null)
+            dialog.initOwner(pollCards.getScene().getWindow());
+        return dialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
+    private class CloseHandler implements EventHandler<ActionEvent> {
+        private final Poll poll;
+        CloseHandler(Poll poll) { this.poll = poll; }
+        @Override public void handle(ActionEvent event) {
+            if (canWrite() && poll.isOpen() && confirmClose(poll) && canWrite())
+                start(new ChangeTask(operations, null, null, null, null, poll.getId()));
+        }
+    }
+    private class LoadTask extends Task<Result> {
+        private final PollOperations request;
+        LoadTask(PollOperations request) { this.request = request; }
+        @Override protected Result call() throws Exception {
+            if (isCancelled()) return null;
+            Result result = request.load();
+            if (result == null) throw new IllegalStateException("Poll results must not be null.");
+            return result;
+        }
+        @Override protected void succeeded() {
+            if (canComplete(this)) { activeTask = null; applyResult(getValue()); }
+        }
+        @Override protected void failed() {
+            if (canComplete(this)) { activeTask = null; showPollsError("Could not load polls. Try Refresh."); }
+        }
+    }
+    private class ChangeTask extends Task<Change> {
+        private final PollOperations request;
+        private final String question, first, second;
+        private final Timestamp deadline;
+        private final int closeId;
+        ChangeTask(PollOperations request, String question, String first, String second, Timestamp deadline, int closeId) {
+            this.request = request; this.question = question; this.first = first; this.second = second;
+            this.deadline = deadline == null ? null : Timestamp.from(deadline.toInstant()); this.closeId = closeId;
+        }
+        @Override protected Change call() throws Exception {
+            if (isCancelled()) return null;
+            Change change;
+            if (closeId > 0) change = request.close(closeId);
+            else change = request.publish(question, first, second, deadline);
+            if (!isCancelled()) {
+                try { change.setResult(request.load()); } catch (Exception ex) { /* Preserve write outcome. */ }
+            }
+            return change;
+        }
+        @Override protected void succeeded() {
+            if (!canComplete(this)) return;
+            activeTask = null;
+            Change change = getValue();
+            if (change.isConfirmed() && closeId == 0) clearForm();
+            if (change.getResult() != null) applyResult(change.getResult());
+            else showPollsError("Could not reload polls. Try Refresh.");
+            requiresRefresh = !change.isConfirmed() || change.getResult() == null;
+            updateControls();
+            String message = change.getMessage();
+            if (change.isConfirmed() && change.getResult() == null)
+                message += " The list could not refresh. Refresh before another change.";
+            showFormFeedback(message, requiresRefresh);
+        }
+        @Override protected void failed() {
+            if (!canComplete(this)) return;
+            activeTask = null;
+            requiresRefresh = true;
+            updateControls();
+            showFormFeedback("Change not confirmed. Your draft is kept. Refresh and check saved polls before trying again.", true);
+        }
+    }
+    private class PollLogoutAction implements Runnable {
+        @Override public void run() { deactivate(); }
+    }
+
     /** Strict calendar text conversion, matching the My streams date input. */
     private static class PollDateConverter extends StringConverter<LocalDate> {
         @Override
@@ -320,6 +474,7 @@ public class Vtuber_pollsController implements Initializable {
     @FXML
     private void handleOpenProposals(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/vtuber_proposal.fxml"));
+        deactivate();
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }
@@ -327,12 +482,75 @@ public class Vtuber_pollsController implements Initializable {
     @FXML
     private void handleOpenSchedule(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/vtuber_content.fxml"));
+        deactivate();
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }
 
     @FXML
     private void handleLogout(ActionEvent event) {
-        LogoutNavigation.logout(event);
+        LogoutNavigation.logout(event, new PollLogoutAction());
     }
+
+    // UI data and presentation outcomes only. No JDBC, persistence, or business-rule implementation.
+    public static class Option {
+        private final String text;
+        private final Long votes;
+        public Option(String text, Long votes) { this.text = text; this.votes = votes; }
+        public String getText() { return text; }
+        public Long getVotes() { return votes; }
+    }
+    public static class Poll {
+        private final int id;
+        private final String question;
+        private final Timestamp deadline;
+        private final boolean active;
+        private final ArrayList<Option> options;
+        private final Long total;
+        public Poll(int id, String question, Timestamp deadline, boolean active) {
+            this(id, question, deadline, active, new ArrayList<Option>(), null);
+        }
+        public Poll(int id, String question, Timestamp deadline, boolean active, List<Option> options, Long total) {
+            this.options = new ArrayList<Option>(options);
+            this.total = total;
+            this.id = id; this.question = question;
+            this.deadline = deadline == null ? null : Timestamp.from(deadline.toInstant());
+            this.active = active;
+        }
+        public int getId() { return id; }
+        public String getQuestion() { return question; }
+        public String getClosesText() {
+            if (deadline == null) return "No closing date";
+            return "Closes " + deadline.toInstant().atZone(java.time.ZoneOffset.UTC)
+                    .format(java.time.format.DateTimeFormatter.ofPattern("MMM d, uuuu, HH:mm 'UTC'", java.util.Locale.ENGLISH));
+        }
+        public String getStatus() {
+            if (!active) return "Closed";
+            if (!isOpen()) return "Expired";
+            return "Active";
+        }
+        public boolean isOpen() { return active && (deadline == null || deadline.toInstant().isAfter(Instant.now())); }
+        public Long getTotalVotes() { return total; }
+        public ArrayList<Option> getOptions() { return new ArrayList<Option>(options); }
+    }
+    public static class Result {
+        private final String creatorName;
+        private final ArrayList<Poll> polls;
+        public Result(String creatorName, List<Poll> polls) {
+            this.creatorName = creatorName; this.polls = new ArrayList<Poll>(polls);
+        }
+        public String getCreatorName() { return creatorName; }
+        public ArrayList<Poll> getPolls() { return new ArrayList<Poll>(polls); }
+    }
+    public static class Change {
+        private final boolean confirmed;
+        private final String message;
+        private Result result;
+        public Change(boolean confirmed, String message) { this.confirmed = confirmed; this.message = message; }
+        public boolean isConfirmed() { return confirmed; }
+        public String getMessage() { return message; }
+        public Result getResult() { return result; }
+        public void setResult(Result result) { this.result = result; }
+    }
+
 }
