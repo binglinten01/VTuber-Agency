@@ -4,20 +4,6 @@ import java.sql.*;
 
 public class UtilityFunction {
 
-    // Get all users
-    public static ResultSet getAllUsers() {
-        String sql = "SELECT user_id, username, role, is_active, created_at " +
-                     "FROM users ORDER BY role, username";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            return ps.executeQuery();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-
     // Get follower count of a VTuber
     public static int getFollowerCount(int vtuberId) {
         String sql = "SELECT COUNT(*) AS follower_count FROM follows WHERE vtuber_id = ?";
