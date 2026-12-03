@@ -14,7 +14,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import javafx.concurrent.Task;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -34,9 +34,9 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-/** Frontend proposal view; persistence awaits the backend contract in CREATOR-BACKEND-TODO.md. */
+/** Creator proposal screen using the existing ProposalController business methods. */
 public class Vtuber_proposalController implements Initializable {
-    /** UI dependency contract; no default backend implementation is supplied here. */
+    /** Optional typed UI source for controlled checks; normal loading calls ProposalController. */
     public interface ProposalOperations {
         Result load() throws Exception;
         boolean submit(String title, String description) throws Exception;
@@ -69,9 +69,8 @@ public class Vtuber_proposalController implements Initializable {
 
     private List<ContentProposal> displayedProposals = new ArrayList<ContentProposal>();
     private final ProposalOperations suppliedOperations;
-    private ProposalOperations operations;
     private User pageUser;
-    private Task<?> activeTask;
+    private boolean busy;
     private Integer selectedProposalId;
     private boolean requiresRefresh = true;
     private boolean closed;
@@ -88,11 +87,6 @@ public class Vtuber_proposalController implements Initializable {
         try {
             pageUser = SessionContext.requireVtuber();
             showCreatorName(pageUser.getUsername());
-            operations = suppliedOperations;
-            if (operations == null) {
-                showProposalsError("Saved content proposals are not available yet.");
-                return;
-            }
             refreshProposals();
         } catch (SecurityException ex) {
             showProposalsError("Sign in as a VTuber to view and submit content proposals.");
@@ -287,8 +281,7 @@ public class Vtuber_proposalController implements Initializable {
 
     @FXML
     private void handleSubmitProposal() {
-        if (submitProposalButton.isDisabled() || activeTask != null || requiresRefresh
-                || !hasCurrentSession() || operations == null) {
+        if (submitProposalButton.isDisabled() || busy || requiresRefresh || !hasCurrentSession()) {
             return;
         }
         String title = proposalTitleField.getText().trim();
@@ -298,8 +291,35 @@ public class Vtuber_proposalController implements Initializable {
             showFormFeedback(String.join("\n", errors), true);
             return;
         }
+        busy = true;
+        updateControls();
         showFormFeedback("Submitting proposal…", false);
-        start(new SubmissionTask(operations, title, description));
+        try {
+            boolean saved = requestSubmission(title, description);
+            if (!canApplyResponse()) return;
+            if (!saved) {
+                showUnconfirmedSubmission();
+                return;
+            }
+            proposalTitleField.clear();
+            proposalDescriptionField.clear();
+            try {
+                Result result = requestHistory();
+                if (!canApplyResponse()) return;
+                applyResult(result);
+                showFormFeedback("Proposal saved for review.", false);
+            } catch (Exception ex) {
+                if (canApplyResponse()) {
+                    showProposalsError("Could not reload your proposals. Try Refresh.");
+                    showFormFeedback("Proposal saved, but the list could not be refreshed. Refresh before submitting another idea.", true);
+                }
+            }
+        } catch (Exception ex) {
+            if (canApplyResponse()) showUnconfirmedSubmission();
+        } finally {
+            busy = false;
+            updateControls();
+        }
     }
 
     private ContentProposal findProposal(int id) {
@@ -360,25 +380,57 @@ public class Vtuber_proposalController implements Initializable {
         creatorAvatarLabel.setText(initials.toUpperCase(Locale.ROOT));
     }
 
+    /** Synchronous business calls stay on the UI thread, like the existing Login screen. */
     public void refreshProposals() {
-        if (activeTask != null || !hasCurrentSession() || operations == null) {
-            return;
-        }
-        LoadTask task = new LoadTask(operations, selectedProposalId);
+        if (busy || !hasCurrentSession()) return;
+        Integer selection = selectedProposalId;
+        busy = true;
         showProposalsLoading();
-        start(task);
+        try {
+            Result result = requestHistory();
+            if (!canApplyResponse()) return;
+            applyResult(result);
+            if (selection != null) {
+                ContentProposal proposal = findProposal(selection);
+                if (proposal != null) showProposalDetails(proposal);
+            }
+        } catch (Exception ex) {
+            if (canApplyResponse()) showProposalsError("Could not load your proposals. Try Refresh.");
+        } finally {
+            busy = false;
+            updateControls();
+        }
     }
 
     @FXML private void handleRefresh() { refreshProposals(); }
 
-    private void start(Task<?> task) {
-        activeTask = task;
-        updateControls();
-        FanRequestQueue.execute(task);
+    private Result requestHistory() throws Exception {
+        requirePageSession();
+        Result result;
+        if (suppliedOperations == null) {
+            result = new Result(pageUser.getUsername(), ProposalController.getProposalHistory());
+        } else {
+            result = suppliedOperations.load();
+        }
+        if (result == null) throw new IllegalStateException("Proposal results must not be null.");
+        return result;
+    }
+
+    private boolean requestSubmission(String title, String description) throws Exception {
+        requirePageSession();
+        if (suppliedOperations == null) return ProposalController.submitProposal(title, description);
+        return suppliedOperations.submit(title, description);
+    }
+
+    private void requirePageSession() {
+        if (!Platform.isFxApplicationThread()) {
+            throw new IllegalStateException("Proposal requests must run on the JavaFX thread.");
+        }
+        if (!hasCurrentSession()) throw new SecurityException("The creator session changed.");
     }
 
     private void updateControls() {
-        boolean unavailable = operations == null || activeTask != null || !hasCurrentSession();
+        boolean unavailable = busy || !hasCurrentSession();
         refreshButton.setDisable(unavailable);
         proposalRows.setDisable(unavailable);
         setFormDisabled(unavailable || requiresRefresh);
@@ -388,10 +440,8 @@ public class Vtuber_proposalController implements Initializable {
         return !closed && pageUser != null && SessionContext.getUser() == pageUser;
     }
 
-    private boolean canComplete(Task<?> task) {
-        if (closed || activeTask != task) {
-            return false;
-        }
+    private boolean canApplyResponse() {
+        if (closed) return false;
         if (!hasCurrentSession()) {
             deactivate();
             showCreatorName(null);
@@ -409,109 +459,7 @@ public class Vtuber_proposalController implements Initializable {
 
     private void deactivate() {
         closed = true;
-        if (activeTask != null) {
-            Task<?> task = activeTask;
-            activeTask = null;
-            task.cancel(false);
-        }
         updateControls();
-    }
-
-    private class LoadTask extends Task<Result> {
-        private final ProposalOperations requestOperations;
-        private final Integer selection;
-
-        LoadTask(ProposalOperations operations, Integer selection) {
-            requestOperations = operations;
-            this.selection = selection;
-        }
-
-        @Override protected Result call() throws Exception {
-            if (isCancelled()) {
-                return null;
-            }
-            Result result = requestOperations.load();
-            if (result == null) {
-                throw new IllegalStateException("Proposal results must not be null.");
-            }
-            return result;
-        }
-
-        @Override protected void succeeded() {
-            if (!canComplete(this)) {
-                return;
-            }
-            activeTask = null;
-            applyResult(getValue());
-            if (selection != null) {
-                ContentProposal proposal = findProposal(selection);
-                if (proposal != null) {
-                    showProposalDetails(proposal);
-                }
-            }
-        }
-
-        @Override protected void failed() {
-            if (canComplete(this)) {
-                activeTask = null;
-                showProposalsError("Could not load your proposals. Try Refresh.");
-            }
-        }
-    }
-
-    private class SubmissionTask extends Task<Submission> {
-        private final ProposalOperations requestOperations;
-        private final String title;
-        private final String description;
-
-        SubmissionTask(ProposalOperations operations, String title, String description) {
-            requestOperations = operations;
-            this.title = title;
-            this.description = description;
-        }
-
-        @Override protected Submission call() throws Exception {
-            if (isCancelled()) {
-                return null;
-            }
-            boolean saved = requestOperations.submit(title, description);
-            if (!saved || isCancelled()) {
-                return new Submission(saved, null);
-            }
-            try {
-                return new Submission(true, requestOperations.load());
-            } catch (Exception ex) {
-                return new Submission(true, null);
-            }
-        }
-
-        @Override protected void succeeded() {
-            if (!canComplete(this)) {
-                return;
-            }
-            activeTask = null;
-            Submission submission = getValue();
-            if (!submission.isSaved()) {
-                showUnconfirmedSubmission();
-                return;
-            }
-            proposalTitleField.clear();
-            proposalDescriptionField.clear();
-            if (submission.getResult() == null) {
-                showProposalsError("Could not reload your proposals. Try Refresh.");
-                showFormFeedback("Proposal saved, but the list could not be refreshed. Refresh before submitting another idea.", true);
-            } else {
-                applyResult(submission.getResult());
-                showFormFeedback("Proposal saved for review.", false);
-            }
-        }
-
-        @Override protected void failed() {
-            if (canComplete(this)) {
-                activeTask = null;
-                showUnconfirmedSubmission();
-            }
-        }
     }
 
     private void showUnconfirmedSubmission() {
@@ -558,20 +506,6 @@ public class Vtuber_proposalController implements Initializable {
 
         public String getCreatorName() { return creatorName; }
         public ArrayList<ContentProposal> getProposals() { return new ArrayList<ContentProposal>(proposals); }
-    }
-
-    /** A confirmed insert may be followed by an unavailable history read. */
-    public static class Submission {
-        private final boolean saved;
-        private final Result result;
-
-        public Submission(boolean saved, Result result) {
-            this.saved = saved;
-            this.result = result;
-        }
-
-        public boolean isSaved() { return saved; }
-        public Result getResult() { return result; }
     }
 
 }

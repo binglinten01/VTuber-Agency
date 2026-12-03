@@ -534,16 +534,6 @@ public class Manager_Review_proposalsController implements Initializable {
         Scene currentScene = clickedButton.getScene();
         currentScene.setRoot(root);
     }
-    @FXML
-    private void handleOpenManageVtubers(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(
-            getClass().getResource("/fxml/Manager_Manage_vtuber.fxml")
-        );
-        deactivate();
-        Node clickedButton = (Node) event.getSource();
-        Scene currentScene = clickedButton.getScene();
-        currentScene.setRoot(root);
-    }
 
     @FXML
     private void handleLogout(ActionEvent event) {

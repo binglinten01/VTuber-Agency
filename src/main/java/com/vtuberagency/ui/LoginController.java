@@ -91,7 +91,7 @@ public class LoginController implements Initializable {
                 path = "/fxml/vtuber_proposal.fxml";
                 break;
             case MANAGER:
-                path = "/fxml/Manager_Manage_vtuber.fxml";
+                path = "/fxml/Manager-Review-proposals.fxml";
                 break;
             default:
                 throw new IllegalArgumentException("Unsupported role.");
