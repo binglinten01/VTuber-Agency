@@ -9,6 +9,37 @@ import com.vtuberagency.model.*;
 import com.vtuberagency.session.*;
 
 public class FanController {
+  public static ArrayList<Vtuber> getAllVTubers() {
+    SessionContext.requireFan();
+    ArrayList<Vtuber> vtubers = new ArrayList<>();
+    ResultSet rows = UtilityFunction.getAllVTubers();
+    if (rows == null)
+      throw new IllegalStateException("Failed to load VTubers.");
+
+    try {
+      while (rows.next()) {
+        int userId = rows.getInt("user_id");
+        String username = rows.getString("username");
+        String stageName = rows.getString("stage_name");
+        String statusValue = rows.getString("talent_status");
+        TalentStatus status = TalentStatus.valueOf(statusValue);
+        Date debutDate = rows.getDate("debut_date");
+        Integer managerId = rows.getInt("managed_by");
+        if (rows.wasNull())
+          managerId = null;
+        Integer followerCount = rows.getInt("follower_count");
+
+        Vtuber vtuber = new Vtuber(userId, username, stageName, status,
+            debutDate, managerId, followerCount);
+        vtubers.add(vtuber);
+      }
+
+      return vtubers;
+    } catch (SQLException e) {
+      throw new IllegalStateException("Failed to load VTubers.", e);
+    }
+  }
+
   public static ArrayList<Vtuber> getFollowedVTubers() {
     User user = SessionContext.requireFan();
     ArrayList<Vtuber> vtubers = new ArrayList<>();
@@ -70,25 +101,26 @@ public class FanController {
     }
   }
 
-  public static ArrayList<String> validateProfileInput(String username) {
+  public static ArrayList<String> validateProfileInput(String displayName) {
     ArrayList<String> errors = new ArrayList<>();
 
-    if (username == null || username.isBlank())
-      errors.add("Username is required.");
+    if (displayName == null || displayName.isBlank())
+      errors.add("Display name is required.");
 
     return errors;
   }
 
-  public static boolean updateProfile(String username) {
-    User user = SessionContext.requireFan();
+  public static boolean updateProfile(String displayName) {
+    Fan user = (Fan) SessionContext.requireFan();
 
-    ArrayList<String> errors = validateProfileInput(username);
+    ArrayList<String> errors = validateProfileInput(displayName);
     if (errors.size() != 0)
       return false;
 
-    boolean res = UserFunction.updateUsername(user.getUserId(), username);
+    String name = displayName.trim();
+    boolean res = FanFunction.updateFanProfile(user.getUserId(), name);
     if (res)
-      user.setUsername(username);
+      user.setDisplayName(name);
     return res;
   }
 }

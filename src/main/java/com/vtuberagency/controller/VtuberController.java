@@ -39,25 +39,26 @@ public class VtuberController {
     }
   }
 
-  public static ArrayList<String> validateProfileInput(String username) {
+  public static ArrayList<String> validateProfileInput(String stageName) {
     ArrayList<String> errors = new ArrayList<>();
 
-    if (username == null || username.isBlank())
-      errors.add("Username is required.");
+    if (stageName == null || stageName.isBlank())
+      errors.add("Stage name is required.");
 
     return errors;
   }
 
-  public static boolean updateProfile(String username) {
-    User user = SessionContext.requireVtuber();
+  public static boolean updateProfile(String stageName) {
+    Vtuber user = (Vtuber) SessionContext.requireVtuber();
 
-    ArrayList<String> errors = validateProfileInput(username);
+    ArrayList<String> errors = validateProfileInput(stageName);
     if (errors.size() != 0)
       return false;
 
-    boolean res = UserFunction.updateUsername(user.getUserId(), username);
+    String name = stageName.trim();
+    boolean res = VTuberFunction.updateVTuberProfile(user.getUserId(), name);
     if (res)
-      user.setUsername(username);
+      user.setStageName(name);
 
     return res;
   }

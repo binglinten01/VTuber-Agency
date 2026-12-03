@@ -1,6 +1,5 @@
 package com.vtuberagency.controller;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -34,27 +33,4 @@ public class ManagerController {
     }
   }
 
-  public static ArrayList<String> validateProfileInput(String username) {
-    ArrayList<String> errors = new ArrayList<>();
-
-    if (username == null || username.isBlank())
-      errors.add("Username is required.");
-
-    return errors;
-  }
-
-  public static boolean updateProfile(String username) {
-    User user = SessionContext.requireManager();
-
-    ArrayList<String> errors = validateProfileInput(username);
-    if (errors.size() != 0)
-      return false;
-
-    boolean res = UserFunction.updateUsername(user.getUserId(), username);
-
-    if (res)
-      user.setUsername(username);
-
-    return res;
-  }
 }
