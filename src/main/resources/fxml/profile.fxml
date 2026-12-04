@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<GridPane prefHeight="800" prefWidth="1280" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.ProfileController">
+<GridPane prefHeight="800" prefWidth="1280" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.shared.ProfileController">
   <columnConstraints>
     <ColumnConstraints minWidth="220" prefWidth="220" maxWidth="220" />
     <ColumnConstraints minWidth="0" hgrow="ALWAYS" />
