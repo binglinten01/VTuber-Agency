@@ -359,10 +359,6 @@
     -fx-background-color: -app-blue-soft; 
     -fx-text-fill: -app-blue; 
 }
-.roster-line .red-chip { 
-    -fx-background-color: -app-slate-soft; 
-    -fx-text-fill: -app-muted; 
-}
 /* Dashboard action buttons also carry chip classes. */
 .manager-page .button.green-chip { 
     -fx-background-color: -app-green-soft; 
@@ -421,13 +417,6 @@
 .stream-last { 
     -fx-border-color: transparent; 
 }
-.roster-line {
-    -fx-padding: 9;
-    -fx-background-color: -app-navy;
-    -fx-border-color: -app-border;
-    -fx-border-radius: 3;
-    -fx-background-radius: 3;
-}
 .avatar {
     -fx-min-width: 36;
     -fx-min-height: 36;
@@ -483,51 +472,12 @@
 .text-area .content {
     -fx-background-color: transparent;
 }
-.manage-vtubers-page .roster-search {
-    -fx-padding: 11 12 11 36;
-}
 
 /* Creator dashboard additions; shared theme classes supply the base styles. */
 .creator-dashboard .card {
     -fx-padding: 24;
     -fx-background-radius: 1;
     -fx-border-radius: 1;
-}
-
-.manager-page .fan-poll-progress {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0;
-    -fx-padding: 0;
-}
-.manager-page .fan-poll-progress > .track {
-    -fx-background-color: -app-border-strong;
-    -fx-background-insets: 0;
-    -fx-background-radius: 999;
-}
-.manager-page .fan-poll-progress > .bar {
-    -fx-background-color: -app-blue;
-    -fx-background-insets: 0;
-    -fx-background-radius: 999;
-    -fx-padding: 0;
-}
-
-.creator-dashboard .poll-progress {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0;
-    -fx-padding: 0;
-}
-
-.creator-dashboard .poll-progress > .track {
-    -fx-background-color: -app-border-strong;
-    -fx-background-insets: 0;
-    -fx-background-radius: 999;
-}
-
-.creator-dashboard .poll-progress > .bar {
-    -fx-background-color: -app-blue;
-    -fx-background-insets: 0;
-    -fx-background-radius: 999;
-    -fx-padding: 0;
 }
 
 /* Align creator proposal action text with the compact Delete button. */

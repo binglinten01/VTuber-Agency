@@ -36,7 +36,7 @@
           </padding>
           <children>
             <Label styleClass="sidebar-caption" text="CREATOR STUDIO" />
-            <Label styleClass="sidebar-name" text="Vtuber agency" />
+            <Label fx:id="creatorHeadingLabel" styleClass="sidebar-name" text="Creator" />
           </children>
         </VBox>
         <!-- Navigation menu -->
@@ -60,23 +60,21 @@
                 <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
               </graphic>
             </Button>
-            <Button fx:id="fanPollsButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenPolls" styleClass="nav-button" text="Fan polls">
-              <graphic>
-                <SVGPath content="M4 16V22 M12 2V22 M20 9V22" styleClass="line-icon" />
-              </graphic>
-            </Button>
           </children>
         </VBox>
         <Region VBox.vgrow="ALWAYS" />
+        <Button fx:id="viewProfileButton" accessibleHelp="View your saved account profile." graphicTextGap="12" maxWidth="Infinity" minHeight="44" onAction="#handleOpenProfile" styleClass="nav-button" text="View profile">
+          <graphic><SVGPath content="M9 8a3 3 0 1 0 0-6a3 3 0 0 0 0 6 M3 17v-2a6 6 0 0 1 12 0v2" styleClass="line-icon" /></graphic>
+        </Button>
         <Button fx:id="logoutButton" accessibleHelp="Sign out and return to Login." graphicTextGap="12.0" maxWidth="Infinity" minHeight="44.0" onAction="#handleLogout" styleClass="nav-button" text="Log out">
           <graphic>
             <SVGPath content="M7 3H2v12h5 M10 5l4 4-4 4 M5 9h9" styleClass="line-icon" />
           </graphic>
         </Button>
         <HBox alignment="CENTER_LEFT" spacing="10" styleClass="manager-profile">
-          <Label styleClass="avatar, violet" text="LV" />
+          <Label fx:id="creatorAvatarLabel" styleClass="avatar, violet" text="C" />
           <VBox spacing="1">
-            <Label fx:id="managerNameLabel" styleClass="sidebar-name" text="Luna  Vale" />
+            <Label fx:id="creatorNameLabel" styleClass="sidebar-name" text="Creator" />
             <Label styleClass="muted-text" text="Creator" />
           </VBox>
         </HBox>
@@ -109,15 +107,19 @@
                 <!-- Upcoming streams table -->
                 <VBox maxHeight="-Infinity" minWidth="0.0" spacing="20.0" styleClass="card" GridPane.columnIndex="0">
                   <children>
-                    <Label styleClass="section-title" text="My upcoming streams" />
+                    <HBox alignment="CENTER_LEFT" spacing="12.0">
+                      <Label styleClass="section-title" text="My upcoming streams" />
+                      <Region HBox.hgrow="ALWAYS" />
+                      <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload your saved upcoming streams." />
+                    </HBox>
                     <Label fx:id="streamSummaryLabel" styleClass="muted-text" wrapText="true" />
                     <VBox minWidth="0.0">
                       <children>
                         <GridPane fx:id="streamHeader" hgap="8.0" minHeight="44.0" minWidth="0.0" styleClass="proposal-heading-bg">
                           <padding><Insets left="8.0" right="8.0" /></padding>
                           <columnConstraints>
-                            <ColumnConstraints minWidth="0.0" percentWidth="56.0" />
-                            <ColumnConstraints minWidth="0.0" percentWidth="44.0" />
+                            <ColumnConstraints minWidth="0.0" percentWidth="55.0" />
+                            <ColumnConstraints minWidth="0.0" percentWidth="45.0" />
                           </columnConstraints>
                           <children>
                             <Label minWidth="0.0" styleClass="column-title" text="STREAM" wrapText="true" GridPane.columnIndex="0" />
@@ -140,7 +142,7 @@
                 <VBox maxHeight="-Infinity" minWidth="0.0" spacing="20.0" styleClass="card" GridPane.columnIndex="1">
                   <children>
                     <Label styleClass="section-title" text="Schedule a stream" />
-                    <Label minWidth="0.0" styleClass="muted-text" text="Preview only: streams are not saved to your calendar. Changes last until you leave this page." wrapText="true" />
+                    <Label minWidth="0.0" styleClass="muted-text" text="Choose a platform, title, date and start time to schedule a new stream. All times are UTC." wrapText="true" />
                     <VBox spacing="8.0"><children>
                       <Label styleClass="bold-label" text="Platform" />
                       <ComboBox fx:id="platformComboBox" accessibleText="Stream platform" maxWidth="Infinity" minHeight="44.0" minWidth="0.0" promptText="Choose a platform" />
@@ -157,11 +159,10 @@
                         <DatePicker fx:id="streamDatePicker" maxWidth="Infinity" minHeight="44.0" minWidth="0.0" promptText="mm/dd/yyyy" />
                       </children>
                     </VBox>
-                    <!-- Equal-width time fields, with all times shown in UTC -->
+                    <!-- The existing backend persists a start time only. -->
                     <GridPane hgap="12.0" minWidth="0.0">
                       <columnConstraints>
-                        <ColumnConstraints hgrow="ALWAYS" minWidth="0.0" percentWidth="50.0" />
-                        <ColumnConstraints hgrow="ALWAYS" minWidth="0.0" percentWidth="50.0" />
+                        <ColumnConstraints hgrow="ALWAYS" minWidth="0.0" percentWidth="100.0" />
                       </columnConstraints>
                       <rowConstraints>
                         <RowConstraints />
@@ -173,21 +174,6 @@
                             <StackPane minWidth="0.0">
                               <children>
                                 <TextField fx:id="startTimeField" minHeight="44.0" minWidth="0.0" promptText="HH:mm" />
-                                <SVGPath content="M7 0 A7 7 0 1 0 7 14 A7 7 0 1 0 7 0 M7 3 V7 L10 9" mouseTransparent="true" styleClass="line-icon" StackPane.alignment="CENTER_RIGHT">
-                                  <StackPane.margin>
-                                    <Insets right="12.0" />
-                                  </StackPane.margin>
-                                </SVGPath>
-                              </children>
-                            </StackPane>
-                          </children>
-                        </VBox>
-                        <VBox minWidth="0.0" spacing="8.0" GridPane.columnIndex="1">
-                          <children>
-                            <Label styleClass="bold-label" text="End time (UTC)" wrapText="true" />
-                            <StackPane minWidth="0.0">
-                              <children>
-                                <TextField fx:id="endTimeField" minHeight="44.0" minWidth="0.0" promptText="HH:mm" />
                                 <SVGPath content="M7 0 A7 7 0 1 0 7 14 A7 7 0 1 0 7 0 M7 3 V7 L10 9" mouseTransparent="true" styleClass="line-icon" StackPane.alignment="CENTER_RIGHT">
                                   <StackPane.margin>
                                     <Insets right="12.0" />

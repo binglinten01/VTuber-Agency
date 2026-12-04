@@ -1,4 +1,4 @@
-package com.vtuberagency.ui;
+package com.vtuberagency.ui.shared;
 
 import com.vtuberagency.controller.AuthController;
 import java.io.IOException;

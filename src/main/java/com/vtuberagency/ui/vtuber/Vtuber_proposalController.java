@@ -1,8 +1,12 @@
-package com.vtuberagency.ui;
+package com.vtuberagency.ui.vtuber;
 
 import com.vtuberagency.controller.ProposalController;
 import com.vtuberagency.model.ContentProposal;
 import com.vtuberagency.model.ProposalStatus;
+import com.vtuberagency.model.User;
+import com.vtuberagency.session.SessionContext;
+import com.vtuberagency.ui.shared.LogoutNavigation;
+import com.vtuberagency.ui.shared.ProfileController;
 import java.io.IOException;
 import java.net.URL;
 import java.time.ZoneOffset;
@@ -12,6 +16,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -31,9 +36,13 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-/** Creator proposal display and local preview interactions. No database writes. */
+/** Creator proposal screen using the existing ProposalController business methods. */
 public class Vtuber_proposalController implements Initializable {
-    private static final String PREVIEW_CREATOR = "Luna Vale";
+    /** Optional typed UI source for controlled checks; normal loading calls ProposalController. */
+    public interface ProposalOperations {
+        Result load() throws Exception;
+        boolean submit(String title, String description) throws Exception;
+    }
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter
             .ofPattern("MMM d, uuuu", Locale.ENGLISH).withZone(ZoneOffset.UTC);
 
@@ -55,27 +64,36 @@ public class Vtuber_proposalController implements Initializable {
     @FXML private TextArea proposalDescriptionField;
     @FXML private Button submitProposalButton;
     @FXML private Label formFeedbackLabel;
+    @FXML private Button refreshButton;
+    @FXML private Button viewProfileButton;
+    @FXML private Label creatorNameLabel;
+    @FXML private Label creatorHeadingLabel;
+    @FXML private Label creatorAvatarLabel;
 
     private List<ContentProposal> displayedProposals = new ArrayList<ContentProposal>();
-    private int nextPreviewId = -1;
+    private final ProposalOperations suppliedOperations;
+    private User pageUser;
+    private boolean busy;
+    private Integer selectedProposalId;
+    private boolean requiresRefresh = true;
+    private boolean closed;
+
+    public Vtuber_proposalController() { this(null); }
+
+    public Vtuber_proposalController(ProposalOperations operations) {
+        this.suppliedOperations = operations;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        List<ContentProposal> proposals = new ArrayList<ContentProposal>();
-        proposals.add(new ContentProposal(1, "Moonlight Acoustic Session",
-                "An acoustic music stream with songs chosen by the community.",
-                PREVIEW_CREATOR, new Date()));
-        ContentProposal approved = new ContentProposal(2, "Sketching Among the Stars",
-                "A community drawing stream featuring space-themed artwork.",
-                PREVIEW_CREATOR, new Date());
-        approved.setStatus(ProposalStatus.APPROVED);
-        proposals.add(approved);
-        ContentProposal rejected = new ContentProposal(3, "Midnight Horror Marathon",
-                "A late-night horror stream with community game suggestions.",
-                PREVIEW_CREATOR, new Date());
-        rejected.setStatus(ProposalStatus.REJECTED);
-        proposals.add(rejected);
-        showProposals(proposals);
+        showCreatorName(null);
+        try {
+            pageUser = SessionContext.requireVtuber();
+            showCreatorName(pageUser.getUsername());
+            refreshProposals();
+        } catch (SecurityException ex) {
+            showProposalsError("Sign in as a VTuber to view and submit content proposals.");
+        }
     }
 
     /**
@@ -83,7 +101,7 @@ public class Vtuber_proposalController implements Initializable {
      * Call on the JavaFX thread after FXML loading. IDs must be unique.
      * Supply non-null objects, titles, descriptions, creator names and valid statuses.
      * Dates and review notes may be null. Caller selects this creator's results/order.
-     * Submit/Delete remain local preview actions; this is not a persistence adapter.
+     * Rendering does not save or change the supplied objects.
      */
     public void showProposals(List<ContentProposal> proposals) {
         displayedProposals = new ArrayList<ContentProposal>(proposals);
@@ -102,7 +120,7 @@ public class Vtuber_proposalController implements Initializable {
         proposalHeader.setManaged(true);
         proposalRows.setVisible(true);
         proposalRows.setManaged(true);
-        setFormDisabled(false);
+        updateControls();
         String proposalWord = " proposals";
         if (displayedProposals.size() == 1) {
             proposalWord = " proposal";
@@ -163,17 +181,6 @@ public class Vtuber_proposalController implements Initializable {
         VBox actions = new VBox(4, view);
         actions.setMinWidth(0);
         actions.setAlignment(Pos.CENTER_LEFT);
-        if (ProposalStatus.PENDING.name().equals(proposal.getStatus())) {
-            Button delete = new Button("Delete");
-            delete.setMinWidth(0);
-            delete.setMaxWidth(Region.USE_PREF_SIZE);
-            delete.setWrapText(true);
-            delete.setId("deleteProposal-" + proposal.getId());
-            delete.setAccessibleText("Remove " + proposal.getTitle() + " from this preview");
-            delete.getStyleClass().addAll("reject", "proposal-delete");
-            delete.setOnAction(new DeleteProposalHandler(proposal.getId()));
-            actions.getChildren().add(delete);
-        }
         GridPane.setMargin(actions, new Insets(0, 4, 0, 4));
         row.add(actions, 2, 0);
         return row;
@@ -201,6 +208,7 @@ public class Vtuber_proposalController implements Initializable {
     }
 
     public void showProposalDetails(ContentProposal proposal) {
+        selectedProposalId = proposal.getId();
         detailTitleLabel.setText(proposal.getTitle());
         styleStatusLabel(detailStatusLabel, proposal);
         detailCreatorLabel.setText(proposal.getVtuber());
@@ -222,6 +230,7 @@ public class Vtuber_proposalController implements Initializable {
     }
 
     private void clearProposalDetails() {
+        selectedProposalId = null;
         detailTitleLabel.setText("");
         detailStatusLabel.setText("");
         detailStatusLabel.getStyleClass().removeAll("pending-chip", "green-chip", "red-chip");
@@ -243,6 +252,9 @@ public class Vtuber_proposalController implements Initializable {
     }
 
     private void showProposalStatus(String message, boolean loading, boolean error) {
+        if (loading || error) {
+            requiresRefresh = true;
+        }
         displayedProposals = new ArrayList<ContentProposal>();
         proposalRows.getChildren().clear();
         clearProposalDetails();
@@ -261,7 +273,7 @@ public class Vtuber_proposalController implements Initializable {
         proposalsProgress.setManaged(loading);
         proposalsStatusBox.setVisible(true);
         proposalsStatusBox.setManaged(true);
-        setFormDisabled(loading || error);
+        updateControls();
     }
 
     private void setFormDisabled(boolean disabled) {
@@ -272,7 +284,7 @@ public class Vtuber_proposalController implements Initializable {
 
     @FXML
     private void handleSubmitProposal() {
-        if (submitProposalButton.isDisabled()) {
+        if (submitProposalButton.isDisabled() || busy || requiresRefresh || !hasCurrentSession()) {
             return;
         }
         String title = proposalTitleField.getText().trim();
@@ -282,18 +294,35 @@ public class Vtuber_proposalController implements Initializable {
             showFormFeedback(String.join("\n", errors), true);
             return;
         }
-        while (findProposal(nextPreviewId) != null) {
-            nextPreviewId--;
+        busy = true;
+        updateControls();
+        showFormFeedback("Submitting proposal…", false);
+        try {
+            boolean saved = requestSubmission(title, description);
+            if (!canApplyResponse()) return;
+            if (!saved) {
+                showUnconfirmedSubmission();
+                return;
+            }
+            proposalTitleField.clear();
+            proposalDescriptionField.clear();
+            try {
+                Result result = requestHistory();
+                if (!canApplyResponse()) return;
+                applyResult(result);
+                showFormFeedback("Proposal saved for review.", false);
+            } catch (Exception ex) {
+                if (canApplyResponse()) {
+                    showProposalsError("Could not reload your proposals. Try Refresh.");
+                    showFormFeedback("Proposal saved, but the list could not be refreshed. Refresh before submitting another idea.", true);
+                }
+            }
+        } catch (Exception ex) {
+            if (canApplyResponse()) showUnconfirmedSubmission();
+        } finally {
+            busy = false;
+            updateControls();
         }
-        ContentProposal proposal = new ContentProposal(nextPreviewId, title,
-                description, PREVIEW_CREATOR, new Date());
-        nextPreviewId--;
-        displayedProposals.add(proposal);
-        showProposals(displayedProposals);
-        showProposalDetails(proposal);
-        proposalTitleField.clear();
-        proposalDescriptionField.clear();
-        showFormFeedback("Added to this preview. It has not been sent for review.", false);
     }
 
     private ContentProposal findProposal(int id) {
@@ -303,16 +332,6 @@ public class Vtuber_proposalController implements Initializable {
             }
         }
         return null;
-    }
-
-    private void deletePreviewProposal(int id) {
-        ContentProposal proposal = findProposal(id);
-        if (proposal == null || !ProposalStatus.PENDING.name().equals(proposal.getStatus())) {
-            return;
-        }
-        displayedProposals.remove(proposal);
-        showProposals(displayedProposals);
-        showFormFeedback("Removed from this preview. Stored proposals were not changed.", false);
     }
 
     private void showFormFeedback(String message, boolean error) {
@@ -348,35 +367,157 @@ public class Vtuber_proposalController implements Initializable {
         }
     }
 
-    private class DeleteProposalHandler implements EventHandler<ActionEvent> {
-        private final int proposalId;
-
-        public DeleteProposalHandler(int proposalId) {
-            this.proposalId = proposalId;
+    private void showCreatorName(String name) {
+        if (name == null || name.isBlank()) {
+            name = "Creator";
         }
+        name = name.trim();
+        creatorNameLabel.setText(name);
+        creatorHeadingLabel.setText(name);
+        String[] words = name.split("\\s+");
+        String initials = words[0].substring(0, words[0].offsetByCodePoints(0, 1));
+        if (words.length > 1) {
+            String last = words[words.length - 1];
+            initials += last.substring(0, last.offsetByCodePoints(0, 1));
+        }
+        creatorAvatarLabel.setText(initials.toUpperCase(Locale.ROOT));
+    }
 
-        @Override
-        public void handle(ActionEvent event) {
-            deletePreviewProposal(proposalId);
+    /** Synchronous business calls stay on the UI thread, like the existing Login screen. */
+    public void refreshProposals() {
+        if (busy || !hasCurrentSession()) return;
+        Integer selection = selectedProposalId;
+        busy = true;
+        showProposalsLoading();
+        try {
+            Result result = requestHistory();
+            if (!canApplyResponse()) return;
+            applyResult(result);
+            if (selection != null) {
+                ContentProposal proposal = findProposal(selection);
+                if (proposal != null) showProposalDetails(proposal);
+            }
+        } catch (Exception ex) {
+            if (canApplyResponse()) showProposalsError("Could not load your proposals. Try Refresh.");
+        } finally {
+            busy = false;
+            updateControls();
         }
     }
 
-    @FXML
-    private void handleOpenPolls(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/fxml/vtuber_polls.fxml"));
-        Node clickedButton = (Node) event.getSource();
-        clickedButton.getScene().setRoot(root);
+    @FXML private void handleRefresh() { refreshProposals(); }
+
+    private Result requestHistory() throws Exception {
+        requirePageSession();
+        Result result;
+        if (suppliedOperations == null) {
+            result = new Result(pageUser.getUsername(), ProposalController.getProposalHistory());
+        } else {
+            result = suppliedOperations.load();
+        }
+        if (result == null) throw new IllegalStateException("Proposal results must not be null.");
+        return result;
+    }
+
+    private boolean requestSubmission(String title, String description) throws Exception {
+        requirePageSession();
+        if (suppliedOperations == null) return ProposalController.submitProposal(title, description);
+        return suppliedOperations.submit(title, description);
+    }
+
+    private void requirePageSession() {
+        if (!Platform.isFxApplicationThread()) {
+            throw new IllegalStateException("Proposal requests must run on the JavaFX thread.");
+        }
+        if (!hasCurrentSession()) throw new SecurityException("The creator session changed.");
+    }
+
+    private void updateControls() {
+        boolean unavailable = busy || !hasCurrentSession();
+        refreshButton.setDisable(unavailable);
+        viewProfileButton.setDisable(unavailable);
+        proposalRows.setDisable(unavailable);
+        setFormDisabled(unavailable || requiresRefresh);
+    }
+
+    private boolean hasCurrentSession() {
+        return !closed && pageUser != null && SessionContext.getUser() == pageUser;
+    }
+
+    private boolean canApplyResponse() {
+        if (closed) return false;
+        if (!hasCurrentSession()) {
+            deactivate();
+            showCreatorName(null);
+            showProposalsError("Your session changed. Sign in as a VTuber to view your proposals.");
+            return false;
+        }
+        return true;
+    }
+
+    private void applyResult(Result result) {
+        requiresRefresh = false;
+        showCreatorName(result.getCreatorName());
+        showProposals(result.getProposals());
+    }
+
+    private void deactivate() {
+        closed = true;
+        updateControls();
+    }
+
+    private void showUnconfirmedSubmission() {
+        requiresRefresh = true;
+        updateControls();
+        showFormFeedback("Submission not confirmed. Your draft is kept. Refresh and check your history before trying again.", true);
     }
 
     @FXML
     private void handleOpenSchedule(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/fxml/vtuber_content.fxml"));
+        deactivate();
         Node clickedButton = (Node) event.getSource();
         clickedButton.getScene().setRoot(root);
     }
 
     @FXML
-    private void handleLogout(ActionEvent event) {
-        LogoutNavigation.logout(event);
+    private void handleOpenProfile(ActionEvent event) throws IOException {
+        if (busy || !hasCurrentSession()) {
+            return;
+        }
+        ProfileController.open(event, "/fxml/vtuber_proposal.fxml", new PageExitAction());
     }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        LogoutNavigation.logout(event, new PageExitAction());
+    }
+
+    private class PageExitAction implements Runnable {
+        @Override public void run() { deactivate(); }
+    }
+
+    // UI data and presentation outcomes only. No JDBC, persistence, or business-rule implementation.
+    public static class Result {
+        private final String creatorName;
+        private final ArrayList<ContentProposal> proposals;
+
+        public Result(String creatorName, List<ContentProposal> proposals) {
+            if (proposals == null) {
+                throw new IllegalArgumentException("Proposal results must not be null.");
+            }
+            this.creatorName = creatorName;
+            this.proposals = new ArrayList<ContentProposal>();
+            for (ContentProposal proposal : proposals) {
+                if (proposal == null || proposal.getId() <= 0) {
+                    throw new IllegalArgumentException("A saved proposal ID is required.");
+                }
+                this.proposals.add(proposal);
+            }
+        }
+
+        public String getCreatorName() { return creatorName; }
+        public ArrayList<ContentProposal> getProposals() { return new ArrayList<ContentProposal>(proposals); }
+    }
+
 }

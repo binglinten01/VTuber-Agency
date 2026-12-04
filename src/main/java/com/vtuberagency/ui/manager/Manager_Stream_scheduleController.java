@@ -1,335 +1,277 @@
 package com.vtuberagency.ui.manager;
 
-import com.vtuberagency.ui.LogoutNavigation;
 import com.vtuberagency.controller.ScheduleController;
 import com.vtuberagency.model.Schedule;
+import com.vtuberagency.model.User;
+import com.vtuberagency.session.SessionContext;
+import com.vtuberagency.ui.shared.LogoutNavigation;
+import com.vtuberagency.ui.shared.ProfileController;
 import java.io.IOException;
 import java.net.URL;
-import java.sql.Timestamp;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.time.Instant;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
 import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-
-
+/** Read-only manager view of one VTuber's upcoming saved streams. */
 public class Manager_Stream_scheduleController implements Initializable {
-
     private static final DateTimeFormatter STREAM_DATE =
             DateTimeFormatter.ofPattern("EEE, MMM d, uuuu", Locale.ENGLISH);
     private static final DateTimeFormatter STREAM_TIME =
-            DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
-                    .withResolverStyle(ResolverStyle.STRICT);
+            DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
 
-    @FXML
-    private VBox streamRows;
+    @FXML private Label managerNameLabel;
+    @FXML private Label managerAvatarLabel;
+    @FXML private TextField vtuberIdField;
+    @FXML private Button loadScheduleButton;
+    @FXML private Button refreshButton;
+    @FXML private Button viewProfileButton;
+    @FXML private Label inputErrorLabel;
+    @FXML private Label selectedCreatorLabel;
+    @FXML private Label scheduleSummaryLabel;
+    @FXML private VBox streamRows;
+    @FXML private Label scheduleStatusLabel;
 
-    @FXML
-    private Label emptyScheduleLabel;
-
-    @FXML
-    private Label scheduleSummaryLabel;
-
-    @FXML
-    private TextField streamTitleField;
-
-    @FXML
-    private ComboBox<ScheduleCreator> vtuberComboBox;
-
-    @FXML
-    private DatePicker streamDatePicker;
-
-    @FXML
-    private TextField startTimeField;
-
-    @FXML
-    private TextField endTimeField;
-
-    @FXML
-    private Label formErrorLabel;
-
-    @FXML
-    private Label formFeedbackLabel;
-
-    private List<Schedule> allStreams = new ArrayList<Schedule>();
-    private int nextPreviewId = -1;
+    private User pageUser;
+    private Integer selectedVtuberId;
+    private boolean busy;
+    private boolean closed;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // Temporary UI demo input until the business layer supplies the schedule.
-        LocalDate firstDate = LocalDate.now(ZoneOffset.UTC).plusDays(1);
-        List<Schedule> streams = new ArrayList<Schedule>();
-        streams.add(new Schedule(1, 2, "Pixel quest: chapter two",
-                toTimestamp(firstDate, LocalTime.of(20, 0)), "Twitch", "Kai Ren",
-                toTimestamp(firstDate, LocalTime.of(22, 0))));
-        streams.add(new Schedule(2, 1, "Cozy co-op night",
-                toTimestamp(firstDate.plusDays(1), LocalTime.of(19, 0)), "YouTube", "Luna Vale",
-                toTimestamp(firstDate.plusDays(1), LocalTime.of(21, 0))));
-        streams.add(new Schedule(3, 3, "Sunday sketchbook",
-                toTimestamp(firstDate.plusDays(2), LocalTime.of(16, 0)), "YouTube", "Miko Bloom",
-                toTimestamp(firstDate.plusDays(2), LocalTime.of(18, 0))));
-        showStreams(streams);
-        List<ScheduleCreator> creators = new ArrayList<ScheduleCreator>();
-        creators.add(new ScheduleCreator(1, "Luna Vale", "YouTube"));
-        creators.add(new ScheduleCreator(2, "Kai Ren", "Twitch"));
-        creators.add(new ScheduleCreator(3, "Miko Bloom", "YouTube"));
-        showCreators(creators);
-        clearForm();
+        showManagerName("Manager");
+        try {
+            pageUser = SessionContext.requireManager();
+            showManagerName(pageUser.getUsername());
+            showStatus("Enter a VTuber ID to view upcoming streams.", false);
+        } catch (SecurityException ex) {
+            showStatus("Sign in as a manager to view stream schedules.", true);
+        }
+        updateControls();
     }
 
-    /**
-     * Replaces the schedule with the supplied streams, in caller order.
-     * The caller chooses which upcoming/published streams to supply.
-     * Call on the JavaFX application thread after FXML loading.
-     * Supply non-null streams with unique IDs and non-null title/platform/start.
-     * Creator names and end timestamps may be null. Additions remain local preview changes.
-     */
-    public void showStreams(List<Schedule> streams) {
-        allStreams = new ArrayList<Schedule>(streams);
-        // Remove the previous displayed rows once, before the loop.
-        streamRows.getChildren().clear();
-
-        String streamText = " streams";
-        if (streams.size() == 1) {
-            streamText = " stream";
-        }
-        scheduleSummaryLabel.setText(streams.size() + streamText);
-
-        boolean empty = streams.isEmpty();
-        emptyScheduleLabel.setVisible(empty);
-        emptyScheduleLabel.setManaged(empty);
-        if (empty) {
+    @FXML
+    private void handleLoadSchedule() {
+        if (busy || !canApplyResponse()) {
             return;
         }
+        String text = vtuberIdField.getText().trim();
+        int vtuberId;
+        try {
+            if (!text.matches("[0-9]+")) {
+                throw new NumberFormatException();
+            }
+            vtuberId = Integer.parseInt(text);
+            if (vtuberId < 1) {
+                throw new NumberFormatException();
+            }
+        } catch (NumberFormatException ex) {
+            inputErrorLabel.setText("Enter a positive whole-number VTuber ID.");
+            setShown(inputErrorLabel, true);
+            return;
+        }
+        loadSchedules(vtuberId);
+    }
 
-        for (Schedule stream : allStreams) {
+    @FXML
+    private void handleRefresh() {
+        if (busy || !canApplyResponse() || selectedVtuberId == null) {
+            return;
+        }
+        // Refresh the displayed creator, even if the input contains an unsubmitted edit.
+        loadSchedules(selectedVtuberId);
+    }
+
+    private void loadSchedules(int vtuberId) {
+        if (!Platform.isFxApplicationThread()) {
+            throw new IllegalStateException("Schedule requests must run on the JavaFX thread.");
+        }
+        busy = true;
+        selectedVtuberId = vtuberId;
+        vtuberIdField.setText(Integer.toString(vtuberId));
+        setShown(inputErrorLabel, false);
+        selectedCreatorLabel.setText("Upcoming streams for VTuber #" + vtuberId);
+        showStatus("Loading streams...", false);
+        updateControls();
+        try {
+            // The existing business method owns the query and Schedule object mapping.
+            ArrayList<Schedule> schedules = requestSchedules(vtuberId);
+            if (!canApplyResponse()) {
+                return;
+            }
+            List<Schedule> upcoming = new ArrayList<Schedule>();
+            Instant now = Instant.now();
+            for (Schedule schedule : schedules) {
+                if (schedule == null || schedule.getScheduledAt() == null) {
+                    throw new IllegalStateException("A saved stream start time is required.");
+                }
+                if (schedule.getScheduledAt().toInstant().isAfter(now)) {
+                    upcoming.add(schedule);
+                }
+            }
+            showStreams(upcoming);
+        } catch (Exception ex) {
+            if (canApplyResponse()) {
+                showStatus("Could not load this VTuber's streams. Try Refresh.", true);
+            }
+        } finally {
+            busy = false;
+            updateControls();
+        }
+    }
+
+    /** Delegates to the unchanged business API; overridable for controlled UI checks. */
+    protected ArrayList<Schedule> requestSchedules(int vtuberId) {
+        return ScheduleController.getSchedules(vtuberId);
+    }
+
+    private void showStreams(List<Schedule> streams) {
+        streamRows.getChildren().clear();
+        for (Schedule stream : streams) {
             addStreamRow(stream);
         }
-    }
-
-    /** Supplies typed creator/platform choices after FXML loading. */
-    public void showCreators(List<ScheduleCreator> creators) {
-        vtuberComboBox.setValue(null);
-        vtuberComboBox.getItems().clear();
-        for (ScheduleCreator creator : creators) {
-            vtuberComboBox.getItems().add(creator);
-        }
-    }
-
-    /**
-     * Validates the schedule form and adds a stream to this page's local preview.
-     * Dates and times are interpreted as UTC; no database write is performed.
-     */
-    @FXML
-    private void handleAddStream() {
-        String title = streamTitleField.getText().trim();
-        ScheduleCreator creator = vtuberComboBox.getValue();
-        String startText = startTimeField.getText().trim();
-        String endText = endTimeField.getText().trim();
-
-        // Stop at the first invalid input and show the user how to correct it.
-        if (title.isEmpty()) {
-            showFormError("Enter a stream title.");
-            return;
-        }
-        if (creator == null || !vtuberComboBox.getItems().contains(creator)) {
-            showFormError("Choose a VTuber from the list.");
-            return;
-        }
-
-        LocalDate date;
-        try {
-            // Commit typed text too, so an invalid edit cannot reuse an old date.
-            streamDatePicker.commitValue();
-            date = streamDatePicker.getValue();
-        } catch (DateTimeParseException exception) {
-            showFormError("Choose a valid date using the calendar.");
-            return;
-        }
-        if (date == null) {
-            showFormError("Choose a stream date.");
-            return;
-        }
-        if (startText.isEmpty()) {
-            showFormError("Enter a start time in HH:mm (UTC).");
-            return;
-        }
-
-        LocalTime startTime;
-        LocalTime endTime = null;
-        // Parse the required start time and the optional end time using strict HH:mm.
-        try {
-            startTime = LocalTime.parse(startText, STREAM_TIME);
-            if (!endText.isEmpty()) {
-                endTime = LocalTime.parse(endText, STREAM_TIME);
-            }
-        } catch (DateTimeParseException exception) {
-            showFormError("Use a valid 24-hour time in HH:mm (00:00 to 23:59).");
-            return;
-        }
-        if (endTime != null && !endTime.isAfter(startTime)) {
-            showFormError("End time must be later than start time on the same day.");
-            return;
-        }
-        // Interpret the form's date and time as UTC for the shared Schedule model.
-        LocalDateTime startsAt = LocalDateTime.of(date, startTime);
-        Timestamp scheduledAt = Timestamp.from(startsAt.toInstant(ZoneOffset.UTC));
-        List<String> errors = ScheduleController.validateScheduleInput(title, scheduledAt, creator.getPlatform());
-        if (!errors.isEmpty()) {
-            showFormError(String.join("\n", errors));
-            return;
-        }
-        if (!startsAt.isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
-            showFormError("Choose a future start date and time (UTC).");
-            return;
-        }
-
-        Timestamp endsAt = null;
-        if (endTime != null) {
-            endsAt = toTimestamp(date, endTime);
-        }
-        // Choose an unused negative ID for this unsaved preview entry.
-        while (hasScheduleId(nextPreviewId)) {
-            nextPreviewId--;
-        }
-        Schedule stream = new Schedule(nextPreviewId, creator.getVtuberId(), title,
-                scheduledAt, creator.getPlatform(), creator.getDisplayName(), endsAt);
-        nextPreviewId--;
-        // Display the new local entry, then reset the form and show confirmation.
-        allStreams.add(stream);
-        showStreams(allStreams);
-        clearForm();
-        formFeedbackLabel.setText("Stream added to this screen.");
-        formFeedbackLabel.setVisible(true);
-        formFeedbackLabel.setManaged(true);
-    }
-
-    @FXML
-    private void handleClearForm() {
-        clearForm();
-    }
-
-    private void clearForm() {
-        streamTitleField.clear();
-        vtuberComboBox.setValue(null);
-        streamDatePicker.setValue(null);
-        streamDatePicker.getEditor().clear();
-        startTimeField.clear();
-        endTimeField.clear();
-        formErrorLabel.setText("");
-        formErrorLabel.setVisible(false);
-        formErrorLabel.setManaged(false);
-        formFeedbackLabel.setVisible(false);
-        formFeedbackLabel.setManaged(false);
-    }
-
-    private void showFormError(String message) {
-        formErrorLabel.setText(message);
-        formErrorLabel.setVisible(true);
-        formErrorLabel.setManaged(true);
-        formFeedbackLabel.setVisible(false);
-        formFeedbackLabel.setManaged(false);
-    }
-
-    private static Timestamp toTimestamp(LocalDate date, LocalTime time) {
-        return Timestamp.from(LocalDateTime.of(date, time).toInstant(ZoneOffset.UTC));
-    }
-
-    private boolean hasScheduleId(int id) {
-        for (Schedule stream : allStreams) {
-            if (stream.getScheduleId() == id) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private String formatTimeRange(Schedule stream) {
-        String text = stream.getScheduledAt().toInstant().atZone(ZoneOffset.UTC).format(STREAM_TIME);
-        if (stream.getEndsAt() != null) {
-            text = text + "\u2013" + stream.getEndsAt().toInstant().atZone(ZoneOffset.UTC).format(STREAM_TIME);
-        }
-        return text + " UTC";
+        int count = streams.size();
+        scheduleSummaryLabel.setText(count + (count == 1 ? " stream" : " streams"));
+        scheduleStatusLabel.getStyleClass().remove("error-text");
+        scheduleStatusLabel.setText("No upcoming streams returned for this VTuber ID.");
+        setShown(scheduleStatusLabel, streams.isEmpty());
+        setShown(streamRows, !streams.isEmpty());
     }
 
     private void addStreamRow(Schedule stream) {
-        Label titleLabel = new Label(stream.getTitle());
-        titleLabel.setWrapText(true);
-        titleLabel.getStyleClass().add("bold-label");
+        Label title = rowLabel(textOr(stream.getTitle(), "Untitled stream"), "bold-label");
+        Label creator = rowLabel("VTuber #" + selectedVtuberId + " · "
+                + textOr(stream.getPlatform(), "Platform to be confirmed"), "muted-text");
+        VBox details = new VBox(4, title, creator);
+        details.setMinWidth(0);
+        HBox.setHgrow(details, Priority.ALWAYS);
 
-        String creatorName = stream.getVtuberName();
-        if (creatorName == null || creatorName.isBlank()) {
-            creatorName = "VTuber " + stream.getVtuberId();
-        }
-        Label creatorLabel = new Label(creatorName
-                + " \u00b7 " + stream.getPlatform());
-        creatorLabel.getStyleClass().add("muted-text");
-
-        VBox streamDetails = new VBox(4, titleLabel, creatorLabel);
-        streamDetails.setMinWidth(0);
-        HBox.setHgrow(streamDetails, Priority.ALWAYS);
-
-        Label dateLabel = new Label(stream.getScheduledAt().toInstant().atZone(ZoneOffset.UTC).format(STREAM_DATE));
-        Label timeLabel = new Label(formatTimeRange(stream));
-        timeLabel.getStyleClass().add("muted-text");
-
-        VBox dateAndTime = new VBox(4, dateLabel, timeLabel);
-        dateAndTime.setMinWidth(145);
-        dateAndTime.setPrefWidth(145);
-        dateAndTime.setMaxWidth(145);
-
-        HBox row = new HBox(12, streamDetails, dateAndTime);
+        ZonedDateTime start = stream.getScheduledAt().toInstant().atZone(ZoneOffset.UTC);
+        Label date = rowLabel(start.format(STREAM_DATE) + "\n"
+                + start.format(STREAM_TIME) + " UTC", "muted-text");
+        date.setMinWidth(170);
+        date.setPrefWidth(170);
+        HBox row = new HBox(12, details, date);
+        row.setUserData(stream);
         row.setAlignment(Pos.CENTER_LEFT);
-        row.setMinHeight(72);
+        row.setMinHeight(84);
         row.getStyleClass().add("stream-line");
         streamRows.getChildren().add(row);
     }
 
-    @FXML
-    private void handleOpenProposals(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(
-            getClass().getResource("/fxml/Manager-Review-proposals.fxml")
-        );
-        Node clickedButton = (Node) event.getSource();
-        Scene currentScene = clickedButton.getScene();
-        currentScene.setRoot(root);
+    private Label rowLabel(String text, String style) {
+        Label label = new Label(text);
+        label.setWrapText(true);
+        label.setMaxWidth(Double.MAX_VALUE);
+        label.getStyleClass().add(style);
+        return label;
+    }
 
+    private void showStatus(String text, boolean error) {
+        streamRows.getChildren().clear();
+        setShown(streamRows, false);
+        scheduleSummaryLabel.setText("");
+        scheduleStatusLabel.setText(text);
+        scheduleStatusLabel.getStyleClass().remove("error-text");
+        if (error) {
+            scheduleStatusLabel.getStyleClass().add("error-text");
+        }
+        setShown(scheduleStatusLabel, true);
+    }
+
+    private void showManagerName(String username) {
+        String name = textOr(username, "Manager");
+        managerNameLabel.setText(name);
+        managerAvatarLabel.setText(name.substring(0, name.offsetByCodePoints(0, 1))
+                .toUpperCase(Locale.ROOT));
+    }
+
+    private String textOr(String text, String fallback) {
+        return text == null || text.isBlank() ? fallback : text.trim();
+    }
+
+    private void setShown(Node node, boolean shown) {
+        node.setVisible(shown);
+        node.setManaged(shown);
+    }
+
+    private boolean hasCurrentSession() {
+        return !closed && pageUser != null && SessionContext.getUser() == pageUser;
+    }
+
+    private boolean canApplyResponse() {
+        if (closed) {
+            return false;
+        }
+        if (!hasCurrentSession()) {
+            closed = true;
+            selectedVtuberId = null;
+            selectedCreatorLabel.setText("Upcoming streams");
+            showManagerName("Manager");
+            setShown(inputErrorLabel, false);
+            showStatus("Your session changed. Sign in as a manager to view schedules.", true);
+            updateControls();
+            return false;
+        }
+        return true;
+    }
+
+    private void updateControls() {
+        boolean unavailable = busy || !hasCurrentSession();
+        vtuberIdField.setDisable(unavailable);
+        loadScheduleButton.setDisable(unavailable);
+        refreshButton.setDisable(unavailable || selectedVtuberId == null);
+        viewProfileButton.setDisable(unavailable);
+    }
+
+    private void deactivate() {
+        closed = true;
+        updateControls();
     }
 
     @FXML
-    private void handleOpenManageVtubers(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(
-            getClass().getResource("/fxml/Manager_Manage_vtuber.fxml")
-        );
+    private void handleOpenProposals(ActionEvent event) throws IOException {
+        Parent root = FXMLLoader.load(getClass().getResource("/fxml/Manager-Review-proposals.fxml"));
+        deactivate();
         Node clickedButton = (Node) event.getSource();
-        Scene currentScene = clickedButton.getScene();
-        currentScene.setRoot(root);
+        clickedButton.getScene().setRoot(root);
+    }
+
+    @FXML
+    private void handleOpenProfile(ActionEvent event) throws IOException {
+        if (busy || !hasCurrentSession()) {
+            return;
+        }
+        ProfileController.open(event, "/fxml/Manager_Stream_schedule.fxml", new PageExitAction());
     }
 
     @FXML
     private void handleLogout(ActionEvent event) {
-        LogoutNavigation.logout(event);
+        LogoutNavigation.logout(event, new PageExitAction());
+    }
+
+    private class PageExitAction implements Runnable {
+        @Override
+        public void run() {
+            deactivate();
+        }
     }
 }

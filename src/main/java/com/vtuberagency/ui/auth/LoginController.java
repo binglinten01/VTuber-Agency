@@ -1,4 +1,4 @@
-package com.vtuberagency.ui;
+package com.vtuberagency.ui.auth;
 
 import com.vtuberagency.controller.AuthController;
 import com.vtuberagency.model.User;
@@ -91,7 +91,7 @@ public class LoginController implements Initializable {
                 path = "/fxml/vtuber_proposal.fxml";
                 break;
             case MANAGER:
-                path = "/fxml/Manager_Manage_vtuber.fxml";
+                path = "/fxml/Manager-Review-proposals.fxml";
                 break;
             default:
                 throw new IllegalArgumentException("Unsupported role.");

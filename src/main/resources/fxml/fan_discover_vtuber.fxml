@@ -5,7 +5,6 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -51,15 +50,13 @@
                 <SVGPath content="M1 3h9v8H1z M10 6l4-3v8l-4-3z" styleClass="line-icon" />
               </graphic>
             </Button>
-            <Button fx:id="fanPollsButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenPolls" styleClass="nav-button" text="Fan polls">
-              <graphic>
-                <SVGPath content="M2 14V9 M7 14V2 M12 14V6" styleClass="line-icon" />
-              </graphic>
-            </Button>
           </children>
         </VBox>
 
         <Region VBox.vgrow="ALWAYS" />
+        <Button fx:id="viewProfileButton" accessibleHelp="View your saved account profile." graphicTextGap="12" maxWidth="Infinity" minHeight="44" onAction="#handleOpenProfile" styleClass="nav-button" text="View profile">
+          <graphic><SVGPath content="M9 8a3 3 0 1 0 0-6a3 3 0 0 0 0 6 M3 17v-2a6 6 0 0 1 12 0v2" styleClass="line-icon" /></graphic>
+        </Button>
         <Button fx:id="logoutButton" accessibleHelp="Sign out and return to Login." graphicTextGap="12.0" maxWidth="Infinity" minHeight="44.0" onAction="#handleLogout" styleClass="nav-button" text="Log out">
           <graphic>
             <SVGPath content="M7 3H2v12h5 M10 5l4 4-4 4 M5 9h9" styleClass="line-icon" />
@@ -88,7 +85,7 @@
               <children>
                 <Label styleClass="footnote, muted-text" text="FAN WORKSPACE" />
                 <Label styleClass="page-title" text="Discover VTubers" />
-                <Label minWidth="0.0" styleClass="muted-text" text="Find creators to follow and keep up with their streams." wrapText="true" />
+                <Label minWidth="0.0" styleClass="muted-text" text="Follow VTubers to see their upcoming streams in Stream schedule." wrapText="true" />
               </children>
             </VBox>
 
@@ -97,18 +94,10 @@
                 <HBox alignment="CENTER_LEFT" spacing="12.0">
                   <Label styleClass="section-title" text="Discover VTubers" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload creators and your saved follows." />
+                  <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload the creator list." />
                 </HBox>
-                <VBox spacing="8.0">
-                  <Label text="Search by stage name" labelFor="${creatorSearchField}" styleClass="muted-text" />
-                  <HBox spacing="8.0" alignment="CENTER_LEFT">
-                    <TextField fx:id="creatorSearchField" minWidth="0.0" HBox.hgrow="ALWAYS" onAction="#handleSearch" promptText="Enter a stage name" accessibleHelp="Press Enter or Search to find creators by stage name." />
-                    <Button fx:id="searchButton" onAction="#handleSearch" text="Search" />
-                    <Button fx:id="clearSearchButton" onAction="#handleClearSearch" text="Clear" accessibleHelp="Clear the search and show all creators." />
-                  </HBox>
-                </VBox>
                 <Label fx:id="creatorSummaryLabel" styleClass="muted-text" wrapText="true" />
-                <Label fx:id="discoveryFeedbackLabel" managed="false" visible="false" wrapText="true" minWidth="0.0" styleClass="muted-text" />
+                <Label fx:id="followFeedbackLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />
                 <VBox fx:id="creatorRows" minWidth="0.0" />
                 <VBox fx:id="creatorsStatusBox" managed="false" minWidth="0.0" spacing="8.0" visible="false">
                   <children>
