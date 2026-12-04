@@ -1,11 +1,8 @@
 package com.vtuberagency.controller;
 
 import java.util.ArrayList;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.sql.ResultSet;
 import com.password4j.Password;
-import com.password4j.Hash;
 import com.vtuberagency.database.*;
 import com.vtuberagency.session.*;
 import com.vtuberagency.model.*;
@@ -59,7 +56,7 @@ public class AuthController {
           authUser = new Fan(userId, user);
           break;
         default:
-          throw new IllegalStateException("There is no such role.");
+          return "Invalid user role.";
       }
 
       SessionContext.setUser(authUser);
@@ -91,31 +88,6 @@ public class AuthController {
       String hashed = Password.hash(password).withBcrypt().getResult();
 
       boolean res = UserFunction.registerUser(username, hashed, role.name());
-
-      if (res)
-        return "Registered successfully.";
-
-      return "Registration failed.";
-    } catch (Exception e) {
-      System.out.println(e.getMessage());
-      return "Internal server error.";
-    }
-  }
-
-  public static String register(String username, String password) {
-    ArrayList<String> errors = validateInput(username, password);
-
-    if (errors.size() != 0)
-      return String.join("\n", errors);
-
-    try {
-      ResultSet rows = UserFunction.loginUser(username);
-      if (rows.next())
-        return "Username taken.";
-
-      String hashed = Password.hash(password).withBcrypt().getResult();
-
-      boolean res = UserFunction.registerUser(username, hashed, UserRole.FAN.name());
 
       if (res)
         return "Registered successfully.";

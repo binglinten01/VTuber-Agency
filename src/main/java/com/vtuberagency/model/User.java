@@ -1,7 +1,5 @@
 package com.vtuberagency.model;
 
-import com.vtuberagency.model.*;
-
 public abstract class User {
   private final int userId;
   private String username;

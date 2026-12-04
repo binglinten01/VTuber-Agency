@@ -1,6 +1,5 @@
 package com.vtuberagency.model;
 
-import com.vtuberagency.model.*;
 import java.util.Date;
 
 public class Manager extends User {

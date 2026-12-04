@@ -23,7 +23,11 @@ public class ManagerController {
       String username = rows.getString("username");
       Date hireDate = rows.getDate("hire_date");
       Double salary = rows.getDouble("salary");
+      if (rows.wasNull())
+        salary = null;
       Integer numberOfTalents = rows.getInt("number_of_talents");
+      if (rows.wasNull())
+        numberOfTalents = null;
 
       Manager profile = new Manager(userId, username, hireDate, salary, numberOfTalents);
       SessionContext.setUser(profile);

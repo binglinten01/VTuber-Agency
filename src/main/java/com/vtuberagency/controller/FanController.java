@@ -22,12 +22,16 @@ public class FanController {
         String username = rows.getString("username");
         String stageName = rows.getString("stage_name");
         String statusValue = rows.getString("talent_status");
-        TalentStatus status = TalentStatus.valueOf(statusValue);
+        TalentStatus status = null;
+        if (statusValue != null)
+          status = TalentStatus.valueOf(statusValue);
         Date debutDate = rows.getDate("debut_date");
         Integer managerId = rows.getInt("managed_by");
         if (rows.wasNull())
           managerId = null;
         Integer followerCount = rows.getInt("follower_count");
+        if (rows.wasNull())
+          followerCount = null;
 
         Vtuber vtuber = new Vtuber(userId, username, stageName, status,
             debutDate, managerId, followerCount);
@@ -53,12 +57,16 @@ public class FanController {
         String username = rows.getString("username");
         String stageName = rows.getString("stage_name");
         String statusValue = rows.getString("talent_status");
-        TalentStatus status = TalentStatus.valueOf(statusValue);
+        TalentStatus status = null;
+        if (statusValue != null)
+          status = TalentStatus.valueOf(statusValue);
         Date debutDate = rows.getDate("debut_date");
         Integer managerId = rows.getInt("managed_by");
         if (rows.wasNull())
           managerId = null;
         Integer followerCount = rows.getInt("follower_count");
+        if (rows.wasNull())
+          followerCount = null;
 
         Vtuber vtuber = new Vtuber(userId, username, stageName, status,
             debutDate, managerId, followerCount);

@@ -23,8 +23,12 @@ public class VtuberController {
       String username = rows.getString("username");
       String stageName = rows.getString("stage_name");
       String statusValue = rows.getString("talent_status");
-      TalentStatus status = TalentStatus.valueOf(statusValue);
+      TalentStatus status = null;
+      if (statusValue != null)
+        status = TalentStatus.valueOf(statusValue);
       Integer followerCount = rows.getInt("follower_count");
+      if (rows.wasNull())
+        followerCount = null;
       Date debutDate = rows.getDate("debut_date");
       Integer managerId = rows.getInt("manager_id");
       if (rows.wasNull())

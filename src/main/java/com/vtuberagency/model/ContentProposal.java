@@ -16,9 +16,7 @@ public class ContentProposal {
     this(id, title, description, vtuber, submittedAt, ProposalStatus.PENDING, null, null);
   }
 
-  /** Constructs a proposal with its supplied status and optional review metadata. */
-  public ContentProposal(int id, String title, String description, String vtuber, Date submittedAt,
-      ProposalStatus status, String managerNote, Date reviewedAt) {
+  public ContentProposal(int id, String title, String description, String vtuber, Date submittedAt, ProposalStatus status, String managerNote, Date reviewedAt) {
     this.id = id;
     this.title = title;
     this.description = description;
@@ -62,6 +60,8 @@ public class ContentProposal {
   }
 
   public String getStatus() {
+    if (status == null)
+      return null;
     return status.name();
   }
 

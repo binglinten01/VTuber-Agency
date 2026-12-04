@@ -24,7 +24,9 @@ public class ProposalController {
         String vtuber = user.getUsername();
         Date submittedAt = rows.getTimestamp("submitted_at");
         String statusValue = rows.getString("status");
-        ProposalStatus status = ProposalStatus.valueOf(statusValue);
+        ProposalStatus status = null;
+        if (statusValue != null)
+          status = ProposalStatus.valueOf(statusValue);
         String managerNote = rows.getString("manager_note");
         Date reviewedAt = rows.getTimestamp("reviewed_at");
 
@@ -39,26 +41,18 @@ public class ProposalController {
     }
   }
 
-  /** Operations bound to the manager authenticated when this object is created. */
-  public interface ReviewOperations {
-    java.util.List<ContentProposal> loadPending();
-    boolean approve(int proposalId, String note);
-    boolean reject(int proposalId, String note);
-  }
-
-  /** Capture on the UI thread before dispatching background work. */
   public static ReviewOperations forCurrentManager() {
-    return new ManagerReview(SessionContext.requireManager().getUserId());
+    User user = SessionContext.requireManager();
+    return new ReviewOperations(user.getUserId());
   }
 
-  private static final class ManagerReview implements ReviewOperations {
+  public static class ReviewOperations {
     private final int managerId;
 
-    private ManagerReview(int managerId) {
+    private ReviewOperations(int managerId) {
       this.managerId = managerId;
     }
 
-    @Override
     public ArrayList<ContentProposal> loadPending() {
       try {
         return ManagerFunction.loadPendingProposals();
@@ -67,21 +61,34 @@ public class ProposalController {
       }
     }
 
-    @Override
     public boolean approve(int proposalId, String note) {
-      return proposalId > 0 && ManagerFunction.approveProposal(proposalId, managerId,
-          note == null || note.isBlank() ? null : note.trim());
+      if (proposalId <= 0)
+        return false;
+
+      if (note != null) {
+        note = note.trim();
+        if (note.isBlank())
+          note = null;
+      }
+
+      boolean res = ManagerFunction.approveProposal(proposalId, managerId, note);
+      return res;
     }
 
-    @Override
     public boolean reject(int proposalId, String note) {
-      return proposalId > 0 && note != null && !note.isBlank()
-          && ManagerFunction.rejectProposal(proposalId, managerId, note.trim());
+      if (proposalId <= 0)
+        return false;
+      if (note == null || note.isBlank())
+        return false;
+
+      String managerNote = note.trim();
+      boolean res = ManagerFunction.rejectProposal(proposalId, managerId, managerNote);
+      return res;
     }
   }
 
   public static ArrayList<ContentProposal> getProposals() {
-    return new ArrayList<>(forCurrentManager().loadPending());
+    return forCurrentManager().loadPending();
   }
 
   public static boolean acceptProposal(int proposalId) {

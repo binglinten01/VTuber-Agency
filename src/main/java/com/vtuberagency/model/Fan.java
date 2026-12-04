@@ -1,7 +1,5 @@
 package com.vtuberagency.model;
 
-import com.vtuberagency.model.*;
-
 public class Fan extends User {
   private String displayName;
 
