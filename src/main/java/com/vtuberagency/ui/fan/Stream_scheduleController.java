@@ -282,7 +282,12 @@ public class Stream_scheduleController implements Initializable {
         showStreamsLoading();
         try {
             requirePageSession();
-            ArrayList<Schedule> schedules = ScheduleController.getSchedules(creator.getUserId());
+            String stageName = creator.getStageName();
+            if (stageName == null || stageName.isBlank()) {
+                showStreamsError("This VTuber has no saved stage name. Try Refresh.");
+                return;
+            }
+            ArrayList<Schedule> schedules = ScheduleController.getSchedules(stageName);
             if (!canApplyResponse()) {
                 return;
             }
