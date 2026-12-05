@@ -108,27 +108,4 @@ public class FanController {
       throw new IllegalStateException("Failed to load fan profile.", e);
     }
   }
-
-  public static ArrayList<String> validateProfileInput(String displayName) {
-    ArrayList<String> errors = new ArrayList<>();
-
-    if (displayName == null || displayName.isBlank())
-      errors.add("Display name is required.");
-
-    return errors;
-  }
-
-  public static boolean updateProfile(String displayName) {
-    Fan user = (Fan) SessionContext.requireFan();
-
-    ArrayList<String> errors = validateProfileInput(displayName);
-    if (errors.size() != 0)
-      return false;
-
-    String name = displayName.trim();
-    boolean res = FanFunction.updateFanProfile(user.getUserId(), name);
-    if (res)
-      user.setDisplayName(name);
-    return res;
-  }
 }
