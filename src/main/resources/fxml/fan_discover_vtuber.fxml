@@ -85,7 +85,7 @@
               <children>
                 <Label styleClass="footnote, muted-text" text="FAN WORKSPACE" />
                 <Label styleClass="page-title" text="Discover VTubers" />
-                <Label minWidth="0.0" styleClass="muted-text" text="Follow VTubers to see their upcoming streams in Stream schedule." wrapText="true" />
+                <Label minWidth="0.0" styleClass="muted-text" text="Follow VTubers to see their upcoming streams in Stream schedule. Unfollow to remove them from your schedule choices." wrapText="true" />
               </children>
             </VBox>
 

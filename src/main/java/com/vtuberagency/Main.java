@@ -1,6 +1,7 @@
 package com.vtuberagency;
 
 import java.io.IOException;
+import java.sql.Connection;
 import java.sql.SQLException;
 import com.vtuberagency.database.connect;
 import javafx.application.Application;
@@ -12,17 +13,13 @@ import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
 public class Main extends Application {
+    private Connection startupConnection;
     private SQLException startupConnectionError;
-    private boolean uiPreview;
 
     @Override
     public void init() {
-        uiPreview = getParameters().getRaw().contains("--ui-preview"); //run this when you dont want to connect the db
-        if (uiPreview) {
-            return;
-        }
         try {
-            connect.getConnection();
+            startupConnection = connect.getConnection();
         } catch (SQLException e) {
             startupConnectionError = e;
         }
@@ -40,25 +37,17 @@ public class Main extends Application {
             return;
         }
 
-        Parent root = FXMLLoader.load(
-            Main.class.getResource(uiPreview
-                    ? "/fxml/Manager-Review-proposals.fxml"
-                    : "/fxml/login.fxml")
-        );
+        Parent root = FXMLLoader.load(Main.class.getResource("/fxml/login.fxml"));
 
-        if (uiPreview) {
-            stage.setTitle("VTuber Agency · UI preview");
-        } else {
-            stage.setTitle("VTuber Agency");
-        }
+        stage.setTitle("VTuber Agency");
         stage.setScene(new Scene(root, 1280, 800));
         stage.show();
     }
 
     @Override
     public void stop() throws SQLException {
-        if (!uiPreview) {
-            connect.close();
+        if (startupConnection != null && !startupConnection.isClosed()) {
+            startupConnection.close();
         }
     }
 

@@ -29,7 +29,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-/** Creator discovery and Follow actions using the existing fan business methods. */
+/** Creator discovery and follow/unfollow actions using the existing fan business methods. */
 public class Discover_vtuberController implements Initializable {
     @FXML private Label fanNameLabel;
     @FXML private Label fanProfileNameLabel;
@@ -130,9 +130,9 @@ public class Discover_vtuberController implements Initializable {
 
         Button followButton = new Button("Follow");
         followButton.setUserData(vtuber.getUserId());
-        followButton.setAccessibleHelp("Creator: " + name + ". Follow to include this creator in Stream schedule.");
+        followButton.setAccessibleHelp("Creator: " + name + ". Follow to add, or unfollow to remove, this creator from Stream schedule.");
         followButton.setMinWidth(90);
-        followButton.setOnAction(new FollowAction());
+        followButton.setOnAction(new FollowStatusAction());
 
         HBox row = new HBox(12, avatar, details, followButton);
         row.setUserData(vtuber.getUserId());
@@ -180,7 +180,7 @@ public class Discover_vtuberController implements Initializable {
                 }
                 followed = FanController.getFollowedVTubers();
             } else {
-                // Alternate list-only sources do not enable real Follow writes.
+                // Alternate list-only sources do not enable real follow/unfollow writes.
                 creators = suppliedOperations.load();
             }
             if (canApplyResponse()) {
@@ -236,16 +236,15 @@ public class Discover_vtuberController implements Initializable {
                     Button button = (Button) child;
                     int creatorId = (Integer) button.getUserData();
                     boolean following = followedVtuberIds.contains(creatorId);
-                    button.setText(following ? "Following" : "Follow");
-                    button.setDisable(unavailable || !followStateLoaded || requiresRefresh || following);
+                    button.setText(following ? "Unfollow" : "Follow");
+                    button.setDisable(unavailable || !followStateLoaded || requiresRefresh);
                 }
             }
         }
     }
 
-    private void followVtuber(int vtuberId) {
-        if (busy || !canApplyResponse() || !followStateLoaded || requiresRefresh
-                || followedVtuberIds.contains(vtuberId)) {
+    private void changeFollowStatus(int vtuberId) {
+        if (busy || !canApplyResponse() || !followStateLoaded || requiresRefresh) {
             return;
         }
         Vtuber selected = null;
@@ -258,25 +257,37 @@ public class Discover_vtuberController implements Initializable {
         if (selected == null) {
             return;
         }
+        boolean unfollowing = followedVtuberIds.contains(vtuberId);
         busy = true;
         setShown(followFeedbackLabel, false);
         updateControls();
         try {
             requirePageSession();
-            boolean saved = FanController.followVTuber(vtuberId);
+            boolean saved;
+            if (unfollowing) {
+                saved = FanController.unfollowVTuber(vtuberId);
+            } else {
+                saved = FanController.followVTuber(vtuberId);
+            }
             if (!canApplyResponse()) {
                 return;
             }
             if (saved) {
-                followedVtuberIds.add(vtuberId);
-                showFollowFeedback("You are now following " + getDisplayName(selected)
-                        + ". Open Stream schedule to view their upcoming streams.", false);
+                if (unfollowing) {
+                    followedVtuberIds.remove(Integer.valueOf(vtuberId));
+                    showFollowFeedback("You have unfollowed " + getDisplayName(selected)
+                            + ". Open or Refresh Stream schedule to update your creator choices.", false);
+                } else {
+                    followedVtuberIds.add(vtuberId);
+                    showFollowFeedback("You are now following " + getDisplayName(selected)
+                            + ". Open Stream schedule to view their upcoming streams.", false);
+                }
             } else {
-                showUnconfirmedFollow();
+                showUnconfirmedChange(unfollowing);
             }
         } catch (Exception ex) {
             if (canApplyResponse()) {
-                showUnconfirmedFollow();
+                showUnconfirmedChange(unfollowing);
             }
         } finally {
             busy = false;
@@ -284,11 +295,15 @@ public class Discover_vtuberController implements Initializable {
         }
     }
 
-    private void showUnconfirmedFollow() {
-        // The existing backend can return false after part of its work was saved.
+    private void showUnconfirmedChange(boolean unfollowing) {
+        // A failed response does not confirm the saved state.
         // Require a fresh read before allowing another attempt; never repeat the write automatically.
         requiresRefresh = true;
-        showFollowFeedback("Follow could not be confirmed. Refresh to check your following list before trying again.", true);
+        String action = "Follow";
+        if (unfollowing) {
+            action = "Unfollow";
+        }
+        showFollowFeedback(action + " could not be confirmed. Refresh to check your following list before trying again.", true);
     }
 
     private void showFollowFeedback(String message, boolean error) {
@@ -368,12 +383,12 @@ public class Discover_vtuberController implements Initializable {
         }
     }
 
-    private class FollowAction implements EventHandler<ActionEvent> {
+    private class FollowStatusAction implements EventHandler<ActionEvent> {
         @Override
         public void handle(ActionEvent event) {
             Button clickedButton = (Button) event.getSource();
             int vtuberId = (Integer) clickedButton.getUserData();
-            followVtuber(vtuberId);
+            changeFollowStatus(vtuberId);
         }
     }
 }
