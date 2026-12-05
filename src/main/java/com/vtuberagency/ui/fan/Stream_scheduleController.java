@@ -369,12 +369,7 @@ public class Stream_scheduleController implements Initializable {
             if (creator == null) {
                 return "";
             }
-            String name = creatorName(creator);
-            String username = creator.getUsername();
-            if (username != null && !username.isBlank() && !name.equals(username.trim())) {
-                return name + " (@" + username.trim() + ")";
-            }
-            return name;
+            return creatorName(creator);
         }
 
         @Override
