@@ -87,6 +87,15 @@ public class FanController {
     return res;
   }
 
+  public static boolean unfollowVTuber(int vtuberId) {
+    User user = SessionContext.requireFan();
+
+    boolean res = FanFunction.unfollowVTuber(user.getUserId(), vtuberId);
+
+    return res;
+  }
+
+
   public static Fan getProfile() {
     User user = SessionContext.requireFan();
     ResultSet rows = FanFunction.getFanProfile(user.getUserId());
