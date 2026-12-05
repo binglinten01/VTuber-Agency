@@ -19,28 +19,6 @@ public class VTuberFunction {
         }
     }
 
-    // Get the manager ID assigned to a VTuber (-1 if none)
-    public static int getManagerId(int vtuberId) {
-        String sql = "SELECT managed_by FROM vtubers WHERE user_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setInt(1, vtuberId);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                int managerId = rs.getInt("managed_by");
-                if (!rs.wasNull()) return managerId;
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return -1;
-    }
-
-    // Set/update the manager ID for a VTuber and sync manager talent counts
-    public static boolean setManagerId(int vtuberId, int managerId) {
-        return ManagerFunction.assignVTuber(vtuberId, managerId);
-    }
-
     // Update stage name
     public static boolean updateStageName(int vtuberId, String stageName) {
         String sql = "UPDATE vtubers SET stage_name = ? WHERE user_id = ?";
@@ -59,21 +37,6 @@ public class VTuberFunction {
     // Update the editable VTuber profile fields.
     public static boolean updateVTuberProfile(int vtuberId, String stageName) {
         return updateStageName(vtuberId, stageName);
-    }
-
-    // Change talent status
-    public static boolean changeTalentStatus(int vtuberId, String status) {
-        String sql = "UPDATE vtubers SET talent_status = ? WHERE user_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setString(1, status);
-            ps.setInt(2, vtuberId);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
     }
 
     // Submit a content proposal
@@ -139,112 +102,4 @@ public class VTuberFunction {
         }
     }
 
-    // Update a stream schedule
-    public static boolean updateSchedule(int scheduleId, int vtuberId, Timestamp scheduledAt) {
-        String sql = "UPDATE stream_schedules SET scheduled_at = ? " +
-                     "WHERE schedule_id = ? AND vtuber_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setTimestamp(1, scheduledAt);
-            ps.setInt(2, scheduleId);
-            ps.setInt(3, vtuberId);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    // Cancel (delete) a stream schedule
-    public static boolean cancelSchedule(int scheduleId, int vtuberId) {
-        String sql = "DELETE FROM stream_schedules " +
-                     "WHERE schedule_id = ? AND vtuber_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setInt(1, scheduleId);
-            ps.setInt(2, vtuberId);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    // Create a poll — returns the new poll_id, or -1 on failure
-    public static int createPoll(int vtuberId, String question, Timestamp expiresAt) {
-        String sql = "INSERT INTO polls (vtuber_id, question, expires_at) VALUES (?, ?, ?) RETURNING poll_id";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setInt(1, vtuberId);
-            ps.setString(2, question);
-            ps.setTimestamp(3, expiresAt);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) return rs.getInt("poll_id");
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return -1;
-    }
-
-    // Add a poll option
-    public static boolean addPollOption(int pollId, String optionText) {
-        String sql = "INSERT INTO poll_options (poll_id, option_text) VALUES (?, ?)";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setInt(1, pollId);
-            ps.setString(2, optionText);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    // Get poll results
-    public static ResultSet getPollResults(int pollId) {
-        String sql = "SELECT po.option_text, COUNT(pv.fan_id) AS votes " +
-                     "FROM poll_options po LEFT JOIN poll_votes pv ON po.option_id = pv.option_id " +
-                     "WHERE po.poll_id = ? GROUP BY po.option_text ORDER BY votes DESC";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setInt(1, pollId);
-            return ps.executeQuery();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    // Get all polls created by a VTuber
-    public static ResultSet getPollsByVTuber(int vtuberId) {
-        String sql = "SELECT p.poll_id, v.stage_name, p.question, p.created_at, p.expires_at, p.is_active " +
-                     "FROM polls p JOIN vtubers v ON p.vtuber_id = v.user_id " +
-                     "WHERE p.vtuber_id = ? ORDER BY p.created_at DESC";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setInt(1, vtuberId);
-            return ps.executeQuery();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    // Close/deactivate a poll
-    public static boolean closePoll(int pollId, int vtuberId) {
-        String sql = "UPDATE polls SET is_active = FALSE WHERE poll_id = ? AND vtuber_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setInt(1, pollId);
-            ps.setInt(2, vtuberId);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
 }

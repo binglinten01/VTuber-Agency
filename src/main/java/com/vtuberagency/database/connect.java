@@ -26,9 +26,4 @@ public class connect {
         return instance;
     }
 
-    public static void close() throws SQLException {
-        if (instance != null && !instance.isClosed()) {
-            instance.close();
-        }
-    }
 }
