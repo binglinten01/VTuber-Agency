@@ -13,8 +13,6 @@ public class ScheduleController {
     User user = SessionContext.getUser();
     if (user == null)
       throw new SecurityException("Please log in.");
-    if (stageName == null || stageName.isBlank())
-      throw new IllegalArgumentException("Stage name is required.");
 
     ArrayList<Schedule> schedules = new ArrayList<>();
     ResultSet rows = VTuberFunction.getSchedulesByVTuber(stageName.trim());

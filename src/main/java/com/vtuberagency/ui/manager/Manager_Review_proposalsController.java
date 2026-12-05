@@ -3,7 +3,6 @@ package com.vtuberagency.ui.manager;
 import com.vtuberagency.ui.shared.LogoutNavigation;
 import com.vtuberagency.ui.shared.ProfileController;
 import com.vtuberagency.controller.ProposalController;
-import com.vtuberagency.controller.ProposalController.ReviewOperations;
 import com.vtuberagency.model.ContentProposal;
 import com.vtuberagency.model.ProposalStatus;
 import com.vtuberagency.model.User;
@@ -96,8 +95,6 @@ public class Manager_Review_proposalsController implements Initializable {
     // Keep the selected ID across row rebuilds; null means nothing is selected.
     private Integer selectedProposalId;
     private List<ContentProposal> allProposals = new ArrayList<ContentProposal>();
-    private final ReviewOperations suppliedOperations;
-    private ReviewOperations operations;
     private User pageUser;
     private Task<?> activeTask;
     private boolean busy;
@@ -106,12 +103,6 @@ public class Manager_Review_proposalsController implements Initializable {
 
     /** Default FXML navigation uses the authenticated backend. */
     public Manager_Review_proposalsController() {
-        this(null);
-    }
-
-    /** Allows alternate implementations of the review operations. */
-    public Manager_Review_proposalsController(ReviewOperations operations) {
-        this.suppliedOperations = operations;
     }
 
     @Override
@@ -120,7 +111,6 @@ public class Manager_Review_proposalsController implements Initializable {
         try {
             pageUser = SessionContext.requireManager();
             managerNameLabel.setText(pageUser.getUsername());
-            operations = suppliedOperations == null ? ProposalController.forCurrentManager() : suppliedOperations;
             refreshProposals();
         } catch (SecurityException ex) {
             managerNameLabel.setText("Manager");
@@ -364,7 +354,7 @@ public class Manager_Review_proposalsController implements Initializable {
 
     /** Page opening, Refresh, and a confirmed save share the pending-only read path. */
     public void refreshProposals() {
-        if (busy || operations == null || !hasCurrentSession()) return;
+        if (busy || !hasCurrentSession()) return;
         showProposals(List.of());
         setShown(emptyListLabel, false);
         listSummaryLabel.setText("");
@@ -455,7 +445,7 @@ public class Manager_Review_proposalsController implements Initializable {
     private class ProposalLoadTask extends Task<List<ContentProposal>> {
         @Override protected List<ContentProposal> call() {
             if (isCancelled()) return List.of();
-            return List.copyOf(operations.loadPending());
+            return List.copyOf(ProposalController.getProposals());
         }
         @Override protected void succeeded() {
             if (!canComplete(this)) return;
@@ -486,7 +476,8 @@ public class Manager_Review_proposalsController implements Initializable {
         @Override protected Boolean call() {
             if (isCancelled()) return false;
             return status == ProposalStatus.APPROVED
-                    ? operations.approve(proposalId, note) : operations.reject(proposalId, note);
+                    ? ProposalController.acceptProposal(proposalId, note)
+                    : ProposalController.rejectProposal(proposalId, note);
         }
         @Override protected void succeeded() {
             if (!canComplete(this)) return;
