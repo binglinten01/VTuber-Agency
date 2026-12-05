@@ -89,9 +89,9 @@
 
             <VBox spacing="10" styleClass="card">
               <Label styleClass="section-title" text="Choose a VTuber" />
-              <Label labelFor="$vtuberIdField" styleClass="bold-label" text="VTuber ID" />
+              <Label labelFor="$stageNameField" styleClass="bold-label" text="VTuber stage name" />
               <HBox alignment="CENTER_LEFT" spacing="12">
-                <TextField fx:id="vtuberIdField" accessibleHelp="Enter the VTuber's numeric account ID, then load the schedule." maxWidth="240" onAction="#handleLoadSchedule" promptText="Enter VTuber ID" HBox.hgrow="ALWAYS" />
+                <TextField fx:id="stageNameField" accessibleHelp="Enter the full saved VTuber stage name, matching its capitalization, then load the schedule." maxWidth="360" onAction="#handleLoadSchedule" promptText="Enter full stage name" HBox.hgrow="ALWAYS" />
                 <Button fx:id="loadScheduleButton" onAction="#handleLoadSchedule" styleClass="schedule-action" text="Load schedule" />
               </HBox>
               <Label fx:id="inputErrorLabel" managed="false" styleClass="error-text" visible="false" wrapText="true" />
@@ -109,7 +109,7 @@
                 <Label minWidth="170" prefWidth="170" styleClass="column-title" text="DATE &amp; START (UTC)" />
               </HBox>
               <VBox fx:id="streamRows" />
-              <Label fx:id="scheduleStatusLabel" styleClass="muted-text" text="Enter a VTuber ID to view upcoming streams." wrapText="true" />
+              <Label fx:id="scheduleStatusLabel" styleClass="muted-text" text="Enter the full VTuber stage name to view upcoming streams." wrapText="true" />
             </VBox>
           </VBox>
         </content>

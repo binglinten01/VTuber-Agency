@@ -1,8 +1,10 @@
 package com.vtuberagency.ui.vtuber;
 
 import com.vtuberagency.controller.ScheduleController;
+import com.vtuberagency.controller.VtuberController;
 import com.vtuberagency.model.Schedule;
 import com.vtuberagency.model.User;
+import com.vtuberagency.model.Vtuber;
 import com.vtuberagency.session.SessionContext;
 import com.vtuberagency.ui.shared.LogoutNavigation;
 import com.vtuberagency.ui.shared.ProfileController;
@@ -403,7 +405,20 @@ public class Vtuber_contentController implements Initializable {
         requirePageSession();
         Result result;
         if (suppliedOperations == null) {
-            result = new Result(pageUser.getUsername(), ScheduleController.getSchedules(pageUser.getUserId()));
+            User previousUser = pageUser;
+            Vtuber profile = VtuberController.getProfile();
+            // The existing profile method replaces the session object; keep this page on that reference.
+            if (closed || profile == null || SessionContext.getUser() != profile
+                    || profile.getUserId() != previousUser.getUserId()
+                    || profile.getRole() != previousUser.getRole()) {
+                throw new SecurityException("The creator session changed.");
+            }
+            pageUser = profile;
+            String stageName = profile.getStageName();
+            if (stageName == null || stageName.isBlank()) {
+                throw new IllegalStateException("A saved stage name is required to load streams.");
+            }
+            result = new Result(pageUser.getUsername(), ScheduleController.getSchedules(stageName));
         } else {
             result = suppliedOperations.load();
         }

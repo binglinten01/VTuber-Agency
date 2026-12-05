@@ -36,5 +36,4 @@ public class ManagerController {
       throw new IllegalStateException("Failed to load manager profile.", e);
     }
   }
-
 }

@@ -71,7 +71,7 @@ public class VTuberFunction {
 
     // Get all stream schedules for a VTuber by stage name
     public static ResultSet getSchedulesByVTuber(String stageName) {
-        String sql = "SELECT s.schedule_id, v.stage_name, s.title, s.scheduled_at, s.platform " +
+        String sql = "SELECT s.schedule_id, s.vtuber_id, v.stage_name, s.title, s.scheduled_at, s.platform " +
                      "FROM stream_schedules s " +
                      "JOIN vtubers v ON s.vtuber_id = v.user_id " +
                      "WHERE v.stage_name = ? ORDER BY s.scheduled_at";

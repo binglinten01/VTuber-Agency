@@ -42,28 +42,4 @@ public class VtuberController {
       throw new IllegalStateException("Failed to load VTuber profile.", e);
     }
   }
-
-  public static ArrayList<String> validateProfileInput(String stageName) {
-    ArrayList<String> errors = new ArrayList<>();
-
-    if (stageName == null || stageName.isBlank())
-      errors.add("Stage name is required.");
-
-    return errors;
-  }
-
-  public static boolean updateProfile(String stageName) {
-    Vtuber user = (Vtuber) SessionContext.requireVtuber();
-
-    ArrayList<String> errors = validateProfileInput(stageName);
-    if (errors.size() != 0)
-      return false;
-
-    String name = stageName.trim();
-    boolean res = VTuberFunction.updateVTuberProfile(user.getUserId(), name);
-    if (res)
-      user.setStageName(name);
-
-    return res;
-  }
 }

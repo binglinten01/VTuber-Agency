@@ -3,6 +3,7 @@ package com.vtuberagency.database;
 import java.sql.*;
 import java.util.ArrayList;
 import com.vtuberagency.model.ContentProposal;
+import com.vtuberagency.model.ProposalStatus;
 
 public class ManagerFunction {
     private static final String PENDING_PROPOSALS_SQL =
@@ -39,7 +40,9 @@ public class ManagerFunction {
             while (rows.next()) {
                 proposals.add(new ContentProposal(rows.getInt("proposal_id"), rows.getString("title"),
                         rows.getString("description"), rows.getString("username"),
-                        rows.getTimestamp("submitted_at")));
+                        rows.getTimestamp("submitted_at"),
+                        ProposalStatus.PENDING
+                        ));
             }
         }
         return proposals;

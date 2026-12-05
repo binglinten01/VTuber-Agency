@@ -12,8 +12,13 @@ public class ContentProposal {
   private Date submittedAt;
   private Date reviewedAt;
 
-  public ContentProposal(int id, String title, String description, String vtuber, Date submittedAt) {
-    this(id, title, description, vtuber, submittedAt, ProposalStatus.PENDING, null, null);
+  public ContentProposal(int id, String title, String description, String vtuber, Date submittedAt, ProposalStatus status) {
+    this.id = id;
+    this.title = title;
+    this.description = description;
+    this.vtuber = vtuber;
+    this.status = status;
+    this.submittedAt = submittedAt;
   }
 
   public ContentProposal(int id, String title, String description, String vtuber, Date submittedAt, ProposalStatus status, String managerNote, Date reviewedAt) {

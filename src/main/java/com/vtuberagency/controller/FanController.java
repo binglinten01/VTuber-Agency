@@ -87,6 +87,15 @@ public class FanController {
     return res;
   }
 
+  public static boolean unfollowVTuber(int vtuberId) {
+    User user = SessionContext.requireFan();
+
+    boolean res = FanFunction.unfollowVTuber(user.getUserId(), vtuberId);
+
+    return res;
+  }
+
+
   public static Fan getProfile() {
     User user = SessionContext.requireFan();
     ResultSet rows = FanFunction.getFanProfile(user.getUserId());
@@ -107,28 +116,5 @@ public class FanController {
     } catch (SQLException e) {
       throw new IllegalStateException("Failed to load fan profile.", e);
     }
-  }
-
-  public static ArrayList<String> validateProfileInput(String displayName) {
-    ArrayList<String> errors = new ArrayList<>();
-
-    if (displayName == null || displayName.isBlank())
-      errors.add("Display name is required.");
-
-    return errors;
-  }
-
-  public static boolean updateProfile(String displayName) {
-    Fan user = (Fan) SessionContext.requireFan();
-
-    ArrayList<String> errors = validateProfileInput(displayName);
-    if (errors.size() != 0)
-      return false;
-
-    String name = displayName.trim();
-    boolean res = FanFunction.updateFanProfile(user.getUserId(), name);
-    if (res)
-      user.setDisplayName(name);
-    return res;
   }
 }

@@ -40,7 +40,7 @@ public class Manager_Stream_scheduleController implements Initializable {
 
     @FXML private Label managerNameLabel;
     @FXML private Label managerAvatarLabel;
-    @FXML private TextField vtuberIdField;
+    @FXML private TextField stageNameField;
     @FXML private Button loadScheduleButton;
     @FXML private Button refreshButton;
     @FXML private Button viewProfileButton;
@@ -51,7 +51,7 @@ public class Manager_Stream_scheduleController implements Initializable {
     @FXML private Label scheduleStatusLabel;
 
     private User pageUser;
-    private Integer selectedVtuberId;
+    private String selectedStageName;
     private boolean busy;
     private boolean closed;
 
@@ -61,7 +61,7 @@ public class Manager_Stream_scheduleController implements Initializable {
         try {
             pageUser = SessionContext.requireManager();
             showManagerName(pageUser.getUsername());
-            showStatus("Enter a VTuber ID to view upcoming streams.", false);
+            showStatus("Enter the full VTuber stage name to view upcoming streams.", false);
         } catch (SecurityException ex) {
             showStatus("Sign in as a manager to view stream schedules.", true);
         }
@@ -73,47 +73,38 @@ public class Manager_Stream_scheduleController implements Initializable {
         if (busy || !canApplyResponse()) {
             return;
         }
-        String text = vtuberIdField.getText().trim();
-        int vtuberId;
-        try {
-            if (!text.matches("[0-9]+")) {
-                throw new NumberFormatException();
-            }
-            vtuberId = Integer.parseInt(text);
-            if (vtuberId < 1) {
-                throw new NumberFormatException();
-            }
-        } catch (NumberFormatException ex) {
-            inputErrorLabel.setText("Enter a positive whole-number VTuber ID.");
+        String stageName = stageNameField.getText().trim();
+        if (stageName.isEmpty()) {
+            inputErrorLabel.setText("Enter the VTuber's stage name.");
             setShown(inputErrorLabel, true);
             return;
         }
-        loadSchedules(vtuberId);
+        loadSchedules(stageName);
     }
 
     @FXML
     private void handleRefresh() {
-        if (busy || !canApplyResponse() || selectedVtuberId == null) {
+        if (busy || !canApplyResponse() || selectedStageName == null) {
             return;
         }
         // Refresh the displayed creator, even if the input contains an unsubmitted edit.
-        loadSchedules(selectedVtuberId);
+        loadSchedules(selectedStageName);
     }
 
-    private void loadSchedules(int vtuberId) {
+    private void loadSchedules(String stageName) {
         if (!Platform.isFxApplicationThread()) {
             throw new IllegalStateException("Schedule requests must run on the JavaFX thread.");
         }
         busy = true;
-        selectedVtuberId = vtuberId;
-        vtuberIdField.setText(Integer.toString(vtuberId));
+        selectedStageName = stageName;
+        stageNameField.setText(stageName);
         setShown(inputErrorLabel, false);
-        selectedCreatorLabel.setText("Upcoming streams for VTuber #" + vtuberId);
+        selectedCreatorLabel.setText("Upcoming streams for " + stageName);
         showStatus("Loading streams...", false);
         updateControls();
         try {
             // The existing business method owns the query and Schedule object mapping.
-            ArrayList<Schedule> schedules = requestSchedules(vtuberId);
+            ArrayList<Schedule> schedules = requestSchedules(stageName);
             if (!canApplyResponse()) {
                 return;
             }
@@ -139,8 +130,8 @@ public class Manager_Stream_scheduleController implements Initializable {
     }
 
     /** Delegates to the unchanged business API; overridable for controlled UI checks. */
-    protected ArrayList<Schedule> requestSchedules(int vtuberId) {
-        return ScheduleController.getSchedules(vtuberId);
+    protected ArrayList<Schedule> requestSchedules(String stageName) {
+        return ScheduleController.getSchedules(stageName);
     }
 
     private void showStreams(List<Schedule> streams) {
@@ -151,14 +142,14 @@ public class Manager_Stream_scheduleController implements Initializable {
         int count = streams.size();
         scheduleSummaryLabel.setText(count + (count == 1 ? " stream" : " streams"));
         scheduleStatusLabel.getStyleClass().remove("error-text");
-        scheduleStatusLabel.setText("No upcoming streams returned for this VTuber ID.");
+        scheduleStatusLabel.setText("No upcoming streams returned for this stage name.");
         setShown(scheduleStatusLabel, streams.isEmpty());
         setShown(streamRows, !streams.isEmpty());
     }
 
     private void addStreamRow(Schedule stream) {
         Label title = rowLabel(textOr(stream.getTitle(), "Untitled stream"), "bold-label");
-        Label creator = rowLabel("VTuber #" + selectedVtuberId + " · "
+        Label creator = rowLabel(selectedStageName + " · "
                 + textOr(stream.getPlatform(), "Platform to be confirmed"), "muted-text");
         VBox details = new VBox(4, title, creator);
         details.setMinWidth(0);
@@ -223,7 +214,7 @@ public class Manager_Stream_scheduleController implements Initializable {
         }
         if (!hasCurrentSession()) {
             closed = true;
-            selectedVtuberId = null;
+            selectedStageName = null;
             selectedCreatorLabel.setText("Upcoming streams");
             showManagerName("Manager");
             setShown(inputErrorLabel, false);
@@ -236,9 +227,9 @@ public class Manager_Stream_scheduleController implements Initializable {
 
     private void updateControls() {
         boolean unavailable = busy || !hasCurrentSession();
-        vtuberIdField.setDisable(unavailable);
+        stageNameField.setDisable(unavailable);
         loadScheduleButton.setDisable(unavailable);
-        refreshButton.setDisable(unavailable || selectedVtuberId == null);
+        refreshButton.setDisable(unavailable || selectedStageName == null);
         viewProfileButton.setDisable(unavailable);
     }
 

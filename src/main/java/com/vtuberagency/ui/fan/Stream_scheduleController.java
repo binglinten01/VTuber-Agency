@@ -282,7 +282,12 @@ public class Stream_scheduleController implements Initializable {
         showStreamsLoading();
         try {
             requirePageSession();
-            ArrayList<Schedule> schedules = ScheduleController.getSchedules(creator.getUserId());
+            String stageName = creator.getStageName();
+            if (stageName == null || stageName.isBlank()) {
+                showStreamsError("This VTuber has no saved stage name. Try Refresh.");
+                return;
+            }
+            ArrayList<Schedule> schedules = ScheduleController.getSchedules(stageName);
             if (!canApplyResponse()) {
                 return;
             }
@@ -364,12 +369,7 @@ public class Stream_scheduleController implements Initializable {
             if (creator == null) {
                 return "";
             }
-            String name = creatorName(creator);
-            String username = creator.getUsername();
-            if (username != null && !username.isBlank() && !name.equals(username.trim())) {
-                return name + " (@" + username.trim() + ")";
-            }
-            return name;
+            return creatorName(creator);
         }
 
         @Override
