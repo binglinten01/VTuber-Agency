@@ -53,7 +53,7 @@ public class ProposalController {
     User user = SessionContext.requireManager();
 
     if (note.isBlank())
-      note = null
+      note = null;
 
     boolean res = ManagerFunction.approveProposal(proposalId, user.getUserId(), note.trim());
     return res;
