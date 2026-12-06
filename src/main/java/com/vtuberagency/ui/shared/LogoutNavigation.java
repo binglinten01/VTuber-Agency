@@ -13,10 +13,6 @@ import javafx.scene.control.Alert;
 public final class LogoutNavigation {
     private LogoutNavigation() {}
 
-    public static void logout(ActionEvent event) {
-        logout(event, () -> {});
-    }
-
     /** Page cleanup runs only after Login has loaded successfully. */
     public static void logout(ActionEvent event, Runnable beforeLogout) {
         Scene scene = ((Node) event.getSource()).getScene();

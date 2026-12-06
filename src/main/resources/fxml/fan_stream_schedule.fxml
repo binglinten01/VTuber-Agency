@@ -41,12 +41,12 @@
             <Insets bottom="12.0" left="0.0" right="10.0" top="12.0" />
           </padding>
           <children>
-            <Button fx:id="discoverButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenDiscover" styleClass="nav-button" text="Discover VTubers">
+            <Button graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenDiscover" styleClass="nav-button" text="Discover VTubers">
               <graphic>
                 <SVGPath content="M6 7a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5 M1 14v-2a4 4 0 0 1 8 0v2 M12 7a2.5 2.5 0 0 0 0-5 M12 9a4 4 0 0 1 3 3v2" styleClass="line-icon" />
               </graphic>
             </Button>
-            <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="Stream schedule">
+            <Button graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="Stream schedule">
               <graphic>
                 <SVGPath content="M1 3h9v8H1z M10 6l4-3v8l-4-3z" styleClass="line-icon" />
               </graphic>
@@ -58,7 +58,7 @@
         <Button fx:id="viewProfileButton" accessibleHelp="View your saved account profile." graphicTextGap="12" maxWidth="Infinity" minHeight="44" onAction="#handleOpenProfile" styleClass="nav-button" text="View profile">
           <graphic><SVGPath content="M9 8a3 3 0 1 0 0-6a3 3 0 0 0 0 6 M3 17v-2a6 6 0 0 1 12 0v2" styleClass="line-icon" /></graphic>
         </Button>
-        <Button fx:id="logoutButton" accessibleHelp="Sign out and return to Login." graphicTextGap="12.0" maxWidth="Infinity" minHeight="44.0" onAction="#handleLogout" styleClass="nav-button" text="Log out">
+        <Button accessibleHelp="Sign out and return to Login." graphicTextGap="12.0" maxWidth="Infinity" minHeight="44.0" onAction="#handleLogout" styleClass="nav-button" text="Log out">
           <graphic>
             <SVGPath content="M7 3H2v12h5 M10 5l4 4-4 4 M5 9h9" styleClass="line-icon" />
           </graphic>
@@ -78,7 +78,7 @@
     </VBox>
 
     <!-- Layout stays in FXML; the controller supplies identity, rows and page state. -->
-    <ScrollPane fx:id="scheduleContent" fitToWidth="true" hbarPolicy="NEVER" minWidth="0.0" styleClass="manager-scroll" GridPane.columnIndex="1">
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" minWidth="0.0" styleClass="manager-scroll" GridPane.columnIndex="1">
       <content>
         <VBox minWidth="0.0" spacing="20.0" styleClass="manager-page">
           <children>
@@ -89,7 +89,7 @@
               </children>
             </VBox>
 
-            <VBox fx:id="scheduleCard" minWidth="0.0" spacing="16.0" styleClass="card">
+            <VBox minWidth="0.0" spacing="16.0" styleClass="card">
               <children>
                 <HBox alignment="CENTER_LEFT" minWidth="0.0" spacing="12.0">
                   <children>

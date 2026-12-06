@@ -48,7 +48,7 @@
         <!-- Content proposals: full-width button with badge over it -->
         <StackPane maxWidth="Infinity">
             <children>
-                <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" text="Content proposals">
+                <Button graphicTextGap="12.0" maxWidth="Infinity" text="Content proposals">
                     <graphic>
                         <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
                     </graphic>
@@ -60,7 +60,7 @@
             </children>
         </StackPane>
 
-        <Button fx:id="scheduleButton" graphicTextGap="12" maxWidth="Infinity" onAction="#handleOpenSchedule" styleClass="nav-button" text="Stream schedule">
+        <Button graphicTextGap="12" maxWidth="Infinity" onAction="#handleOpenSchedule" styleClass="nav-button" text="Stream schedule">
           <graphic>
             <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
           </graphic>
@@ -71,7 +71,7 @@
       <Button fx:id="viewProfileButton" accessibleHelp="View your saved account profile." graphicTextGap="12" maxWidth="Infinity" minHeight="44" onAction="#handleOpenProfile" styleClass="nav-button" text="View profile">
         <graphic><SVGPath content="M9 8a3 3 0 1 0 0-6a3 3 0 0 0 0 6 M3 17v-2a6 6 0 0 1 12 0v2" styleClass="line-icon" /></graphic>
       </Button>
-      <Button fx:id="logoutButton" accessibleHelp="Sign out and return to Login." graphicTextGap="12.0" maxWidth="Infinity" minHeight="44.0" onAction="#handleLogout" styleClass="nav-button" text="Log out">
+      <Button accessibleHelp="Sign out and return to Login." graphicTextGap="12.0" maxWidth="Infinity" minHeight="44.0" onAction="#handleLogout" styleClass="nav-button" text="Log out">
         <graphic>
           <SVGPath content="M7 3H2v12h5 M10 5l4 4-4 4 M5 9h9" styleClass="line-icon" />
         </graphic>
@@ -90,7 +90,7 @@
     <!-- Right workspace -->
 
     <StackPane GridPane.columnIndex="1">
-      <ScrollPane fx:id="reviewContent" fitToWidth="true" styleClass="manager-scroll">
+      <ScrollPane fitToWidth="true" styleClass="manager-scroll">
         <content>
 
           <VBox spacing="16" styleClass="manager-page">

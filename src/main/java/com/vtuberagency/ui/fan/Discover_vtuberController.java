@@ -1,6 +1,5 @@
 package com.vtuberagency.ui.fan;
 
-import com.vtuberagency.ui.fan.DiscoveryOperations;
 import com.vtuberagency.controller.FanController;
 import com.vtuberagency.model.User;
 import com.vtuberagency.model.Vtuber;
