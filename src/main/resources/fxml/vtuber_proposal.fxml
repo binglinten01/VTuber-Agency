@@ -91,7 +91,6 @@
           <children>
             <VBox spacing="12.0">
               <children>
-                <Label styleClass="sidebar-caption" text="CREATOR WORKSPACE" />
                 <Label styleClass="page-title" text="Content proposals" />
                 <Label styleClass="muted-text" text="Send an idea to your manager and track their decision." wrapText="true" />
               </children>
@@ -112,7 +111,7 @@
                     <HBox alignment="CENTER_LEFT" spacing="12.0">
                       <Label styleClass="section-title" text="My proposals" />
                       <Region HBox.hgrow="ALWAYS" />
-                      <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload your saved proposals and review decisions." />
+                      <Button fx:id="refreshButton" accessibleHelp="Reload your saved proposals and review decisions." onAction="#handleRefresh" text="Refresh" />
                     </HBox>
                     <Label fx:id="listSummaryLabel" styleClass="muted-text" wrapText="true" />
                     <VBox minWidth="0.0">
@@ -128,6 +127,9 @@
                             <Label minWidth="0.0" styleClass="column-title" text="STATUS" wrapText="true" GridPane.columnIndex="1"><GridPane.margin><Insets left="4.0" right="4.0" /></GridPane.margin></Label>
                             <Label minWidth="0.0" styleClass="column-title" text="ACTIONS" wrapText="true" GridPane.columnIndex="2"><GridPane.margin><Insets left="4.0" right="4.0" /></GridPane.margin></Label>
                           </children>
+                                       <rowConstraints>
+                                          <RowConstraints />
+                                       </rowConstraints>
                         </GridPane>
                         <VBox fx:id="proposalRows" minWidth="0.0" />
                         <VBox fx:id="proposalsStatusBox" managed="false" minWidth="0.0" spacing="8.0" visible="false">

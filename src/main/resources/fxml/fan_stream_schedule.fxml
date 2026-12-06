@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<GridPane prefHeight="803.0" prefWidth="1283.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.fan.Stream_scheduleController">
+<GridPane prefHeight="803.0" prefWidth="1283.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.fan.Stream_scheduleController">
   <columnConstraints>
     <ColumnConstraints maxWidth="220.0" minWidth="220.0" prefWidth="220.0" />
     <ColumnConstraints hgrow="ALWAYS" minWidth="0.0" />
@@ -84,7 +84,6 @@
           <children>
             <VBox minWidth="0.0" spacing="12.0">
               <children>
-                <Label styleClass="footnote, muted-text" text="FAN WORKSPACE" />
                 <Label styleClass="page-title" text="Stream schedule" />
                 <Label minWidth="0.0" styleClass="muted-text" text="Choose one VTuber you follow to view their upcoming streams. Dates and times are shown in UTC." wrapText="true" />
               </children>
@@ -100,7 +99,7 @@
                         <Label fx:id="streamCountLabel" styleClass="muted-text" />
                       </children>
                     </VBox>
-                    <Button fx:id="refreshButton" minHeight="36.0" minWidth="-Infinity" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload followed VTubers and the selected VTuber's upcoming streams." />
+                    <Button fx:id="refreshButton" accessibleHelp="Reload followed VTubers and the selected VTuber's upcoming streams." minHeight="36.0" minWidth="-Infinity" onAction="#handleRefresh" text="Refresh" />
                   </children>
                 </HBox>
                 <VBox minWidth="0.0" spacing="8.0">

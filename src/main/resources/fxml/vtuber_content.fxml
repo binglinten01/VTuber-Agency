@@ -3,9 +3,9 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
@@ -89,7 +89,6 @@
             <!-- Page heading -->
             <VBox spacing="8.0">
               <children>
-                <Label styleClass="sidebar-caption" text="CREATOR WORKSPACE" />
                 <Label styleClass="page-title" text="My streams" />
                 <Label styleClass="muted-text" text="Schedule the streams fans will see on your calendar." wrapText="true" />
               </children>
@@ -110,7 +109,7 @@
                     <HBox alignment="CENTER_LEFT" spacing="12.0">
                       <Label styleClass="section-title" text="My upcoming streams" />
                       <Region HBox.hgrow="ALWAYS" />
-                      <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload your saved upcoming streams." />
+                      <Button fx:id="refreshButton" accessibleHelp="Reload your saved upcoming streams." onAction="#handleRefresh" text="Refresh" />
                     </HBox>
                     <Label fx:id="streamSummaryLabel" styleClass="muted-text" wrapText="true" />
                     <VBox minWidth="0.0">
@@ -125,6 +124,9 @@
                             <Label minWidth="0.0" styleClass="column-title" text="STREAM" wrapText="true" GridPane.columnIndex="0" />
                             <Label minWidth="0.0" styleClass="column-title" text="DATE &amp; TIME" wrapText="true" GridPane.columnIndex="1" />
                           </children>
+                                       <rowConstraints>
+                                          <RowConstraints />
+                                       </rowConstraints>
                         </GridPane>
                         <VBox fx:id="streamRows" minWidth="0.0" />
                         <VBox fx:id="streamsStatusBox" managed="false" minWidth="0.0" spacing="8.0" visible="false">

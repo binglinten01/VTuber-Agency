@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<GridPane prefHeight="803.0" prefWidth="1283.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.fan.Discover_vtuberController">
+<GridPane prefHeight="803.0" prefWidth="1283.0" styleClass="vtuber-manager" stylesheets="@../com/vtuberagency/css/vtuberagency.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.vtuberagency.ui.fan.Discover_vtuberController">
   <columnConstraints>
     <ColumnConstraints maxWidth="220.0" minWidth="220.0" prefWidth="220.0" />
     <ColumnConstraints hgrow="ALWAYS" minWidth="0.0" />
@@ -83,7 +83,6 @@
           <children>
             <VBox minWidth="0.0" spacing="12.0">
               <children>
-                <Label styleClass="footnote, muted-text" text="FAN WORKSPACE" />
                 <Label styleClass="page-title" text="Discover VTubers" />
                 <Label minWidth="0.0" styleClass="muted-text" text="Follow VTubers to see their upcoming streams in Stream schedule. Unfollow to remove them from your schedule choices." wrapText="true" />
               </children>
@@ -94,7 +93,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="12.0">
                   <Label styleClass="section-title" text="Discover VTubers" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload the creator list." />
+                  <Button fx:id="refreshButton" accessibleHelp="Reload the creator list." onAction="#handleRefresh" text="Refresh" />
                 </HBox>
                 <Label fx:id="creatorSummaryLabel" styleClass="muted-text" wrapText="true" />
                 <Label fx:id="followFeedbackLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />

@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -90,6 +91,7 @@ public class Manager_Review_proposalsController implements Initializable {
     @FXML private ProgressIndicator proposalsProgress;
     @FXML private Label pageFeedbackLabel;
     @FXML private Label managerNameLabel;
+    @FXML private Label managerAvatarLabel;
 
     private Button selectedRowButton;
     // Keep the selected ID across row rebuilds; null means nothing is selected.
@@ -110,13 +112,20 @@ public class Manager_Review_proposalsController implements Initializable {
         showProposals(List.of());
         try {
             pageUser = SessionContext.requireManager();
-            managerNameLabel.setText(pageUser.getUsername());
+            showManagerName(pageUser.getUsername());
             refreshProposals();
         } catch (SecurityException ex) {
-            managerNameLabel.setText("Manager");
+            showManagerName("Manager");
             showLoadError("Sign in as a manager to review proposals.");
             refreshButton.setDisable(true);
         }
+    }
+
+    private void showManagerName(String username) {
+        String name = username == null || username.isBlank() ? "Manager" : username.trim();
+        managerNameLabel.setText(name);
+        managerAvatarLabel.setText(name.substring(0, name.offsetByCodePoints(0, 1))
+                .toUpperCase(Locale.ROOT));
     }
 
     /**

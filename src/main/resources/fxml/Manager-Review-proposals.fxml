@@ -78,7 +78,7 @@
       </Button>
    
       <HBox alignment="CENTER_LEFT" spacing="10" styleClass="manager-profile">
-        <Label styleClass="avatar, violet" text="M" />
+        <Label fx:id="managerAvatarLabel" styleClass="avatar, violet" text="M" />
         <VBox spacing="1">
           <Label fx:id="managerNameLabel" styleClass="sidebar-name" text="Manager" />
           <Label styleClass="muted-text" text="Manager" />
@@ -96,12 +96,11 @@
           <VBox spacing="16" styleClass="manager-page">
 
             <VBox spacing="4">
-              <Label styleClass="sidebar-caption" text="MANAGER WORKSPACE / CONTENT PROPOSALS" />
               <Label styleClass="page-title" text="Review content proposals" />
                <Label styleClass="muted-text" text="Review pending submissions. Saved decisions leave this queue." wrapText="true" />
             </VBox>
 
-             <Label fx:id="pageFeedbackLabel" managed="false" visible="false" styleClass="muted-text" wrapText="true" />
+             <Label fx:id="pageFeedbackLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />
 
             <GridPane hgap="16">
 
@@ -117,11 +116,11 @@
                 <HBox alignment="CENTER_LEFT" spacing="12">
                   <Label styleClass="section-title" text="Pending proposals" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="refreshButton" onAction="#handleRefresh" text="Refresh" accessibleHelp="Reload pending proposals from the database." />
+                  <Button fx:id="refreshButton" accessibleHelp="Reload pending proposals from the database." onAction="#handleRefresh" text="Refresh" />
                 </HBox>
                 <Label fx:id="listSummaryLabel" styleClass="muted-text" />
-                <ProgressIndicator fx:id="proposalsProgress" managed="false" visible="false" prefWidth="24" prefHeight="24" />
-                <Label fx:id="proposalsStatusLabel" managed="false" visible="false" styleClass="muted-text" wrapText="true" />
+                <ProgressIndicator fx:id="proposalsProgress" managed="false" prefHeight="24" prefWidth="24" visible="false" />
+                <Label fx:id="proposalsStatusLabel" managed="false" styleClass="muted-text" visible="false" wrapText="true" />
 
                 <!-- Show this label when there are no proposals. -->
                 <Label fx:id="emptyListLabel" managed="false" styleClass="muted-text" text="No pending proposals." visible="false" />
