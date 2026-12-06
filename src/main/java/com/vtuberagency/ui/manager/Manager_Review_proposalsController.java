@@ -103,10 +103,6 @@ public class Manager_Review_proposalsController implements Initializable {
     private boolean requiresReload;
     private boolean closed;
 
-    /** Default FXML navigation uses the authenticated backend. */
-    public Manager_Review_proposalsController() {
-    }
-
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         showProposals(List.of());

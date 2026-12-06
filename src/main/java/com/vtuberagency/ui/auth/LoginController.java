@@ -19,7 +19,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-/** Frontend adapter for the existing synchronous, session-writing login API. */
+/* Frontend adapter for the existing synchronous, session-writing login API. */
 public class LoginController implements Initializable {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;

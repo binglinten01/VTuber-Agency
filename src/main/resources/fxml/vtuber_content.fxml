@@ -48,14 +48,14 @@
             <!-- Content proposals: full-width button with badge over it -->
             <StackPane maxWidth="Infinity">
                 <children>
-                    <Button fx:id="proposalsButton" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenProposals" styleClass="nav-button, proposals-nav-button" text="Content proposals">
+                    <Button graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleOpenProposals" styleClass="nav-button, proposals-nav-button" text="Content proposals">
                         <graphic>
                             <SVGPath content="M4 1h8l4 4v12H4z M12 1v4h4 M7 9h6 M7 12h6 M7 15h4" styleClass="line-icon" />
                         </graphic>
                     </Button>
                 </children>
             </StackPane>
-            <Button fx:id="scheduleButton" graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="My streams">
+            <Button graphicTextGap="12.0" maxWidth="Infinity" styleClass="nav-button, nav-button-active" text="My streams">
               <graphic>
                 <SVGPath content="M2 3h14v14H2z M2 7h14 M5 1v4 M13 1v4" styleClass="line-icon" />
               </graphic>
@@ -66,7 +66,7 @@
         <Button fx:id="viewProfileButton" accessibleHelp="View your saved account profile." graphicTextGap="12" maxWidth="Infinity" minHeight="44" onAction="#handleOpenProfile" styleClass="nav-button" text="View profile">
           <graphic><SVGPath content="M9 8a3 3 0 1 0 0-6a3 3 0 0 0 0 6 M3 17v-2a6 6 0 0 1 12 0v2" styleClass="line-icon" /></graphic>
         </Button>
-        <Button fx:id="logoutButton" accessibleHelp="Sign out and return to Login." graphicTextGap="12.0" maxWidth="Infinity" minHeight="44.0" onAction="#handleLogout" styleClass="nav-button" text="Log out">
+        <Button accessibleHelp="Sign out and return to Login." graphicTextGap="12.0" maxWidth="Infinity" minHeight="44.0" onAction="#handleLogout" styleClass="nav-button" text="Log out">
           <graphic>
             <SVGPath content="M7 3H2v12h5 M10 5l4 4-4 4 M5 9h9" styleClass="line-icon" />
           </graphic>
@@ -82,7 +82,7 @@
     </VBox>
 
     <!-- Creator streams: upcoming streams and scheduling form -->
-    <ScrollPane fx:id="streamContent" fitToWidth="true" hbarPolicy="NEVER" minWidth="0.0" styleClass="manager-scroll" GridPane.columnIndex="1">
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" minWidth="0.0" styleClass="manager-scroll" GridPane.columnIndex="1">
       <content>
         <VBox minWidth="0.0" spacing="20.0" styleClass="manager-page, creator-dashboard">
           <children>

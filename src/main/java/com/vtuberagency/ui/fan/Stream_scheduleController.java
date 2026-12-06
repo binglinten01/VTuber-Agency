@@ -2,7 +2,6 @@ package com.vtuberagency.ui.fan;
 
 import com.vtuberagency.ui.shared.ProfileController;
 import com.vtuberagency.ui.shared.LogoutNavigation;
-import com.vtuberagency.ui.fan.FanStreamView;
 import com.vtuberagency.controller.FanController;
 import com.vtuberagency.controller.ScheduleController;
 import com.vtuberagency.model.Schedule;

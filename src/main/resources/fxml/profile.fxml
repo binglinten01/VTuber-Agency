@@ -37,7 +37,7 @@
         </Button>
       </VBox>
       <Region VBox.vgrow="ALWAYS" />
-      <Button fx:id="logoutButton" maxWidth="Infinity" minHeight="44" graphicTextGap="12" text="Log out" accessibleHelp="Sign out and return to Login." onAction="#handleLogout" styleClass="nav-button">
+      <Button maxWidth="Infinity" minHeight="44" graphicTextGap="12" text="Log out" accessibleHelp="Sign out and return to Login." onAction="#handleLogout" styleClass="nav-button">
         <graphic><SVGPath content="M7 3H2v12h5 M10 5l4 4-4 4 M5 9h9" styleClass="line-icon" /></graphic>
       </Button>
       <HBox alignment="CENTER_LEFT" spacing="10" styleClass="manager-profile">
@@ -48,7 +48,7 @@
         </VBox>
       </HBox>
     </VBox>
-    <ScrollPane fx:id="profileContent" fitToWidth="true" hbarPolicy="NEVER" minWidth="0" styleClass="manager-scroll" GridPane.columnIndex="1">
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" minWidth="0" styleClass="manager-scroll" GridPane.columnIndex="1">
       <content>
         <VBox spacing="20" minWidth="0" styleClass="manager-page">
           <VBox spacing="8">

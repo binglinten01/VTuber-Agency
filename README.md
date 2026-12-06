@@ -1,300 +1,173 @@
 # VTuber Agency Management System
 
-A Java OOP university project for managing a virtual talent agency, including talents, managers, fans, streaming schedules, and events.
+A Java desktop application for an agency's fans, VTubers, and managers. Fans discover and follow creators, VTubers submit content proposals and schedule streams, and managers review proposals and look up stream schedules.
 
-## 1. Tech Stack
+This university project follows an **MVC-style (Model-View-Controller) layered architecture**. It demonstrates Java object-oriented programming, JavaFX event handling, and PostgreSQL access through JDBC, with separate responsibilities for presentation, application operations, and persistence.
 
-- **Language:** Java 21
-- **UI:** JavaFX
-- **Database:** PostgreSQL
-- **Database Access:** JDBC (no ORM)
-- **Build Tool:** Maven
-- **Architecture:** MVC-style, 3-tier architecture
+## Features
 
-## 2. Project Structure
+| Role | Pages | Available actions |
+| --- | --- | --- |
+| Fan | Discover VTubers, Stream schedule | Browse creators, follow or unfollow a creator, and view upcoming streams for a selected followed creator. |
+| VTuber | Content proposals, My streams | Submit proposals, view proposal history and review details, view upcoming streams, and schedule a new stream. |
+| Manager | Content proposals, Stream schedule | Review pending proposals, approve or reject them with review notes, and load upcoming streams using a VTuber's full stage name. |
+| All roles | View profile | View saved account and role-specific information, refresh it, and return to the originating workspace. |
 
-```text
-vtuber-agency/
-├── pom.xml                       # Maven configuration
-├── README.md
-├── .gitignore
-│
-└── src/
-    ├── main/
-    │   ├── java/com/vtuberagency/
-    │   │   ├── Main.java         # Application entry point
-    │   │   │
-    │   │   ├── ui/               # UI layer
-    │   │   ├── controller/       # Business logic layer
-    │   │   ├── model/            # Shared domain classes
-    │   │   └── database/         # Database layer
-    │   │
-    │   └── resources/            # FXML, CSS, images, etc.
-    │
-    └── test/java/                # Tests
-```
+Registration supports `FAN`, `VTUBER`, and `MANAGER` accounts. Passwords are hashed with bcrypt through Password4j. Registration creates an account; users then sign in through Login.
 
-## 3. Responsibilities
+Successful login opens Discover VTubers for fans and Content proposals for VTubers and managers. Every workspace and the profile page provide Log out, which clears the session and returns to Login in the same window.
 
-### UI — `ui/`
+### Using the workspaces
 
-Responsible for everything the user sees and interacts with.
+- **Fans:** Follow creators in Discover VTubers, then open Stream schedule. Choose a followed creator from the dropdown. Refresh reloads saved follows and the selected creator's upcoming streams.
+- **VTubers:** Submit a title and description under Content proposals. Select a proposal to see its status and review details. Under My streams, enter a title, platform, date, and start time to schedule a stream. Supported platforms are YouTube and Twitch.
+- **Managers:** Select a pending proposal to review it. Rejection requires a reason. Reviewed proposals leave the pending queue. Under Stream schedule, enter the full saved stage name and select Load schedule or press Enter. Refresh reloads the last submitted name.
 
-Examples:
-- Login screen
-- Talent management dashboard
-- Stream scheduling interface
-- Event management interface
+Schedule lookup uses an exact, case-sensitive stage-name match. Stream dates and times are entered and displayed in UTC; time input uses `HH:mm`.
 
-**Put here:**
-- JavaFX views and UI event handlers
-- Navigation between screens
-- Displaying data received from controllers
+If a save or follow action cannot be confirmed, refresh and check the saved state before trying again. The interface retains drafts when submission is unconfirmed.
 
-FXML, CSS, and images should go into `src/main/resources/`.
+## Technology
 
-### Controller — `controller/`
+| Component | Technology |
+| --- | --- |
+| Language | Java, targeting Java 21 |
+| Desktop interface | JavaFX Controls and FXML 21.0.10 |
+| Styling | JavaFX CSS |
+| Database | PostgreSQL |
+| Database driver | PostgreSQL JDBC 42.7.14 |
+| Password hashing | Password4j 1.8.4, bcrypt |
+| Local configuration | dotenv-java 3.2.0 |
+| Build | Maven with the JavaFX Maven plugin |
 
-Responsible for handling requests from the UI and applying business rules.
+The application runs as one desktop process and connects directly to PostgreSQL. It does not require a separate web server.
 
-Examples:
-- Creating or updating talents
-- Scheduling streams
-- Checking availability
-- Managing events
-- Validating user actions
+## Setup and running
 
-**Put here:**
-- Controller classes
-- Business rules and validation
-- Calls to the database layer
+### Prerequisites
 
-Example:
+- JDK 21 or a compatible newer JDK.
+- Maven available on your terminal's PATH. The repository does not include a Maven wrapper.
+- A running PostgreSQL server with the project's database schema installed.
 
-```java
-public class TalentController {
-    private TalentDatabase database;
+Check the Java and Maven installations:
 
-    public TalentController(TalentDatabase database) {
-        this.database = database;
-    }
-
-    public boolean addTalent(Talent talent) {
-        if (talent.getName().isBlank()) {
-            return false;
-        }
-
-        return database.insertTalent(talent);
-    }
-}
-```
-
-`TalentDatabase` is an example of a database class that must be implemented separately.
-
-### Model — `model/`
-
-Contains Java classes representing the entities in our system.
-
-Possible examples:
-- `User.java`
-- `Manager.java`
-- `Talent.java`
-- `Fan.java`
-- `Stream.java`
-- `Event.java`
-
-Models define the data and relevant behavior of objects.
-
-Example:
-
-```java
-public class Talent {
-    private int id;
-    private String name;
-
-    public Talent(int id, String name) {
-        this.id = id;
-        this.name = name;
-    }
-
-    public String getName() {
-        return name;
-    }
-}
-```
-
-Models are shared between layers. **Discuss changes to shared model classes with teammates** to avoid breaking their code.
-
-### Database — `database/`
-
-Responsible for communication with PostgreSQL using JDBC.
-
-**Put here:**
-- Database connection handling
-- SQL queries (`SELECT`, `INSERT`, `UPDATE`, `DELETE`)
-- Converting database results into model objects
-
-Examples:
-- `DatabaseConnection.java`
-- `TalentDatabase.java`
-- `StreamDatabase.java`
-- `EventDatabase.java`
-
-SQL schema and sample data scripts can be placed in `src/main/resources/sql/` if needed.
-
-## 4. How the Layers Communicate
-
-```text
-User
-  |
-  v
-UI (JavaFX)
-  |
-  | Calls controller methods
-  v
-Controller
-  |
-  | Calls database methods
-  v
-Database (JDBC)
-  |
-  v
-PostgreSQL
-```
-
-For example, when a manager creates an event:
-
-1. The UI collects the event information.
-2. The controller validates the information.
-3. The controller calls the database layer.
-4. The database layer executes SQL.
-5. The result is returned to the controller and then the UI.
-
-All layers run within one desktop application. **No HTTP API or REST server is required.**
-
-## 5. Running the Project
-
-### Requirements
-
-- JDK 21
-- Maven
-- PostgreSQL (required when using database features)
-
-Check your installations:
-
-```bash
+```sh
 java -version
 mvn -version
 ```
 
-Clone the repository:
+### Configure PostgreSQL
 
-```bash
-git clone <repository-url>
-cd vtuber-agency
+Obtain the project schema or database dump from the project team and import it into PostgreSQL. This repository currently contains no SQL schema, migration, or seed scripts. Creating an empty database alone is insufficient, and the application does not create its tables automatically.
+
+Create a `.env` file in the project root, next to `pom.xml`:
+
+```dotenv
+DB_ADDRESS=localhost
+DB_PORT=5432
+DB_NAME=vtuber_agency
+DB_USER=your_database_user
+DB_PASSWORD=your_database_password
 ```
 
-Run the application:
+Replace these example values with your local database settings. `DB_ADDRESS` is the hostname or IP address; the application constructs the JDBC URL from the address, port, and database name.
 
-```bash
+The `.env` file is ignored by Git. Keep actual credentials out of source code and commits.
+
+### Build and launch
+
+Run these commands from the project root:
+
+```sh
+mvn compile
 mvn javafx:run
 ```
 
-Maven downloads the required Java dependencies automatically.
+Maven downloads the dependencies declared in `pom.xml`. Startup connects to PostgreSQL before opening Login. If the database connection fails, the application shows an error and exits.
 
-Startup connects to PostgreSQL using the configured `.env` settings and opens **Login**. In NetBeans, use **Run Maven > Goals...** and enter `compile javafx:run`.
+In NetBeans, open the project as a Maven project, choose **Run Maven > Goals...**, and run:
 
-Each role also has access to a shared **View profile** page. The manager workspace has two main pages: **Content proposals** and **Stream schedule**. The fan workspace has **Discover VTubers** and **Stream schedule**. The creator workspace has **Content proposals** and **My streams**. Overview dashboards have been removed; each workspace provides direct navigation among its remaining pages. A successful login opens Discover for fans, Content proposals for creators, or Content proposals for managers.
-
-Login uses the current synchronous AuthController API: it clears the previous session, calls authentication, checks the newly established user and loads the role page. Failed authentication or page loading leaves Login available with feedback and restores the controls. Slow authentication can still block the UI; a background result API remains future backend coordination. The manager Content proposals page is connected; manager Stream schedule now submits a full VTuber stage name through the existing String schedule API. Creator Content proposals and My streams are connected through the existing business APIs. Fan Stream schedule is connected for one selected followed VTuber. Fan Discover loads all creators and supports Follow through the existing FanController business methods.
-
-Manager **Content proposals** loads the agency-wide pending queue from PostgreSQL and saves approvals/rejections with the logged-in reviewer's ID, an optional approval note or required rejection reason, and a database review timestamp. Opening, Refresh, and confirmed saves load through background tasks. Only a still-pending proposal can be reviewed, and exactly one updated row confirms success. An unconfirmed save retains the draft and requires Refresh before retrying. Each operation closes its own JDBC connection and resources. Navigation/logout cancels pending tasks and ignores late results; cancellation cannot undo an already committed review. Reviewed history is deferred, so saved decisions leave the pending queue. Live PostgreSQL persistence has not yet been verified.
-
-Manager **Stream schedule** now accepts the full saved **stage name** rather than a numeric account ID. Press **Load schedule** or Enter to call `ScheduleController.getSchedules(stageName)`. The field, selected-name state, headings and row creator text use String stage names; integer parsing/validation was removed. **Refresh** reloads the last submitted name, ignoring unsubmitted edits. The existing backend query requires an exact, case-sensitive name match. This is full-name lookup, not partial-name search or an autocomplete dropdown.
-
-The frontend caller migration changes only three schedule UI controllers and the manager FXML; backend/database/model/session files remain unchanged. Fan schedule passes its selected followed creator's saved stage name. My streams uses existing VtuberController.getProfile to obtain the current creator's real stage name, adopts its intentionally replaced session reference, then requests schedules with that String. Usernames and numeric IDs are not substituted for missing stage names. Creation still uses the existing signed-in creator's numeric ownership ID through addSchedule. Navigation/Profile/Back/logout remain available.
-
-Compilation and 80 controlled actual-FXML/business/JDBC assertions passed for argument types, stage-name validation, Enter/Refresh, missing names, profile/session replacement, retries, existing creation and navigation. Schedule fixtures were empty to isolate the caller fix. The subsequently approved backend query fix adds `s.vtuber_id` to the selected columns so ScheduleController can map nonempty results; the `String stageName` parameter and database schema remain unchanged. Compilation and 28 additional controlled actual-FXML/business/JDBC assertions passed for saving once, reloading the saved row, Refresh, and displaying it in fan and manager schedules. No live database or production writes were used; checks/dummy configuration are under ignored target/frontend-stage-calls and target/schedule-column-fix. Earlier ID-based lessons/check counts describe historical integrations.
-
-Manager **Manage VTubers** has been removed from the frontend, including its FXML, UI controller, unused ManagedVtuber display helper, sidebar links and roster-only styles. The manager's default login destination is **Content proposals**. The backend/database were not changed for this removal. In particular, no creator accounts or manager assignments were deleted.
-
-Every fan, creator, and manager workspace page has **Log out** above the sidebar profile. It opens a fresh Login form in the same window and clears the current session through `AuthController.logout()`. Fan pages and connected creator pages retire the current page on navigation/logout and reject stale-session actions/results. Their current typed read/business calls, including Discover Follow, are synchronous. If Login cannot load, an error is shown and the current page and session remain available for retry. Cancelling a request does not undo a change that has already been saved.
-
-Registration offers a non-editable account role selector using the existing UserRole enum (FAN, VTUBER, MANAGER), with FAN selected by default. The UI passes the selected role to the existing three-argument AuthController.register method. Register and Enter submit the form, blank input or a missing role is rejected, backend feedback is displayed and passwords are cleared after an attempt. The role selector is disabled during submission and after confirmed account creation. A confirmed success disables the completed form and offers Log in; registration does not sign the user in. A Login page-load failure preserves the account-created state and allows navigation retry. Registration uses the current exact success String and synchronous API, so hashing/database work can block the UI. Real persistence requires the configured PostgreSQL database; UI verification with controlled responses does not establish a live signup.
-Every role now has a shared, read-only **View profile** page, accessible from the sidebar on all six workspace pages. Fan profiles show account ID, username, role and display name. VTuber profiles add stage name, talent status, debut date, follower count and assigned manager ID. Manager profiles show hire date, salary and assigned talent count. The existing FanController/VtuberController/ManagerController.getProfile methods supply these typed model objects. No profile edit/username update was added.
-
-The two new frontend files are `ui/ProfileController.java` and `fxml/profile.fxml`; existing workspace controllers/FXML only add profile entry/navigation and reuse a named page-exit callback for both profile entry and logout. The view loads before the old page is retired. It is installed before requesting profile data because each existing backend getter replaces the session user object. Profile adopts the returned session reference after checking identity/role; Refresh adopts the next returned object. **Back to workspace** recreates the exact originating page, capturing the updated session and reloading its data; previous draft forms/selections are not restored. Signed-out/stale pages cannot read, failed reads clear old fields and permit Refresh, and failed view/Back loading keeps the current page available.
-
-This is a frontend-only integration: backend/database/model/session code, SQL, JDBC mapping and saved data were not changed. Profile calls are synchronous on the JavaFX thread and can block interaction/painting. Dates are formatted as calendar dates, including java.sql.Date values. Optional text/dates use “Not provided” and a missing manager uses “Not assigned.” Numeric values retain existing backend mapping: nullable JDBC numbers may arrive as zero; the frontend does not infer missing versus zero. Salary has no invented currency.
-
-Offline compilation and 355 actual-FXML/business/JDBC assertions passed, covering all six entry points/three roles, correct fields, session replacement and repeated Refresh, fresh Back destinations, logout, missing data, read/missing-profile failures, stale sessions and resource-load recovery. Layouts were inspected for all roles at 1280/960 pixels. Tests and dummy configuration are under ignored target/view-profile; a JDBC stand-in intercepts both shared and caller-owned connections, with no live PostgreSQL or database writes. Live profile/data compatibility still needs configured-database verification. Local Lessons `0022-shared-view-profile.html` and `0023-profile-session-and-back.html` under `teach/backend-audit/lessons` explain the implementation and OOP.
-
-Fan **Discover VTubers** loads all creators and supports **Follow and Unfollow** through the existing backend. Opening the page or pressing Refresh reads `FanController.getAllVTubers()` and `FanController.getFollowedVTubers()`. Rows preserve creator order, names/usernames and a plain creator count. Saved follows show an enabled **Unfollow** button; other creators have **Follow**. Search, followed-first grouping and follow totals remain absent.
-
-Clicking Follow passes the row's real VTuber ID to `FanController.followVTuber(vtuberId)`; clicking Unfollow calls the existing `FanController.unfollowVTuber(vtuberId)`. A true result updates the private followed-ID list, switches the button to Unfollow or Follow, and shows feedback. The existing schedule page rereads saved followed creators on opening/Refresh: follows become dropdown choices and unfollows disappear. If the selected creator is no longer followed, Refresh selects a remaining creator; if none remain, it shows the no-follow message. No schedule controller changes were necessary.
-
-Follow/Unfollow controls and Refresh are disabled while busy. The saved status chooses which operation is called. A false/exceptional write is unconfirmed: action buttons remain disabled until a successful manual Refresh checks saved follow status. The UI never automatically repeats a mutation. The current backend owns the follow/unfollow transaction and follower-count updates; the UI does not run SQL, repair counters or implement transactions. Page/session guards reject stale actions/results. Reads/errors clear old rows and permit Refresh retry. The sidebar uses the session username without a profile/session replacement.
-
-The Unfollow connection changes only the existing Discover UI controller and its FXML; no new application Java file or backend/database/model/session change was needed. It reuses one named `FollowStatusAction` event-handler class, ordinary methods, explicit loops and if/else branches. The existing list-only `DiscoveryOperations` source remains optional for controlled display checks; supplying one disables real Follow/Unfollow writes. Default FXML uses the business methods. Calls remain synchronous on the JavaFX thread, so slow database work can pause interaction/painting.
-
-Compilation and 145 controlled actual-FXML/business/JDBC assertions passed for Unfollow/refollow, schedule choices, the last-follow empty state, transactional rollback, lost commit acknowledgement, manual Refresh recovery, session guards, logout and startup cleanup. Layouts were inspected at 1280/960 pixels. Temporary checks/dummy configuration are under ignored target/discover-unfollow; no live PostgreSQL connection or production writes were performed. Backend/database/model/session and other protected sources matched their pre-edit hashes. A separate existing compilation problem was fixed in the application bootstrap: Main now retains and closes its startup connection instead of calling the removed connect.close() method; it never opens a new connection just to shut down.
-
-The earlier Follow-only integration passed 149 controlled assertions and layout inspection at 1280/960 pixels. Those checks and local Lesson `teach/backend-audit/lessons/0021-follow-into-fan-schedule.html` describe the historical Follow-only UI/backend behavior; current Unfollow/transaction behavior is described above. Earlier artifacts and dummy configuration remain under ignored target/discover-follow. No live PostgreSQL connection or production database writes were performed.
-
-Fan **Stream schedule** is now connected using existing typed business methods. `FanController.getFollowedVTubers()` supplies the signed-in fan's saved followed creator choices. A non-editable dropdown selects one VTuber; `ScheduleController.getSchedules(selectedCreator.getStageName())` now requests that creator's schedules using the saved stage name. A missing name is reported instead of using the username as a substitute. The first available choice loads on opening. Refresh reloads followed choices and preserves the selected saved creator ID when still followed; otherwise it chooses a remaining creator or shows no follows. Selecting another creator replaces the displayed schedule; this page does not query/merge all followed schedules.
-
-An explicit UI loop retains future starts in the backend query's chronological order, then copies typed Schedule fields into the existing FanStreamView for rendering. Title/platform, creator name, date and start are displayed in UTC. Creator display names use the stage name with a username fallback; the dropdown no longer appends (@username). A missing saved stage name is still an error for the schedule query. The sidebar uses the signed-in username without calling the session-replacing profile method. No follow records, schedules, IDs or end times are invented. No follows, no upcoming streams and read failures have distinct messages. Old rows are cleared on selection/read errors, and Refresh can retry.
-
-The page remains read-only. Backend role/authorization, SQL, mapping, resource management and database behavior were not changed or reimplemented in the frontend. The UI limits choices to saved followed accounts; this is presentation behavior, not a new backend follow-eligibility guarantee. Calls use the current synchronous APIs on the JavaFX thread, matching Login and the connected creator pages; slow database work can pause the interface. Busy/page/session guards reject overlapping requests and stale-session results. No new application source file or JDBC adapter was added; the old schedule task/Callable/Result wrappers were removed.
-
-`FanRequestQueue` is retained as an unchanged UI helper, although the current pages no longer use it after task removal. `FanStreamView` remains an unchanged four-field display object with defensive timestamp copies. Discover's optional list-only interface carries no followed IDs or write outcome; default Follow/Unfollow actions use the existing business methods. Search, polls and the manager roster/filter remain absent.
-
-Discover lets a fan add and remove saved follow relationships. Fan Stream schedule still selects from saved followed accounts; opening or Refresh picks up those changes. Expanding that selector to every creator is a separate scope decision.
-
-Offline compilation and 79 controlled real-FXML/business-method checks passed for fan Stream schedule, including followed choices, single-creator reads, upcoming filtering, UTC rendering, Refresh preservation, failures, replaced sessions and navigation/logout. The rendered layout was inspected. Temporary checks used a JDBC stand-in and dummy configuration under ignored target/connect-fan-schedule, with no live PostgreSQL connection or database writes. Live persistence/timestamp behavior still requires the configured database. Local Lesson `teach/backend-audit/lessons/0017-fan-single-creator-schedule.html` explains the current selection/read flow.
-
-**Polls have been removed from the frontend.** Both fan/creator poll FXML pages, their controllers, unused frontend preview helpers, navigation handlers/buttons and poll-only progress styles were removed. Existing backend poll methods, shared poll models and database tables/data were left unchanged. Poll implementation requirements are marked out of frontend scope in the TODO lists. Historical teaching material is labelled accordingly.
-
-Database connection settings will be configured separately. Do not commit database passwords or other credentials.
-
-Creator **Content proposals** now loads saved history through `ProposalController.getProposalHistory()` and submits through `ProposalController.submitProposal(title, description)`. The existing UI controller handles form input, uses existing validation for immediate feedback, renders real proposal IDs/statuses/timestamps/manager notes, and keeps the selected proposal's details on Refresh when that ID still exists. No new application source files or JDBC adapters were added; all row mapping and SQL remain in the unchanged backend. The sidebar uses the signed-in username, matching the history API's creator label.
-
-A successful history read enables submission, including an empty history. Confirmed submission clears the completed form and reloads saved rows without guessing IDs. False/exceptional submission keeps the draft and requires Refresh/checking history before retrying; insertion is never automatically repeated. A confirmed save followed by failed history reload is reported separately and requires Refresh. Signed-out/wrong-role users and retired/replaced sessions cannot submit from this page. Delete/withdraw remains unsupported.
-
-These existing business methods are synchronous and consult the current global session. The frontend calls them on the JavaFX thread, following the existing Login pattern, so UI-driven logout/navigation cannot replace the session in the middle of a call. This deliberately removes the old task wrappers and unused Submission container. Slow database work can block the interface; nonblocking session-bound APIs remain optional backend work, not implemented in the UI. Backend resource/affected-row behavior is unchanged, so confirmation means the backend returned true, not an independent persistence guarantee.
-
-Creator **My streams** now supports viewing upcoming streams, scheduling a new stream and Refresh. Default loading first calls the existing `VtuberController.getProfile()` to obtain the signed-in creator's saved stage name, adopts the returned session reference, then calls `ScheduleController.getSchedules(stageName)`. The UI retains its explicit upcoming display loop. A missing stage name is an error. The approved query correction described above allows nonempty schedule results to load after saving and on Refresh. Rows display title, platform, date and start time in UTC.
-
-The form commits and strictly parses typed dates/time, reuses `ScheduleController.validateScheduleInput`, checks supported platform/future input for UI feedback, then calls `ScheduleController.addSchedule`. These UI checks do not add authoritative backend business validation. A confirmed save clears the completed form and reloads history; an unconfirmed save keeps the draft and requires Refresh/checking the list before retrying. A confirmed save with failed reload is reported separately. Backend booleans are trusted as returned; the unchanged insert helper does not check its affected-row count. No saved ID, ownership verification or JDBC mapping is implemented in the UI.
-
-Reschedule/cancel row buttons, the Actions column, edit mode, Cancel editing, confirmation dialog, corresponding handlers/interface methods, task wrappers and ChangeResult were removed from My streams. The remaining optional StreamOperations load/add interface supports controlled UI checks; production loading uses the business controller directly. No new application source file was added. The existing backend update/delete methods and database data remain unchanged; end time is unsupported by the current add API. Synchronous calls and page/session guards follow Content proposals, including the UI-blocking tradeoff described above.
-
-See [CREATOR-BACKEND-TODO.md](CREATOR-BACKEND-TODO.md) for current status and optional backend hardening. Offline compilation, 60 controlled real-FXML checks through the unchanged business methods and JDBC stand-in, and rendered-layout inspection passed for My streams. These checks cover creator selection, upcoming filtering, UTC inputs/display, validation, save/read outcomes, stale sessions and navigation. Live PostgreSQL persistence remains unverified without project database configuration. Local lessons `teach/backend-audit/lessons/0015-creator-proposals-business-api.html` and `0016-my-streams-view-and-create.html` explain the current direct business-controller integrations. Removed polls/search/roster features were not restored.
-
-## 6. Git Workflow
-
-Please do not push unfinished changes directly to `main`.
-
-Create a feature branch:
-
-```bash
-git switch -c feature/talent-management
+```text
+compile javafx:run
 ```
 
-After making changes:
+Use the project root as the working directory so the configuration loader can find `.env`.
 
-```bash
-git add .
-git commit -m "Implement talent management"
-git push -u origin feature/talent-management
+## Project structure
+
+```text
+src/main/
+├── java/com/vtuberagency/
+│   ├── Main.java                 Application startup and shutdown
+│   ├── config/                   Environment configuration
+│   ├── ui/
+│   │   ├── auth/                 Login and registration controllers
+│   │   ├── fan/                  Discovery and fan schedule controllers
+│   │   ├── manager/              Proposal review and schedule controllers
+│   │   ├── vtuber/               Proposal and stream controllers
+│   │   └── shared/               Profile controller and logout navigation
+│   ├── controller/               Business operations, validation, result mapping
+│   ├── database/                 JDBC connections and SQL operations
+│   ├── model/                    Users, proposals, schedules, and enums
+│   ├── session/                  Current user and role checks
+│   └── exception/                Application exception types
+└── resources/
+    ├── fxml/                     Nine screen layouts
+    └── com/vtuberagency/
+        ├── css/                  Shared stylesheet
+        └── images/               Application images
 ```
 
-Create a pull request on GitHub to merge your changes into `main`.
+### MVC architecture
 
-**Before integrating features:**
-- Make sure the project compiles.
-- Check that you haven't broken another layer.
-- Coordinate changes to shared classes and method signatures.
-- Do not commit generated files from `target/`.
+The application separates its responsibilities using Model-View-Controller concepts:
 
-The goal is to build a working desktop application that demonstrates Java OOP principles and clean separation of responsibilities, without unnecessary complexity.
+| MVC responsibility | Project location | Purpose |
+| --- | --- | --- |
+| **Model** | `model/`, supported by business and persistence code | Represents users, proposals, schedules, and their state. Business controllers and database functions provide the operations that load and change that state. |
+| **View** | `resources/fxml/`, CSS, and images | Defines screen layouts and visual styling. UI controllers also build dynamic rows and update displayed values. |
+| **Controller** | `ui/auth/`, `ui/fan/`, `ui/manager/`, `ui/vtuber/`, and `ui/shared/` | Handles user events, calls application operations, updates the view, and coordinates navigation. |
+
+The `controller/` package contains business-operation classes such as `ScheduleController` and `ProposalController`. These are separate from the JavaFX UI controllers: they validate requests, check roles, and coordinate database access. The `database/` package supplies the JDBC persistence layer.
+
+This is an MVC-style design with additional layers. FXML does not execute SQL, and UI event handlers delegate saved-data operations to the business and database layers.
+
+### How the layers communicate
+
+```text
+FXML screen and JavaFX UI controller
+                  |
+                  v
+Business controller -> JDBC database functions -> PostgreSQL
+                  |
+                  v
+          Model objects and UI feedback
+```
+
+- **UI controllers** connect FXML controls to event handlers, collect input, render results, and navigate between screens.
+- **Business controllers** expose application operations, check input and roles, and map database results into model objects where needed.
+- **Database classes** manage connections and execute SQL through JDBC.
+- **Models** represent data shared across the application. `Fan`, `Vtuber`, and `Manager` extend the abstract `User` class and provide their roles through `getRole()`.
+- **SessionContext** stores the signed-in user and supplies role checks for protected operations.
+
+For example, scheduling a stream starts in `Vtuber_contentController`, calls `ScheduleController.addSchedule(...)`, and reaches `VTuberFunction.addSchedule(...)` to insert the record. The UI then reloads the saved schedule.
+
+In FXML, `fx:controller` selects the screen's controller, `onAction` connects an event to a handler, and `fx:id` connects a control to a matching controller field when direct access is needed. `styleClass` applies shared CSS styling.
+
+## Current scope and limitations
+
+- Profiles are read-only. Returning from Profile recreates the workspace, so earlier drafts and selections are not restored.
+- My streams supports viewing and creating streams. Editing, cancelling, and setting an end time are unavailable in the current interface.
+- Managers see pending proposals; a separate reviewed-history page is not implemented.
+- The interface does not include polls, event management, overview dashboards, a manager roster, or creator search.
+- Most database-backed UI operations run synchronously and may pause the interface while waiting. Manager proposal loading and review use JavaFX background tasks.
+- Compilation and controlled UI checks do not establish that a particular PostgreSQL installation has the correct schema or that live persistence works. Verify those against the configured project database.
+
+## Verification and contribution
+
+Run `mvn compile` before submitting changes. There is currently no committed automated test suite under `src/test`; local verification artifacts under `target/` are ignored by Git.
+
+For a manual check, use accounts for each role and exercise registration/login, profile navigation, logout, follow/unfollow, stream lookup and creation, and proposal submission/review. Refresh after writes and check the saved results using a test database. Also check empty lists and failed reads.
+
+Work on a feature branch and open a pull request for integration. Coordinate changes to shared models, session behavior, database schema, and business-controller signatures with teammates. Keep credentials, compiled files, and generated `target/` output out of commits.
