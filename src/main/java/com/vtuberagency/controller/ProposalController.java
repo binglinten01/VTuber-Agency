@@ -59,6 +59,13 @@ public class ProposalController {
     return res;
   }
 
+  public static boolean acceptProposal(int proposalId) {
+    User user = SessionContext.requireManager();
+
+    boolean res = ManagerFunction.approveProposal(proposalId, user.getUserId(), "");
+    return res;
+  }
+
   public static boolean rejectProposal(int proposalId, String note) {
     User user = SessionContext.requireManager();
 
@@ -66,13 +73,6 @@ public class ProposalController {
       note = null;
 
     boolean res = ManagerFunction.rejectProposal(proposalId, user.getUserId(), note.trim());
-    return res;
-  }
-
-  public static boolean rejectProposal(int proposalId) {
-    User user = SessionContext.requireManager();
-
-    boolean res = ManagerFunction.rejectProposal(proposalId, user.getUserId(), "");
     return res;
   }
 
