@@ -19,26 +19,6 @@ public class VTuberFunction {
         }
     }
 
-    // Update stage name
-    public static boolean updateStageName(int vtuberId, String stageName) {
-        String sql = "UPDATE vtubers SET stage_name = ? WHERE user_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setString(1, stageName);
-            ps.setInt(2, vtuberId);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    // Update the editable VTuber profile fields.
-    public static boolean updateVTuberProfile(int vtuberId, String stageName) {
-        return updateStageName(vtuberId, stageName);
-    }
-
     // Submit a content proposal
     public static boolean submitProposal(int vtuberId, String title, String description) {
         String sql = "INSERT INTO content_proposals (vtuber_id, title, description) VALUES (?, ?, ?)";
