@@ -17,21 +17,6 @@ public class FanFunction {
         }
     }
 
-    // Update a fan's profile
-    public static boolean updateFanProfile(int fanId, String displayName) {
-        String sql = "UPDATE fans SET display_name = ? WHERE user_id = ?";
-        try {
-            PreparedStatement ps = connect.getConnection().prepareStatement(sql);
-            ps.setString(1, displayName);
-            ps.setInt(2, fanId);
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
     // Follow a VTuber (transactional)
     public static boolean followVTuber(int fanId, int vtuberId) {
         String sql = "INSERT INTO follows (fan_id, vtuber_id) VALUES (?, ?)";
