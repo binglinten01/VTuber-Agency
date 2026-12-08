@@ -69,6 +69,13 @@ public class ProposalController {
     return res;
   }
 
+  public static boolean rejectProposal(int proposalId) {
+    User user = SessionContext.requireManager();
+
+    boolean res = ManagerFunction.rejectProposal(proposalId, user.getUserId(), "");
+    return res;
+  }
+
   public static ArrayList<String> validateProposalInput(String title, String description) {
     ArrayList<String> errors = new ArrayList<>();
     if (title == null || title.isBlank())
