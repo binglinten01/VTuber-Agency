@@ -35,7 +35,6 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-/** Creator proposal screen using the existing ProposalController business methods. */
     
 public class Vtuber_proposalController implements Initializable {
     public interface ProposalOperations {
