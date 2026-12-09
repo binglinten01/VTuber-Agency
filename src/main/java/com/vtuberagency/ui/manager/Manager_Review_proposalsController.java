@@ -124,12 +124,6 @@ public class Manager_Review_proposalsController implements Initializable {
                 .toUpperCase(Locale.ROOT));
     }
 
-    /**
-     * Replaces the visible rows with the supplied proposals, in list order.
-     * Call after FXML loading and on the JavaFX application thread.
-     * Supply non-null proposals with unique int IDs and valid non-null statuses.
-     * Review notes and dates may be null. Rendering never saves or mutates supplied objects.
-     */
     public void showProposals(List<ContentProposal> proposals) {
         // Own a mutable copy so actions can replace entries even for read-only input.
         allProposals = new ArrayList<ContentProposal>(proposals);
@@ -359,7 +353,8 @@ public class Manager_Review_proposalsController implements Initializable {
 
     /** Page opening, Refresh, and a confirmed save share the pending-only read path. */
     public void refreshProposals() {
-        if (busy || !hasCurrentSession()) return;
+        if (busy || !hasCurrentSession()) 
+            return;
         showProposals(List.of());
         setShown(emptyListLabel, false);
         listSummaryLabel.setText("");

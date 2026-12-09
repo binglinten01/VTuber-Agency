@@ -104,13 +104,6 @@ public class Vtuber_contentController implements Initializable {
         }
     }
 
-    /**
-     * Replaces rows with supplied display objects in caller order, copying list entries.
-     * Call on the JavaFX thread after FXML loading. Supply non-null list/objects/title/platform/start
-     * and unique schedule IDs. End timestamps and creator names may be null.
-     * The caller selects this creator's streams; this view displays future starts only.
-     * Rendering does not mutate the supplied models or save changes.
-     */
     public void showStreams(List<Schedule> streams) {
         displayedStreams = new ArrayList<Schedule>();
         Instant now = Instant.now();

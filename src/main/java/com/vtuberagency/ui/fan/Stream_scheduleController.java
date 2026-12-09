@@ -89,10 +89,6 @@ public class Stream_scheduleController implements Initializable {
         fanAvatarLabel.setText(initials.toUpperCase(Locale.ROOT));
     }
 
-    /**
-     * Replaces rows in supplied order, without filtering follows or dates.
-     * Copies the list container; FanStreamView protects its timestamp with copies.
-     */
     public void showStreams(List<FanStreamView> streams) {
         List<FanStreamView> copy = copyStreams(streams);
         displayedStreams = copy;
