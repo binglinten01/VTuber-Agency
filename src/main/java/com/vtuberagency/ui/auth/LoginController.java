@@ -19,7 +19,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-/* Frontend adapter for the existing synchronous, session-writing login API. */
 public class LoginController implements Initializable {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
@@ -72,16 +71,11 @@ public class LoginController implements Initializable {
         }
     }
 
-    /** Delegates authentication to the backend; protected allows controlled UI tests. */
     protected String requestLogin(String username, String password) {
         return AuthController.login(username, password);
     }
 
-    /** Load before replacing Login so a missing/broken page can recover on this screen. */
     protected Parent loadWorkspace(User user) throws IOException {
-        if (user == null || user.getRole() == null) {
-            throw new IllegalArgumentException("A verified user and role are required.");
-        }
         String path;
         switch (user.getRole()) {
             case FAN:

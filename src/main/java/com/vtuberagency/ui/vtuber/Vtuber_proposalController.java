@@ -35,10 +35,8 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-
-/** Creator proposal screen using the existing ProposalController business methods. */
+    
 public class Vtuber_proposalController implements Initializable {
-    /** Optional typed UI source for controlled checks; normal loading calls ProposalController. */
     public interface ProposalOperations {
         Result load() throws Exception;
         boolean submit(String title, String description) throws Exception;
@@ -96,13 +94,6 @@ public class Vtuber_proposalController implements Initializable {
         }
     }
 
-    /**
-     * Replaces rows from supplied objects without mutating the caller's list or objects.
-     * Call on the JavaFX thread after FXML loading. IDs must be unique.
-     * Supply non-null objects, titles, descriptions, creator names and valid statuses.
-     * Dates and review notes may be null. Caller selects this creator's results/order.
-     * Rendering does not save or change the supplied objects.
-     */
     public void showProposals(List<ContentProposal> proposals) {
         displayedProposals = new ArrayList<ContentProposal>(proposals);
         proposalRows.getChildren().clear();
@@ -383,7 +374,7 @@ public class Vtuber_proposalController implements Initializable {
         creatorAvatarLabel.setText(initials.toUpperCase(Locale.ROOT));
     }
 
-    /** Synchronous business calls stay on the UI thread, like the existing Login screen. */
+    /* Synchronous business calls stay on the UI thread, like the existing Login screen. */
     public void refreshProposals() {
         if (busy || !hasCurrentSession()) return;
         Integer selection = selectedProposalId;
