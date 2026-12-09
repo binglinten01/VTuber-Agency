@@ -14,7 +14,6 @@ public class connect {
     private static final String PASSWORD = AppConfig.get("DB_PASSWORD");
     private static Connection instance;
 
-    /** A caller-owned connection for background operations. Close it after the operation. */
     public static Connection openConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }

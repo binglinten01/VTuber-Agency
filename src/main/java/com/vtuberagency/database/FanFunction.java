@@ -17,21 +17,18 @@ public class FanFunction {
         }
     }
 
-    // Follow a VTuber (transactional)
     public static boolean followVTuber(int fanId, int vtuberId) {
         String sql = "INSERT INTO follows (fan_id, vtuber_id) VALUES (?, ?)";
         String updateCountSql = "UPDATE vtubers SET follower_count = COALESCE(follower_count, 0) + 1 WHERE user_id = ?";
         return executeFollowTransaction(sql, updateCountSql, fanId, vtuberId, true);
     }
 
-    // Unfollow a VTuber (transactional)
     public static boolean unfollowVTuber(int fanId, int vtuberId) {
         String sql = "DELETE FROM follows WHERE fan_id = ? AND vtuber_id = ?";
         String updateCountSql = "UPDATE vtubers SET follower_count = GREATEST(0, COALESCE(follower_count, 0) - 1) WHERE user_id = ?";
         return executeFollowTransaction(sql, updateCountSql, fanId, vtuberId, false);
     }
 
-    // Executes a follow/unfollow mutation and follower_count update in a single transaction
     private static boolean executeFollowTransaction(String followSql, String countSql, int fanId, int vtuberId, boolean requireAffectedRow) {
         Connection conn = null;
         try {
@@ -78,7 +75,6 @@ public class FanFunction {
         }
     }
 
-    // Get all VTubers a fan follows
     public static ResultSet getFollowedVTubers(int fanId) {
         String sql = "SELECT v.user_id, v.stage_name, u.username, v.talent_status, v.debut_date, v.managed_by, v.follower_count " +
                      "FROM follows f JOIN vtubers v ON f.vtuber_id = v.user_id " +

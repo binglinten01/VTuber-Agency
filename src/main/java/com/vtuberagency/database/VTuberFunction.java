@@ -4,7 +4,6 @@ import java.sql.*;
 
 public class VTuberFunction {
 
-    // Get a VTuber's own profile (includes follower_count and manager_id)
     public static ResultSet getVTuberProfile(int vtuberId) {
         String sql = "SELECT u.username, v.stage_name, v.talent_status, v.debut_date, v.follower_count, v.managed_by AS manager_id " +
                      "FROM vtubers v JOIN users u ON v.user_id = u.user_id " +
@@ -19,7 +18,6 @@ public class VTuberFunction {
         }
     }
 
-    // Submit a content proposal
     public static boolean submitProposal(int vtuberId, String title, String description) {
         String sql = "INSERT INTO content_proposals (vtuber_id, title, description) VALUES (?, ?, ?)";
         try {
@@ -35,7 +33,6 @@ public class VTuberFunction {
         }
     }
 
-    // Get all content proposals submitted by a VTuber
     public static ResultSet getProposalsByVTuber(int vtuberId) {
         String sql = "SELECT proposal_id, title, description, status, manager_note, reviewed_by, submitted_at, reviewed_at " +
                      "FROM content_proposals WHERE vtuber_id = ? ORDER BY submitted_at DESC";
@@ -49,7 +46,6 @@ public class VTuberFunction {
         }
     }
 
-    // Get all stream schedules for a VTuber by stage name
     public static ResultSet getSchedulesByVTuber(String stageName) {
         String sql = "SELECT s.schedule_id, s.vtuber_id, v.stage_name, s.title, s.scheduled_at, s.platform " +
                      "FROM stream_schedules s " +
@@ -65,7 +61,6 @@ public class VTuberFunction {
         }
     }
 
-    // Add a stream schedule
     public static boolean addSchedule(int vtuberId, String title, Timestamp scheduledAt, String platform) {
         String sql = "INSERT INTO stream_schedules (vtuber_id, title, scheduled_at, platform) VALUES (?, ?, ?, ?)";
         try {

@@ -4,7 +4,6 @@ import java.sql.*;
 
 public class UserFunction {
 
-    // Register a new user and create the matching role row (managers, vtubers, or fans)
     public static boolean registerUser(String username, String passwordHash, String role) {
         String normalizedRole = role == null ? "" : role.trim().toUpperCase();
         String insertUserSql = "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?) RETURNING user_id";
@@ -78,7 +77,6 @@ public class UserFunction {
         }
     }
 
-    // Login — returns ResultSet with user_id, username, password_hash, role
     public static ResultSet loginUser(String username) {
         String sql = "SELECT user_id, username, password_hash, role FROM users WHERE username = ? AND is_active = TRUE";
         try {
